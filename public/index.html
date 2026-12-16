@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PAaS</title>
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="복식부기 기반의 개인 자산·수입·지출 관리 ERP 웹앱입니다. 지출처와 결제수단만 골라 간편하게 입력하면 차변·대변 전표가 자동으로 만들어지고, 전표를 직접 입력할 수도 있습니다. 분개장, 총계정원장, 합계잔액시산표, 재무상태표·손익계산서, Raw 데이터와 1/n 사후정산 미수금, 카드 미지급금 관리를 제공합니다. 돌색 바탕에 검은 사이드바의 표 중심 화면이며, 모바일에서는 하단 탭으로 씁니다. Personal accounting ledger, double-entry bookkeeping, household ERP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
@@ -420,7 +422,8 @@ async function sync(force){if(!R.on||R.syncing||document.hidden||S.ro)return;if(
   const sig=m=>JSON.stringify([...m.values()]);const nc=new Map(d.close.map(c=>[c.period,c]));if(sig(nc)!==sig(S.closeDb)){S.closeDb=nc;ch=true}
   if(JSON.stringify(d.settings)!==JSON.stringify(S.set)){S.set=d.settings;ch=true}
   R.cursor=d.cursor;if(ch)render()}catch{}finally{R.syncing=false}}
-async function remoteBoot(){let go;R.ready=new Promise(z=>go=z);R.on=true;banner('장부를 불러오는 중이에요…');
+async function remoteBoot(){if(!document.querySelector('link[rel=manifest]')){const l=document.createElement('link');l.rel='manifest';l.href='/manifest.webmanifest';document.head.append(l)}
+ let go;R.ready=new Promise(z=>go=z);R.on=true;banner('장부를 불러오는 중이에요…');
  try{await rLoad();banner('')}
  catch(e){if(e.status===404){R.on=false;banner('저장소에 연결되지 않은 미리 보기예요. 입력한 내용은 이 창을 닫으면 사라져요.')}
   else if(e.code!=='auth'){S.ro=true;banner('장부를 불러오지 못했어요. 페이지를 다시 열어 주세요.')}go();return}

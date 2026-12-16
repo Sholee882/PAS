@@ -82,3 +82,101 @@ FROM cash GROUP BY entry_date ORDER BY entry_date;
 -- name: next_entry_no  (?4 = 'YYYYMMDD') — 같은 batch 안에서 INSERT와 함께 실행
 SELECT ?4 || '-' || printf('%03d', COALESCE(MAX(CAST(substr(entry_no, 10) AS INTEGER)), 0) + 1) AS next_no
 FROM journal_entries WHERE user_id = ?1 AND entry_no LIKE ?4 || '-%';
+
+-- ───────────────────────── 월마감 ─────────────────────────
+-- 마감 잔액(period_balances)을 쓰는 쿼리. 마감한 달은 스냅샷 몇백 행만 읽고,
+-- 분개(journal_lines)는 마지막 마감 이후 기간만 읽는다. 바인딩: ?1 = user_id
+
+-- name: close_period  (?2 = 'YYYY-MM', ?3 = 현재 시각) — 아래 close_period_balances와 같은 batch로 이 순서대로 실행
+-- 트리거가 직전 달 마감 여부를, CHECK가 그 달 대차 일치를 검사한다. 실패하면 batch 전체가 취소된다.
+INSERT INTO period_closes (user_id, period, line_count, debit_total, credit_total, closed_at)
+SELECT ?1, ?2, COUNT(*),
+       COALESCE(SUM(CASE dc WHEN 'D' THEN amount END), 0),
+       COALESCE(SUM(CASE dc WHEN 'C' THEN amount END), 0), ?3
+FROM journal_lines WHERE user_id = ?1 AND entry_date BETWEEN ?2 || '-01' AND ?2 || '-31';
+
+-- name: close_period_balances  (?2 = 'YYYY-MM') — 직전 달 누계 + 당월 발생액
+INSERT INTO period_balances (user_id, period, account, cc, party, debit, credit, cum_debit, cum_credit)
+SELECT ?1, ?2, account, cc, party, SUM(d), SUM(c), SUM(cd), SUM(cr)
+FROM (
+  SELECT account, cc, party, 0 AS d, 0 AS c, cum_debit AS cd, cum_credit AS cr
+  FROM period_balances
+  WHERE user_id = ?1 AND period = strftime('%Y-%m', ?2 || '-01', '-1 month')
+  UNION ALL
+  SELECT l.account, COALESCE(l.cc, ''), CASE WHEN a.is_party = 1 THEN l.party ELSE '' END,
+         CASE l.dc WHEN 'D' THEN l.amount ELSE 0 END, CASE l.dc WHEN 'C' THEN l.amount ELSE 0 END,
+         CASE l.dc WHEN 'D' THEN l.amount ELSE 0 END, CASE l.dc WHEN 'C' THEN l.amount ELSE 0 END
+  FROM journal_lines l
+  JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account
+  WHERE l.user_id = ?1 AND l.entry_date BETWEEN ?2 || '-01' AND ?2 || '-31'
+)
+GROUP BY account, cc, party;
+
+-- name: reopen_period  (?2 = 'YYYY-MM', 가장 늦은 마감월만 가능) — 스냅샷은 CASCADE로 함께 지워진다
+DELETE FROM period_closes WHERE user_id = ?1 AND period = ?2;
+
+-- name: open_entries  (앱 시작 시 받는 전표: 마지막 마감 이후 전체)
+SELECT e.* FROM journal_entries e
+WHERE e.user_id = ?1
+  AND e.entry_date > COALESCE((SELECT MAX(period) FROM period_closes WHERE user_id = ?1), '') || '-31'
+ORDER BY e.entry_date, e.entry_no;
+
+-- name: trial_balance_snap  (?3 시점 합계잔액시산표 = 직전 마감 누계 + 이후 분개)
+WITH p AS (SELECT MAX(period) AS period FROM period_closes WHERE user_id = ?1 AND period < substr(?3, 1, 7)),
+src AS (
+  SELECT b.account, b.cum_debit AS d, b.cum_credit AS c
+  FROM period_balances b JOIN p ON b.period = p.period WHERE b.user_id = ?1
+  UNION ALL
+  SELECT l.account, CASE l.dc WHEN 'D' THEN l.amount ELSE 0 END, CASE l.dc WHEN 'C' THEN l.amount ELSE 0 END
+  FROM journal_lines l
+  WHERE l.user_id = ?1 AND l.entry_date <= ?3   -- 하한은 상수 서브쿼리로 둬야 인덱스 범위 검색이 된다
+    AND l.entry_date > COALESCE((SELECT MAX(period) FROM period_closes WHERE user_id = ?1 AND period < substr(?3, 1, 7)), '') || '-31'
+)
+SELECT a.cls, a.code, a.name, SUM(d) AS debit_total, SUM(c) AS credit_total, SUM(d) - SUM(c) AS debit_balance
+FROM src JOIN accounts a ON a.user_id = ?1 AND a.code = src.account
+GROUP BY a.cls, a.code, a.name
+ORDER BY instr('ALQRX', a.cls), a.code;
+
+-- name: pl_by_month  (?2 ~ ?3 = 'YYYY-MM' 기간의 월 × 관리센터 × 수익·비용 계정 발생액)
+-- 손익계산서(월·누계), 관리손익, 대시보드 12개월 추이를 모두 이 결과에서 합산한다.
+SELECT period, cc, cls, code, SUM(amount) AS amount FROM (
+  SELECT b.period, b.cc, a.cls, a.code,
+         CASE a.cls WHEN 'R' THEN b.credit - b.debit ELSE b.debit - b.credit END AS amount
+  FROM period_balances b JOIN accounts a ON a.user_id = b.user_id AND a.code = b.account
+  WHERE b.user_id = ?1 AND b.period BETWEEN ?2 AND ?3 AND a.cls IN ('R','X')
+  UNION ALL
+  SELECT substr(l.entry_date, 1, 7), COALESCE(l.cc, ''), a.cls, a.code,
+         CASE a.cls WHEN 'R' THEN (CASE l.dc WHEN 'C' THEN l.amount ELSE -l.amount END)
+                    ELSE (CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END) END
+  FROM journal_lines l JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account
+  WHERE l.user_id = ?1 AND l.entry_date <= ?3 || '-31'
+    AND l.entry_date >= MAX(?2 || '-01', COALESCE((SELECT MAX(period) FROM period_closes WHERE user_id = ?1), '') || '-32')
+    AND a.cls IN ('R','X')
+)
+GROUP BY period, cc, cls, code
+HAVING amount <> 0
+ORDER BY period, cc, cls, code;
+
+-- name: net_worth_by_month  (?2 ~ ?3 = 'YYYY-MM', 마감한 달의 월말 자산·부채. 미마감 달은 trial_balance_snap으로 계산)
+SELECT b.period, a.cls, SUM(CASE a.cls WHEN 'A' THEN b.cum_debit - b.cum_credit ELSE b.cum_credit - b.cum_debit END) AS balance
+FROM period_balances b JOIN accounts a ON a.user_id = b.user_id AND a.code = b.account
+WHERE b.user_id = ?1 AND b.period BETWEEN ?2 AND ?3 AND a.cls IN ('A','L')
+GROUP BY b.period, a.cls ORDER BY b.period, a.cls;
+
+-- name: party_balances_snap  (거래처별 미수금·미지급 잔액 = 마지막 마감 잔액 + 이후 분개)
+WITH lc AS (SELECT MAX(period) AS period FROM period_closes WHERE user_id = ?1),
+src AS (
+  SELECT b.account, b.party, b.cum_debit - b.cum_credit AS v
+  FROM period_balances b JOIN lc ON b.period = lc.period WHERE b.user_id = ?1
+  UNION ALL
+  SELECT l.account, l.party, CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END
+  FROM journal_lines l
+  WHERE l.user_id = ?1
+    AND l.entry_date > COALESCE((SELECT MAX(period) FROM period_closes WHERE user_id = ?1), '') || '-31'
+)
+SELECT src.account, a.name, src.party,
+       SUM(CASE a.cls WHEN 'A' THEN v ELSE -v END) AS balance
+FROM src JOIN accounts a ON a.user_id = ?1 AND a.code = src.account AND a.is_party = 1
+GROUP BY src.account, a.name, src.party
+HAVING balance <> 0
+ORDER BY balance DESC;

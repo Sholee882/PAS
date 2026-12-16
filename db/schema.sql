@@ -46,8 +46,9 @@ CREATE TABLE journal_entries (
   user_id     TEXT NOT NULL REFERENCES users(id),
   entry_date  TEXT NOT NULL CHECK (entry_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
   entry_no    TEXT NOT NULL,                   -- '20261216-005'
-  kind        TEXT NOT NULL CHECK (kind IN ('exp','inc','xfer','split','settle','manual','open','val')),
+  kind        TEXT NOT NULL CHECK (kind IN ('exp','inc','xfer','split','settle','manual','open','val','rev')),
   memo        TEXT NOT NULL DEFAULT '',
+  reverses_id TEXT REFERENCES journal_entries(id),  -- 역분개(kind='rev')가 취소하는 원 전표
   input_json  TEXT CHECK (input_json IS NULL OR json_valid(input_json)),  -- 간편 입력 원본(f)
   version     INTEGER NOT NULL DEFAULT 1,      -- 낙관적 동시성 제어
   created_at  INTEGER NOT NULL,
@@ -75,6 +76,7 @@ CREATE TABLE journal_lines (
 CREATE INDEX ix_jl_acc_date   ON journal_lines(user_id, account, entry_date);
 CREATE INDEX ix_jl_cc_date    ON journal_lines(user_id, cc, entry_date);
 CREATE INDEX ix_jl_party      ON journal_lines(user_id, account, party) WHERE party <> '';
+CREATE INDEX ix_jl_user_date  ON journal_lines(user_id, entry_date);   -- 마감 이후(미마감 기간) 분개만 읽는 보고서용
 
 -- 월 예산 (비용 계정별)
 CREATE TABLE budgets (
@@ -85,19 +87,85 @@ CREATE TABLE budgets (
   FOREIGN KEY (user_id, account) REFERENCES accounts(user_id, code)
 );
 
--- 마감 (마감된 월 이전 일자의 전표는 API가 생성·수정·삭제를 거부)
-CREATE TABLE period_locks (
-  user_id     TEXT PRIMARY KEY REFERENCES users(id),
-  locked_through TEXT NOT NULL                 -- 'YYYY-MM-DD' (이 날짜까지 잠금)
+-- ───────────────────────── 월마감 ─────────────────────────
+-- 정정·취소는 항상 새 전표(역분개·정정 분개)로 한다. 그래서 마감한 달의 분개는 다시 바뀌지 않고,
+-- 그 달의 계정 잔액을 한 번 계산해 저장해 두면 이후 보고서는 "마감 잔액 + 미마감 기간 분개"만 읽는다.
+
+-- 마감 이력. 마감은 첫 달부터 빈틈없이 이어져야 한다(트리거로 강제).
+-- 잠금 기준: 이 테이블에 있는 가장 늦은 period의 말일까지 전표 생성·수정·삭제 불가.
+CREATE TABLE period_closes (
+  user_id      TEXT NOT NULL REFERENCES users(id),
+  period       TEXT NOT NULL CHECK (period GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]'),  -- 'YYYY-MM'
+  line_count   INTEGER NOT NULL,               -- 그 달 분개 행 수 (검증용)
+  debit_total  INTEGER NOT NULL,
+  credit_total INTEGER NOT NULL,
+  closed_at    INTEGER NOT NULL,
+  PRIMARY KEY (user_id, period),
+  CHECK (debit_total = credit_total)            -- 그 달 차변 합계 = 대변 합계가 아니면 마감 불가
 );
+
+-- 마감 잔액 스냅샷: 마감한 달마다 계정 × 관리센터 × 거래처 단위로
+--   그 달 발생액(debit, credit)과 그 달 말까지의 누적 합계(cum_debit, cum_credit)를 저장한다.
+--   잔액(차변 기준) = cum_debit − cum_credit. 거래처는 거래처 관리 계정(is_party=1)만 남기고 나머지는 ''.
+CREATE TABLE period_balances (
+  user_id     TEXT NOT NULL,
+  period      TEXT NOT NULL,                   -- 'YYYY-MM'
+  account     TEXT NOT NULL,
+  cc          TEXT NOT NULL DEFAULT '',        -- 관리센터 ('' = 미지정)
+  party       TEXT NOT NULL DEFAULT '',
+  debit       INTEGER NOT NULL DEFAULT 0,      -- 당월 차변 발생액
+  credit      INTEGER NOT NULL DEFAULT 0,      -- 당월 대변 발생액
+  cum_debit   INTEGER NOT NULL,                -- 월말까지 차변 누계
+  cum_credit  INTEGER NOT NULL,                -- 월말까지 대변 누계
+  PRIMARY KEY (user_id, period, account, cc, party),
+  FOREIGN KEY (user_id, period)  REFERENCES period_closes(user_id, period) ON DELETE CASCADE,
+  FOREIGN KEY (user_id, account) REFERENCES accounts(user_id, code)
+);
+
+-- 마감은 직전 달이 마감된 경우에만 가능하다. 첫 마감은 그 달 이전 분개가 없어야 한다.
+CREATE TRIGGER tr_close_contiguous BEFORE INSERT ON period_closes
+WHEN NOT (
+  (SELECT MAX(period) FROM period_closes WHERE user_id = NEW.user_id)
+      IS strftime('%Y-%m', NEW.period || '-01', '-1 month')
+  OR (NOT EXISTS (SELECT 1 FROM period_closes WHERE user_id = NEW.user_id)
+      AND NOT EXISTS (SELECT 1 FROM journal_lines WHERE user_id = NEW.user_id AND entry_date < NEW.period || '-01'))
+)
+BEGIN SELECT RAISE(ABORT, 'close_not_contiguous'); END;
+
+-- 마감 취소는 가장 늦은 달부터 한 달씩만
+CREATE TRIGGER tr_reopen_latest BEFORE DELETE ON period_closes
+WHEN EXISTS (SELECT 1 FROM period_closes WHERE user_id = OLD.user_id AND period > OLD.period)
+BEGIN SELECT RAISE(ABORT, 'reopen_latest_first'); END;
+
+-- 마감된 달의 전표·분개는 DB 차원에서 생성·수정·삭제를 막는다 (API 검사와 이중 방어)
+CREATE TRIGGER tr_je_lock_ins BEFORE INSERT ON journal_entries
+WHEN EXISTS (SELECT 1 FROM period_closes WHERE user_id = NEW.user_id AND period >= substr(NEW.entry_date, 1, 7))
+BEGIN SELECT RAISE(ABORT, 'period_closed'); END;
+CREATE TRIGGER tr_je_lock_upd BEFORE UPDATE ON journal_entries
+WHEN EXISTS (SELECT 1 FROM period_closes WHERE user_id = OLD.user_id
+             AND period >= MIN(substr(OLD.entry_date, 1, 7), substr(NEW.entry_date, 1, 7)))
+BEGIN SELECT RAISE(ABORT, 'period_closed'); END;
+CREATE TRIGGER tr_je_lock_del BEFORE DELETE ON journal_entries
+WHEN EXISTS (SELECT 1 FROM period_closes WHERE user_id = OLD.user_id AND period >= substr(OLD.entry_date, 1, 7))
+BEGIN SELECT RAISE(ABORT, 'period_closed'); END;
+CREATE TRIGGER tr_jl_lock_ins BEFORE INSERT ON journal_lines
+WHEN EXISTS (SELECT 1 FROM period_closes WHERE user_id = NEW.user_id AND period >= substr(NEW.entry_date, 1, 7))
+BEGIN SELECT RAISE(ABORT, 'period_closed'); END;
+CREATE TRIGGER tr_jl_lock_upd BEFORE UPDATE ON journal_lines
+WHEN EXISTS (SELECT 1 FROM period_closes WHERE user_id = OLD.user_id
+             AND period >= MIN(substr(OLD.entry_date, 1, 7), substr(NEW.entry_date, 1, 7)))
+BEGIN SELECT RAISE(ABORT, 'period_closed'); END;
+CREATE TRIGGER tr_jl_lock_del BEFORE DELETE ON journal_lines
+WHEN EXISTS (SELECT 1 FROM period_closes WHERE user_id = OLD.user_id AND period >= substr(OLD.entry_date, 1, 7))
+BEGIN SELECT RAISE(ABORT, 'period_closed'); END;
 
 -- 변경 이력 (전표 수정·삭제 감사 추적)
 CREATE TABLE audit_log (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id     TEXT NOT NULL,
-  entity      TEXT NOT NULL,                   -- 'entry' | 'account' | 'cost_center' | 'budget'
+  entity      TEXT NOT NULL,                   -- 'entry' | 'account' | 'cost_center' | 'budget' | 'period'
   entity_id   TEXT NOT NULL,
-  action      TEXT NOT NULL CHECK (action IN ('create','update','delete')),
+  action      TEXT NOT NULL CHECK (action IN ('create','update','delete','close','reopen')),
   before_json TEXT,
   after_json  TEXT,
   at          INTEGER NOT NULL

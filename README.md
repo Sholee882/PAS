@@ -17,7 +17,7 @@
 | `index.html` | 앱 전체 (단일 파일). 지금은 Claude 아티팩트의 `db` 기능으로 저장합니다. |
 | `db/schema.sql` | Cloudflare D1용 스키마 |
 | `db/seed.sql` | 신규 사용자 기본 계정과목·관리센터 |
-| `db/queries.sql` | 보고서 쿼리 (시산표, 손익, 관리손익, 원장, 거래처 잔액, 일별 현금흐름) |
+| `db/queries.sql` | 보고서 쿼리 (시산표, 손익, 관리손익, 원장, 거래처 잔액, 일별 현금흐름)와 월마감 쿼리 |
 | `docs/cloudflare-storage-design.md` | Cloudflare(Workers + D1 + R2 + Access) 이전 설계 |
 
 ## 다음 단계
@@ -25,4 +25,5 @@
 1. 현재 앱에 JSON 전체 내보내기 추가
 2. Worker API 작성 (`/api/*`, D1 연동)
 3. `index.html`의 저장소 계층(`put` / `del` / `onSnapshot`)을 API 호출로 교체
-4. Cloudflare Access 설정, 야간 백업(Cron → R2)
+4. 월마감 화면(마감·마감 취소)과 역분개 버튼 추가, 앱 시작 시 미마감 전표만 불러오기
+5. Cloudflare Access 설정, 야간 백업(Cron → R2)

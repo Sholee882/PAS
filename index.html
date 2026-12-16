@@ -317,12 +317,30 @@ const isDn=c=>{const a=acct(c);return !a||CLS[a.cls][1]==='D'};
 const jeList=()=>[...S.je.values()];
 const jeSort=(a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.no||'').localeCompare(String(b.no||''))||(a.ts||0)-(b.ts||0);
 const jeTot=e=>(e.lines||[]).reduce((s,l)=>s+(l.dc==='D'?+l.amt||0:0),0);
-function agg(from,to){const r={};for(const e of S.je.values()){if(!e.date||(to&&e.date>to)||(from&&e.date<from))continue;for(const l of e.lines||[]){const o=r[l.acc]||(r[l.acc]={d:0,c:0});if(l.dc==='D')o.d+=+l.amt||0;else o.c+=+l.amt||0}}return r}
+/* 월별 집계 캐시: 전표가 바뀔 때(S.rev 증가)만 한 번 훑어 월×계정 합계와 월별 전표 목록을 만든다.
+   기간 집계는 전표 대신 월 합계를 더하므로 데이터가 쌓여도 화면 계산량이 거의 늘지 않는다. */
+let IX=null;const touch=()=>{S.rev=(S.rev||0)+1};
+function ix(){if(IX&&IX.rev===S.rev&&IX.je===S.je&&IX.coa===S.coa)return IX;
+ const mon=new Map(),ents=new Map();
+ for(const e of S.je.values()){if(!e.date)continue;const ym=e.date.slice(0,7);let es=ents.get(ym);if(!es)ents.set(ym,es=[]);es.push(e);
+  let m=mon.get(ym);if(!m)mon.set(ym,m={});
+  for(const l of e.lines||[]){const o=m[l.acc]||(m[l.acc]={d:0,c:0});if(l.dc==='D')o.d+=+l.amt||0;else o.c+=+l.amt||0}}
+ const ks=[...mon.keys()].sort();
+ return IX={rev:S.rev,je:S.je,coa:S.coa,mon,ents,ks,memo:new Map(),pb:null}}
+const inMonth=ym=>ix().ents.get(ym)||[];
+const inRange=(a,b)=>{const X=ix();return X.ks.filter(ym=>ym>=a&&ym<=b).flatMap(ym=>X.ents.get(ym))};
+function recent(n){const X=ix(),r=[];for(let i=X.ks.length-1;i>=0&&r.length<n;i--)r.push(...X.ents.get(X.ks[i]));return r.sort((a,b)=>jeSort(b,a)).slice(0,n)}
+function aggScan(from,to){const r={};for(const e of S.je.values()){if(!e.date||(to&&e.date>to)||(from&&e.date<from))continue;for(const l of e.lines||[]){const o=r[l.acc]||(r[l.acc]={d:0,c:0});if(l.dc==='D')o.d+=+l.amt||0;else o.c+=+l.amt||0}}return r}
+const isMB=(f,t)=>(!f||/^\d{4}-\d{2}-01$/.test(f))&&(!t||(/^\d{4}-\d{2}-\d{2}$/.test(t)&&t===mEnd(t.slice(0,7))));
+function agg(from,to){if(!isMB(from,to))return aggScan(from,to);const X=ix(),k=(from||'')+'|'+(to||'');let r=X.memo.get(k);if(r)return r;
+ const a=from?from.slice(0,7):'',b=to?to.slice(0,7):'\uffff';r={};
+ for(const ym of X.ks){if(ym<a||ym>b)continue;for(const acc in X.mon.get(ym)){const o=X.mon.get(ym)[acc],q=r[acc]||(r[acc]={d:0,c:0});q.d+=o.d;q.c+=o.c}}
+ X.memo.set(k,r);return r}
 const nbal=(code,o)=>o?(isDn(code)?o.d-o.c:o.c-o.d):0;
 function sums(from,to){const g=agg(from,to),s={A:0,L:0,Q:0,R:0,X:0};for(const[k,o]of Object.entries(g)){const c=acct(k)?.cls||'A';s[c]+=nbal(k,o)}return{g,s}}
-function partyBal(){const r={};for(const e of S.je.values())for(const l of e.lines||[]){const a=acct(l.acc);if(!a||!a.party)continue;const p=l.party||'(거래처 없음)',k=l.acc+'|'+p;const o=r[k]||(r[k]={acc:l.acc,party:p,d:0,c:0,rows:[]});if(l.dc==='D')o.d+=+l.amt;else o.c+=+l.amt;o.rows.push({e,l})}
- for(const o of Object.values(r))o.bal=isDn(o.acc)?o.d-o.c:o.c-o.d;return Object.values(r)}
-function firstYm(){let f=null;for(const e of S.je.values())if(e.date&&(!f||e.date<f))f=e.date;return f?f.slice(0,7):null}
+function partyBal(){const X=ix();if(X.pb)return X.pb;const r={};for(const e of S.je.values())for(const l of e.lines||[]){const a=acct(l.acc);if(!a||!a.party)continue;const p=l.party||'(거래처 없음)',k=l.acc+'|'+p;const o=r[k]||(r[k]={acc:l.acc,party:p,d:0,c:0,rows:[]});if(l.dc==='D')o.d+=+l.amt;else o.c+=+l.amt;o.rows.push({e,l})}
+ for(const o of Object.values(r))o.bal=isDn(o.acc)?o.d-o.c:o.c-o.d;return X.pb=Object.values(r)}
+function firstYm(){return ix().ks[0]||null}
 
 /* ---------- 간편입력 → 분개 ---------- */
 const L=(acc,dc,amt,party='',desc='',cc='')=>({acc,dc,amt:Math.round(amt),party,desc,cc:cc||''});
@@ -342,8 +360,8 @@ function validLines(lines){let d=0,c=0;for(const l of lines){if(!l.acc||!(l.amt>
 async function put(col,id,data){
  if(S.ro)throw{code:'invalid_argument'};
  if(S.base){const r=S.base.collection(col).doc(id);try{await r.set(data)}catch(e){if(e&&e.code==='unavailable'){await new Promise(z=>setTimeout(z,600+Math.random()*800));await r.set(data)}else throw e}}
- else{if(col==='coa'){S.coaDb.set(id,data);rebuildCoa()}else if(col==='cc'){S.ccDb.set(id,data);rebuildCc()}else if(col==='je'){S.je.set(id,{...data,id});pendNo.delete(data.no)}else S.set=data;render()}}
-async function del(col,id){if(S.base)await S.base.collection(col).doc(id).delete();else{if(col==='coa'){S.coaDb.delete(id);rebuildCoa()}else if(col==='cc'){S.ccDb.delete(id);rebuildCc()}else S.je.delete(id);render()}}
+ else{if(col==='coa'){S.coaDb.set(id,data);rebuildCoa()}else if(col==='cc'){S.ccDb.set(id,data);rebuildCc()}else if(col==='je'){S.je.set(id,{...data,id});pendNo.delete(data.no);touch()}else S.set=data;render()}}
+async function del(col,id){if(S.base)await S.base.collection(col).doc(id).delete();else{if(col==='coa'){S.coaDb.delete(id);rebuildCoa()}else if(col==='cc'){S.ccDb.delete(id);rebuildCc()}else{S.je.delete(id);touch()}render()}}
 function fail(e){const c=e&&e.code;if(c==='invalid_argument'){S.ro=true;banner('이 화면에서는 저장할 수 없어요. 보기 전용 권한일 수 있어요.')}else if(c==='quota_exceeded')toast('저장 공간이 가득 찼어요.');else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.')}
 async function saveCfg(patch){if(S.base&&!S.setReady){toast('설정을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');return false}const s={...(S.set||{}),...patch};try{await put('meta','settings',s);return true}catch(e){fail(e);return false}}
 async function saveJe(id,e){await put('je',id,{date:e.date,no:e.no,kind:e.kind,memo:e.memo||'',lines:e.lines,f:e.f||null,ts:e.ts||Date.now()})}
@@ -368,9 +386,9 @@ function rDash(){const el=$('#dash');
  const cards=accs(a=>a.cls==='L'&&a.pay).map(a=>[a,nbal(a.code,ga[a.code])]).filter(x=>x[1]);const cardT=cards.reduce((s,x)=>s+x[1],0);
  const bl=Object.entries(bud).filter(([c,v])=>v>0&&acct(c));const bT=bl.reduce((s,[,v])=>s+v,0),bU=bl.reduce((s,[c])=>s+nbal(c,g[c]),0);
  const mo=Number(S.m.slice(5));const head=cur.R||cur.X?(ni>=0?`${mo}월 당기순이익 ${won(ni)}`:`${mo}월 ${won(-ni)} 적자`):`${mLabel(S.m)} 손익 기록이 없어요`;
- const ccA={};for(const e of S.je.values()){if(!e.date||e.date<ms||e.date>me)continue;for(const l of e.lines||[]){const a=acct(l.acc);if(a?.cls==='X')ccA[l.cc||'']=(ccA[l.cc||'']||0)+(l.dc==='D'?1:-1)*l.amt}}
+ const ccA={};for(const e of inMonth(S.m)){for(const l of e.lines||[]){const a=acct(l.acc);if(a?.cls==='X')ccA[l.cc||'']=(ccA[l.cc||'']||0)+(l.dc==='D'?1:-1)*l.amt}}
  const ccx=Object.entries(ccA).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),ccm=ccx[0]?.[1]||1;
- const rec=jeList().sort((a,b)=>jeSort(b,a)).slice(0,6);
+ const rec=recent(6);
  el.innerHTML=`
  <div class="card hero s8"><div class="lbl">순자산 · ${esc(mLabel(S.m))} 말</div><div class="big">${won(nw)}</div>
   <div class="row"><div>자산<b>${won(all.A)}</b></div><div>부채<b>${won(all.L)}</b></div><div>전월 말 대비<b class="${chg>=0?'up':'down'}">${sgn(chg)}</b></div></div></div>
@@ -406,7 +424,7 @@ function rTx(){const fa=$('#fa'),opts='<option value="">모든 계정</option>'+
  if(fc.dataset.o!==co){fc.innerHTML=co;fc.dataset.o=co}fc.value=S.fc;if(fc.value!==S.fc)S.fc='';
  const ccHit=e=>!S.fc||(e.lines||[]).some(l=>{const a=acct(l.acc);return S.fc==='-'?a&&(a.cls==='R'||a.cls==='X')&&!l.cc:l.cc===S.fc});
  const q=S.q.trim().toLowerCase();
- const list=jeList().filter(e=>e.date&&e.date.slice(0,7)===S.m&&(S.ft==='all'||(S.ft==='split'?['split','settle'].includes(e.kind):S.ft==='manual'?!SIMPLE.includes(e.kind):e.kind===S.ft))&&(!S.fa||(e.lines||[]).some(l=>l.acc===S.fa))&&ccHit(e)&&(!q||[e.memo,e.no,e.f?.vendor,e.f?.party,...(e.lines||[]).flatMap(l=>[aName(l.acc),l.party,l.desc])].join(' ').toLowerCase().includes(q))).sort((a,b)=>jeSort(b,a));
+ const list=inMonth(S.m).filter(e=>(S.ft==='all'||(S.ft==='split'?['split','settle'].includes(e.kind):S.ft==='manual'?!SIMPLE.includes(e.kind):e.kind===S.ft))&&(!S.fa||(e.lines||[]).some(l=>l.acc===S.fa))&&ccHit(e)&&(!q||[e.memo,e.no,e.f?.vendor,e.f?.party,...(e.lines||[]).flatMap(l=>[aName(l.acc),l.party,l.desc])].join(' ').toLowerCase().includes(q))).sort((a,b)=>jeSort(b,a));
  let R=0,X=0;for(const e of list)for(const l of e.lines||[]){const a=acct(l.acc);if(!a)continue;if(a.cls==='R')R+=(l.dc==='C'?1:-1)*l.amt;if(a.cls==='X')X+=(l.dc==='D'?1:-1)*l.amt}
  $('#txsum').innerHTML=`<span>${list.length}건</span><span>수익 <b class="up">${won(R)}</b></span><span>비용 <b class="down">${won(X)}</b></span><span>손익 <b>${sgn(R-X)}</b></span>`;
  if(!list.length){$('#txlist').innerHTML=`<div class="empty">${S.je.size?'조건에 맞는 거래가 없어요.':'첫 거래를 기록해 보세요.'}</div>`;return}
@@ -415,7 +433,7 @@ function rTx(){const fa=$('#fa'),opts='<option value="">모든 계정</option>'+
 
 function rSettle(){const pb=partyBal();const ga=agg(null,null);
  const grp=cls=>{const rows=pb.filter(o=>acct(o.acc).cls===cls);const open=rows.filter(o=>o.bal!==0).sort((a,b)=>b.bal-a.bal),done=rows.filter(o=>o.bal===0);
-  const item=o=>`<details class="party"><summary><span><b>${esc(o.party)}</b><span class="tag">${esc(aName(o.acc))}</span></span><span style="font-weight:800;${o.bal?'':'color:var(--mute)'}">${o.bal?won(o.bal):'정산 완료'}</span>${o.bal>0&&cls==='A'?`<button class="btn sm pri" data-rcv="${esc(o.acc)}" data-party="${esc(o.party)}">입금 처리</button>`:o.bal>0&&cls==='L'?`<button class="btn sm pri" data-pay2="${esc(o.acc)}" data-party="${esc(o.party)}">지급 처리</button>`:'<span></span>'}</summary><div class="in scroll"><table class="led" style="min-width:480px"><thead><tr><th>일자</th><th>적요</th><th class="r">발생</th><th class="r">${cls==='A'?'회수':'지급'}</th></tr></thead><tbody>${o.rows.slice().sort((a,b)=>jeSort(a.e,b.e)).map(({e,l})=>{const inc=(l.dc==='D')===(cls==='A');return `<tr class="click" data-je="${esc(e.id)}"><td>${esc(e.date)}</td><td>${esc(l.desc||e.memo||'')}</td><td class="r">${inc?n0(l.amt):''}</td><td class="r">${inc?'':n0(l.amt)}</td></tr>`}).join('')}</tbody></table></div></details>`;
+  const item=o=>`<details class="party pk"><summary><span><b>${esc(o.party)}</b><span class="tag">${esc(aName(o.acc))}</span></span><span style="font-weight:800;${o.bal?'':'color:var(--mute)'}">${o.bal?won(o.bal):'정산 완료'}</span>${o.bal>0&&cls==='A'?`<button class="btn sm pri" data-rcv="${esc(o.acc)}" data-party="${esc(o.party)}">입금 처리</button>`:o.bal>0&&cls==='L'?`<button class="btn sm pri" data-pay2="${esc(o.acc)}" data-party="${esc(o.party)}">지급 처리</button>`:'<span></span>'}</summary><div class="in scroll" data-pk="${esc(o.acc+'|'+o.party)}"></div></details>`;
   return{html:open.map(item).join('')+(done.length?`<details style="margin-top:10px"><summary class="note" style="cursor:pointer">정산 완료 ${done.length}건 보기</summary>${done.map(item).join('')}</details>`:''),tot:open.reduce((s,o)=>s+o.bal,0),n:open.length}};
  const A=grp('A'),Lb=grp('L');
  const pays=accs(a=>a.cls==='L'&&a.pay).map(a=>[a,nbal(a.code,ga[a.code])]);const payT=pays.reduce((s,x)=>s+x[1],0);
@@ -431,10 +449,15 @@ function rSettle(){const pb=partyBal();const ga=agg(null,null);
   ${Lb.html?`<h2 style="margin-top:20px">미지급비용 등 <small>거래처별 · ${won(Lb.tot)}</small></h2>${Lb.html}`:''}
   ${oth.length?`<h2 style="margin-top:20px">기타 부채</h2><table><tbody>${oth.map(([a,v])=>`<tr class="click" data-led="${esc(a.code)}"><td>${esc(a.name)}</td><td class="r"><b>${won(v)}</b></td></tr>`).join('')}</tbody></table>`:''}</div>${cfHtml()}`}
 
+/* 거래처 내역은 펼칠 때 그린다 (거래가 쌓여도 현금흐름 화면이 가볍게 유지되도록) */
+function pkRows(div){const[acc,...pp]=div.dataset.pk.split('|'),party=pp.join('|');const o=partyBal().find(o=>o.acc===acc&&o.party===party);if(!o){div.innerHTML='';return}
+ const cls=acct(acc)?.cls;div.innerHTML=`<table class="led" style="min-width:480px"><thead><tr><th>일자</th><th>적요</th><th class="r">발생</th><th class="r">${cls==='A'?'회수':'지급'}</th></tr></thead><tbody>${o.rows.slice().sort((a,b)=>jeSort(a.e,b.e)).map(({e,l})=>{const inc=(l.dc==='D')===(cls==='A');return `<tr class="click" data-je="${esc(e.id)}"><td>${esc(e.date)}</td><td>${esc(l.desc||e.memo||'')}</td><td class="r">${inc?n0(l.amt):''}</td><td class="r">${inc?'':n0(l.amt)}</td></tr>`}).join('')}</tbody></table>`}
+$('#settle').addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('details.pk')&&d.open){const div=d.querySelector(':scope>[data-pk]');if(div)pkRows(div)}},true);
+
 function cfHtml(){const cs=new Set(accs(a=>a.cls==='A'&&a.pay).map(a=>a.code));const ms=S.m+'-01',me=mEnd(S.m);
  const pg=agg(null,mEnd(addM(S.m,-1)));let bal=[...cs].reduce((t,c)=>t+nbal(c,pg[c]),0);
  const days=new Map();let tin=0,tout=0;
- for(const e of jeList().filter(e=>e.date>=ms&&e.date<=me).sort(jeSort)){const ln=e.lines||[];const cl=ln.filter(l=>cs.has(l.acc));if(!cl.length)continue;
+ for(const e of inMonth(S.m).slice().sort(jeSort)){const ln=e.lines||[];const cl=ln.filter(l=>cs.has(l.acc));if(!cl.length)continue;
   const net=cl.reduce((t,l)=>t+(l.dc==='D'?1:-1)*l.amt,0);if(!net)continue;if(e.kind==='open'){bal+=net;continue}
   const cp=[...new Set(ln.filter(l=>!cs.has(l.acc)).map(l=>aName(l.acc)))];const d=days.get(e.date)||{in:0,out:0,items:[]};
   if(net>0){d.in+=net;tin+=net}else{d.out-=net;tout-=net}d.items.push({e,net,cp,acc:[...new Set(cl.map(l=>aName(l.acc)))]});days.set(e.date,d)}
@@ -449,7 +472,7 @@ const optAcc=sel=>['A','L','Q','R','X'].map(cl=>`<optgroup label="${CLS[cl][0]}"
 function rawRows(es){const r=[];for(const e of es)(e.lines||[]).forEach((l,i)=>r.push({id:e.id,date:e.date,no:e.no||'',ln:i+1,code:l.acc,name:aName(l.acc),dc:l.dc,amt:l.amt,party:l.party||'',desc:l.desc||e.memo||'',cc:l.cc||'',ccn:l.cc?ccName(l.cc):'',kind:KIND[e.kind]?.[0]||''}));return r}
 function csv(es){const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return['일자,전표번호,행,계정코드,계정과목,차대,금액,관리센터코드,관리센터,거래처,적요,유형',...rawRows(es).map(r=>[r.date,r.no,r.ln,r.code,r.name,r.dc,r.amt,r.cc,r.ccn,r.party,r.desc,r.kind].map(q).join(','))].join('\n')}
 function rBooks(){$$('#bnav .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.b===S.book));const el=$('#books');const ms=S.m+'-01',me=mEnd(S.m);
- const inM=()=>jeList().filter(e=>e.date>=ms&&e.date<=me).sort(jeSort);
+ const inM=()=>inMonth(S.m).slice().sort(jeSort);
  if(S.book==='journal'){const es=inM();let D=0,C=0;
   const rows=es.map(e=>(e.lines||[]).map((l,i)=>{if(l.dc==='D')D+=l.amt;else C+=l.amt;return `<tr class="click ${i?'':'first'}" data-je="${esc(e.id)}"><td>${i?'':esc(e.date)}</td><td class="code">${i?'':esc(e.no||'')}</td><td style="${l.dc==='C'?'padding-left:2.2em':''}">${esc(aName(l.acc))} <span class="code">${esc(l.acc)}</span></td><td class="r">${l.dc==='D'?n0(l.amt):''}</td><td class="r">${l.dc==='C'?n0(l.amt):''}</td><td>${esc(l.party||'')}</td><td style="color:var(--mute)">${esc(l.desc||(i?'':e.memo)||'')}</td></tr>`}).join('')).join('');
   el.innerHTML=`<div class="card"><h2>분개장 <small>${esc(mLabel(S.m))} · 전표 ${es.length}건</small></h2>${es.length?`<div class="scroll"><table class="led"><thead><tr><th>일자</th><th>전표번호</th><th>계정과목</th><th class="r">차변</th><th class="r">대변</th><th>거래처</th><th>적요</th></tr></thead><tbody>${rows}<tr class="tot"><td colspan="3">합계 ${D===C?'<span class="ok-t">대차 일치</span>':'<span class="bad-t">대차 불일치</span>'}</td><td class="r">${n0(D)}</td><td class="r">${n0(C)}</td><td colspan="2"></td></tr></tbody></table></div>`:'<div class="empty">이 달의 전표가 없어요.</div>'}</div>`}
@@ -466,8 +489,8 @@ function rBooks(){$$('#bnav .chip').forEach(c=>c.setAttribute('aria-pressed',c.d
   const unk=Object.keys(g).filter(k=>!acct(k));
   el.innerHTML=`<div class="card"><h2>합계잔액시산표 <small>${esc(mLabel(S.m))} 말 누적</small></h2>${rows?`<div class="scroll"><table class="led" style="min-width:600px"><thead><tr><th class="r">차변 잔액</th><th class="r">차변 합계</th><th class="c">계정과목</th><th class="r">대변 합계</th><th class="r">대변 잔액</th></tr></thead><tbody>${rows}<tr class="tot"><td class="r">${n0(bD)}</td><td class="r">${n0(tD)}</td><td class="c">합계 ${tD===tC&&bD===bC?'<span class="ok-t">일치</span>':'<span class="bad-t">불일치</span>'}</td><td class="r">${n0(tC)}</td><td class="r">${n0(bC)}</td></tr></tbody></table></div>`:'<div class="empty">아직 전표가 없어요.</div>'}${unk.length?`<p class="note bad-t">계정과목표에 없는 코드가 쓰였어요: ${unk.map(esc).join(', ')}</p>`:''}<p class="note">계정을 누르면 원장으로 이동해요.</p></div>`}
  else if(S.book==='mgmt'){const from=S.cper==='y'?S.m.slice(0,4)+'-01-01':ms;const cm={};let TR=0,TX=0,un=0;
-  for(const e of S.je.values()){if(!e.date||e.date<from||e.date>me)continue;for(const l of e.lines||[]){const a=acct(l.acc);if(!a||(a.cls!=='R'&&a.cls!=='X'))continue;const v=(a.cls==='R'?(l.dc==='C'?1:-1):(l.dc==='D'?1:-1))*l.amt;const k=l.cc||'';const o=cm[k]||(cm[k]={r:0,x:0,acc:{}});if(a.cls==='R'){o.r+=v;TR+=v}else{o.x+=v;TX+=v}o.acc[l.acc]=(o.acc[l.acc]||0)+v;if(!l.cc)un++}}
-  const fix=jeList().filter(e=>(e.lines||[]).some(l=>{const a=acct(l.acc);return a&&(a.cls==='R'||a.cls==='X')&&!l.cc&&ccOf(a)})).length;
+  for(const e of inRange(from.slice(0,7),S.m)){for(const l of e.lines||[]){const a=acct(l.acc);if(!a||(a.cls!=='R'&&a.cls!=='X'))continue;const v=(a.cls==='R'?(l.dc==='C'?1:-1):(l.dc==='D'?1:-1))*l.amt;const k=l.cc||'';const o=cm[k]||(cm[k]={r:0,x:0,acc:{}});if(a.cls==='R'){o.r+=v;TR+=v}else{o.x+=v;TX+=v}o.acc[l.acc]=(o.acc[l.acc]||0)+v;if(!l.cc)un++}}
+  const X=ix();const fix=X.fix??(X.fix=jeList().filter(e=>(e.lines||[]).some(l=>{const a=acct(l.acc);return a&&(a.cls==='R'||a.cls==='X')&&!l.cc&&ccOf(a)})).length);
   const row=(code,o)=>{const c=S.cc.get(code);const accRows=Object.entries(o.acc).sort((a,b)=>b[1]-a[1]).map(([ac,v])=>`<tr class="sub click" data-led="${esc(ac)}"><td>${esc(aName(ac))} <span class="code">${esc(ac)}</span></td><td></td><td class="r">${acct(ac)?.cls==='R'?n0(v):''}</td><td class="r">${acct(ac)?.cls==='X'?n0(v):''}</td><td></td></tr>`).join('');
    return `<tr class="grp click" data-ccgo="${esc(code||'-')}"><td>${code?esc(code)+' '+esc(c?.name||'(미등록)'):'미지정'}</td><td>${c?CCT[c.type]:''}</td><td class="r">${n0(o.r)}</td><td class="r">${n0(o.x)}</td><td class="r ${o.r-o.x<0?'down':''}">${n0(o.r-o.x)}</td></tr>${accRows}`};
   const order=[...S.cc.keys()].filter(k=>cm[k]);const rows=order.map(k=>row(k,cm[k])).join('')+(cm['']?row('',cm['']):'')+Object.keys(cm).filter(k=>k&&!S.cc.has(k)).map(k=>row(k,cm[k])).join('');
@@ -740,7 +763,7 @@ async function migrate(){if(!S.old)return;const btn=$('#mig .btn');if(btn)btn.di
  const onErr=e=>{clearTimeout(timer);banner(e&&e.code==='revoked'?'저장소 연결이 끊겼어요.':'장부를 불러오지 못했어요. 페이지를 다시 열어 주세요.')};
  S.base.collection('cc').onSnapshot(s=>{S.ccDb=new Map(s.docs.map(d=>[d.id,d.data()]));rebuildCc();if(!s.metadata.fromCache)done('cc');render()},onErr);
  S.base.collection('coa').onSnapshot(s=>{S.coaDb=new Map(s.docs.map(d=>[d.id,d.data()]));rebuildCoa();if(!s.metadata.fromCache)done('coa');render()},onErr);
- S.base.collection('je').onSnapshot(s=>{S.je=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));for(const e of S.je.values())pendNo.delete(e.no);if(!s.metadata.fromCache)done('je');render()},onErr);
+ S.base.collection('je').onSnapshot(s=>{S.je=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));touch();for(const e of S.je.values())pendNo.delete(e.no);if(!s.metadata.fromCache)done('je');render()},onErr);
  S.base.collection('meta').doc('settings').onSnapshot(s=>{S.set=s.exists?s.data():null;if(!s.metadata.fromCache){S.setReady=true;done('set')}render();showMig()},onErr);
  try{const[a,t]=await Promise.all([S.base.collection('acc').get(),S.base.collection('tx').get()]);if(!a.empty||!t.empty){S.old={a:a.docs.map(d=>({...d.data(),id:d.id})),t:t.docs.map(d=>({...d.data(),id:d.id}))};showMig()}}catch{}
 })();

@@ -15,7 +15,7 @@ import {
 import seedSql from '../db/seed.sql';
 import { b64uDecode, clientIp, getCookie, json, randomToken, safeEqual, setCookie, sha256hex, userAgent } from './util.js';
 
-const RP_NAME = 'PAS 개인 재무';
+const RP_NAME = 'PAaS';
 const SID = '__Host-pas_sid';        // 세션 쿠키
 const CH = '__Host-pas_ch';          // 진행 중인 패스키 챌린지
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;

@@ -34,7 +34,7 @@ $('#v-recover').onsubmit = async (ev) => {
   b.disabled = true;
   try {
     const r = await api('/auth/recover', { code: $('#code').value });
-    $('#recLeft').textContent = `남은 복구 코드는 ${r.remaining}개예요.${r.remaining <= 3 ? ' 보안 설정에서 새 복구 코드를 만들어 두세요.' : ''}`;
+    $('#recLeft').textContent = `남은 복구 코드 ${r.remaining}개`;
     show('recovered');
   } catch (e) { err.textContent = explain(e); }
   b.disabled = false;
@@ -63,7 +63,7 @@ $('#copyCodes').onclick = async () => {
   catch { $('#copyCodes').textContent = '복사가 막혀 있어요'; }
 };
 $('#saveCodes').onclick = () => {
-  const text = `나의 재무 ERP 복구 코드 (${location.host})\n각 코드는 한 번만 쓸 수 있어요.\n\n${codes.join('\n')}\n`;
+  const text = `PAaS 복구 코드 (${location.host})\n각 코드는 한 번만 쓸 수 있어요.\n\n${codes.join('\n')}\n`;
   const a = Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: 'pas-recovery-codes.txt',
   });

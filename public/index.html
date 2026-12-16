@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>개인 재무 ERP</title>
+<title>PAaS</title>
 <meta name="claude:search" content="복식부기 기반의 개인 자산·수입·지출 관리 ERP 웹앱입니다. 지출처와 결제수단만 골라 간편하게 입력하면 차변·대변 전표가 자동으로 만들어지고, 전표를 직접 입력할 수도 있습니다. 분개장, 총계정원장, 합계잔액시산표, 재무상태표·손익계산서, Raw 데이터와 1/n 사후정산 미수금, 카드 미지급금 관리를 제공합니다. 돌색 바탕에 검은 사이드바의 표 중심 화면이며, 모바일에서는 하단 탭으로 씁니다. Personal accounting ledger, double-entry bookkeeping, household ERP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
@@ -183,8 +183,6 @@ details.party .in{padding:0 4px 12px;font-size:14px}
 .toast[hidden]{display:none}
 .toast button{background:none;border:0;color:var(--bg);font-weight:800;min-height:36px;padding:0 10px;cursor:pointer;text-decoration:underline}
 .welcome{background:var(--panel);border-radius:14px;padding:28px 24px;grid-column:span 12}
-.welcome h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:10px}
-.welcome ol{padding-left:20px;margin:10px 0 18px}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.6}}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -199,7 +197,6 @@ details.party .in{padding:0 4px 12px;font-size:14px}
 </svg>
 <div class="app">
  <aside class="side">
-  <div class="brand">나의 <b>재무</b> ERP</div>
   <a href="#dashboard" data-v="dashboard"><svg><use href="#i-dash"/></svg>대시보드</a>
   <a href="#entries" data-v="entries"><svg><use href="#i-tx"/></svg>거래 내역</a>
   <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>현금흐름</a>
@@ -442,7 +439,7 @@ function render(){const{s}=sums(null,null);$('#sideNw').textContent=won(s.A-s.L)
  ({dashboard:rDash,entries:rTx,settle:rSettle,books:rBooks,manage:rManage})[S.view]()}
 
 function rDash(){const el=$('#dash');
- if(!S.je.size){el.innerHTML=`<div class="welcome"><h2>복식부기로 쓰는 내 가계부</h2><p>입력은 간단하게, 장부는 기업 ERP처럼 쌓여요.</p><ol><li><b>계정과목·관리</b>에서 쓰는 통장과 카드를 결제수단 계정으로 추가하고 기초잔액을 넣어요. 기초잔액은 기초순자산(자본)과 대체 분개돼요.</li><li><b>+ 거래 추가</b>에서 지출처와 결제수단만 고르면 차변·대변 전표가 자동으로 만들어져요. 카드 결제는 미지급금으로, 1/n 정산은 미수금으로 잡혀요.</li><li>필요하면 <b>전표 입력</b>으로 여러 줄 분개를 직접 넣고, <b>회계 장부</b>에서 분개장·원장·시산표·재무제표를 확인해요.</li></ol><div class="acts"><a class="btn pri" href="#manage">결제수단 계정 추가하기</a><button class="btn" data-act="tx">거래 바로 입력</button></div></div>`;return}
+ if(!S.je.size){el.innerHTML=`<div class="welcome"><div class="acts"><a class="btn pri" href="#manage">계정 추가</a><button class="btn" data-act="tx">거래 입력</button></div></div>`;return}
  const ms=S.m+'-01',me=mEnd(S.m);const all=sums(null,me).s,cur=sums(ms,me).s,pe=sums(null,mEnd(addM(S.m,-1))).s;
  const nw=all.A-all.L,chg=nw-(pe.A-pe.L),ni=cur.R-cur.X,rate=cur.R?Math.round(ni/cur.R*100):null;
  const mm=[];for(let k=11;k>=0;k--){const ym=addM(S.m,-k);const x=sums(ym+'-01',mEnd(ym)).s;mm.push({ym,r:x.R,x:x.X})}
@@ -464,7 +461,7 @@ function rDash(){const el=$('#dash');
   <div class="bar"><span>받을 돈 (미수금 등)</span><b>${won(rcvT)}</b><em>${rcv.length?`${rcv.length}건 · ${rcv.slice(0,3).map(o=>esc(o.party)).join(', ')}${rcv.length>3?' 외':''}`:'정산 대기 없음'}</em></div>
   <div class="bar"><span>카드 미지급금</span><b>${won(cardT)}</b><em>${cards.map(([a,v])=>esc(a.name)+' '+short(v)).join(' · ')||'미결제 없음'}</em></div></div></div>
  <div class="kpis"><div><span>수익</span><b class="up">${won(cur.R)}</b></div><div><span>비용</span><b class="down">${won(cur.X)}</b></div><div><span>당기순이익</span><b>${sgn(ni)}</b></div><div><span>저축률</span><b>${rate===null?'–':rate+'%'}</b></div></div>
- <div class="card s8"><h2>${esc(head)} <small>최근 12개월 수익·비용</small></h2><div class="cols">${mm.map(x=>`<button data-m="${x.ym}" aria-pressed="${x.ym===S.m}" title="${mLabel(x.ym)} 수익 ${won(x.r)} · 비용 ${won(x.x)}" aria-label="${mLabel(x.ym)} 수익 ${won(x.r)} 비용 ${won(x.x)}"><i class="i" style="height:${x.r/mx*100}%"></i><i class="e" style="height:${x.x/mx*100}%"></i></button>`).join('')}</div><div class="xl">${mm.map(x=>`<span>${Number(x.ym.slice(5))}월</span>`).join('')}</div><div class="legend"><span><i style="background:var(--inc)"></i>수익</span><span><i style="background:var(--acc)"></i>비용 (발생주의 · 카드는 사용 시점)</span></div></div>
+ <div class="card s8"><h2>${esc(head)} <small>최근 12개월 수익·비용</small></h2><div class="cols">${mm.map(x=>`<button data-m="${x.ym}" aria-pressed="${x.ym===S.m}" title="${mLabel(x.ym)} 수익 ${won(x.r)} · 비용 ${won(x.x)}" aria-label="${mLabel(x.ym)} 수익 ${won(x.r)} 비용 ${won(x.x)}"><i class="i" style="height:${x.r/mx*100}%"></i><i class="e" style="height:${x.x/mx*100}%"></i></button>`).join('')}</div><div class="xl">${mm.map(x=>`<span>${Number(x.ym.slice(5))}월</span>`).join('')}</div><div class="legend"><span><i style="background:var(--inc)"></i>수익</span><span><i style="background:var(--acc)"></i>비용</span></div></div>
  <div class="card s4"><h2>순자산 추이 <small>월말 기준</small></h2><svg class="nwc" id="nwc" role="img" aria-label="순자산 추이"></svg></div>
  <div class="card s6"><h2>비용 계정 <small>${esc(mLabel(S.m))}</small></h2><div class="bars">${cats.length?cats.slice(0,9).map(([a,v])=>{const pv=nbal(a.code,pg[a.code]),b=bud[a.code];return `<div class="bar"><span>${esc(a.name)} <em>${cur.X?Math.round(v/cur.X*100):0}%</em></span><b>${won(v)}</b><div class="t"><i style="width:${v/cm*100}%"></i></div><em>${pv?`전월 ${short(pv)}`:'전월 없음'}${b?` · 예산 ${short(b)}${v>b?' 초과':''}`:''}</em></div>`}).join(''):'<div class="empty">이번 달 비용이 없어요.</div>'}</div></div>
  <div class="card s6"><h2>관리센터별 비용 <small>${esc(mLabel(S.m))} · <a href="#books" data-book="mgmt">관리손익</a></small></h2><div class="bars">${ccx.length?ccx.slice(0,8).map(([k,v])=>`<div class="bar"><span>${esc(ccName(k))} <em>${cur.X?Math.round(v/cur.X*100):0}%</em></span><b>${won(v)}</b><div class="t"><i style="width:${v/ccm*100}%;background:var(--ink)"></i></div></div>`).join(''):'<div class="empty">이번 달 비용이 없어요.</div>'}</div></div>
@@ -509,11 +506,10 @@ function rSettle(){const pb=partyBal();const ga=agg(null,null);
  const cash=accs(a=>a.cls==='A'&&a.pay).map(a=>[a,nbal(a.code,ga[a.code])]).filter(([a,v])=>v||!a.closed);const cashT=cash.reduce((t,x)=>t+x[1],0);
  const flow=[['현금성자산',cashT,''],['미수금 회수',A.tot,'up'],['미지급금 결제',-payT,'down'],...(Lb.tot?[['미지급비용 등 지급',-Lb.tot,'down']]:[])];const after=cashT+A.tot-payT-Lb.tot;
  $('#settle').innerHTML=`
- <div class="card hero s8"><div class="lbl">현금성자산 · 지금 바로 쓸 수 있는 돈</div><div class="big">${won(cashT)}</div><div class="row">${cash.length?(cash.some(x=>x[1])?cash.filter(x=>x[1]):cash).map(([a,v])=>`<div>${esc(a.name)}<b class="${v<0?'down':''}">${won(v)}</b></div>`).join(''):'<div>결제수단으로 표시한 자산 계정이 없어요</div>'}</div></div>
- <div class="card s4"><h2>정산 후 예상 현금</h2><div class="bars">${flow.map(([t,v,c])=>`<div class="bar"><span>${t}</span><b class="${c||''}">${v>0&&c?'+':v<0?'−':''}${n0(Math.abs(v))}원</b></div>`).join('')}<div class="bar" style="border-top:2px solid var(--ink);padding-top:8px"><span><b>예상 현금</b></span><b style="font-size:20px" class="${after<0?'down':''}">${won(after)}</b></div></div><p class="note">미수금을 모두 받고, 카드대금과 미지급금을 모두 낸 뒤 남는 현금성자산이에요.</p></div>
- <div class="card s6"><h2>미수금 <small>받을 돈 · 거래처별 ${A.n}건 · ${won(A.tot)}</small></h2>${A.html||'<div class="empty">정산 대기 중인 미수금이 없어요.<br>여행비처럼 먼저 낸 돈은 1/n 정산으로 입력하세요.</div>'}<div class="acts"><button class="btn" data-act="split">+ 1/n 정산 입력</button></div></div>
- <div class="card s6"><h2>미지급금 <small>낼 돈 · 카드 ${won(payT)}</small></h2>${pays.length?`<table><tbody>${pays.map(([a,v])=>`<tr><td><b>${esc(a.name)}</b> <span class="code">${esc(a.code)}</span>${a.note?`<div class="note" style="margin:0">${esc(a.note)}</div>`:''}</td><td class="r"><b>${won(v)}</b></td><td class="r">${v>0?`<button class="btn sm pri" data-cardpay="${esc(a.code)}">대금 납부</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">카드 계정이 없어요.</div>'}
-  <p class="note">카드 사용: (차) 비용 / (대) 미지급금 → 결제일 납부: (차) 미지급금 / (대) 보통예금</p>
+ <div class="card hero s8"><div class="lbl">현금성자산</div><div class="big">${won(cashT)}</div><div class="row">${cash.length?(cash.some(x=>x[1])?cash.filter(x=>x[1]):cash).map(([a,v])=>`<div>${esc(a.name)}<b class="${v<0?'down':''}">${won(v)}</b></div>`).join(''):'<div>결제수단으로 표시한 자산 계정이 없어요</div>'}</div></div>
+ <div class="card s4"><h2>정산 후 예상 현금</h2><div class="bars">${flow.map(([t,v,c])=>`<div class="bar"><span>${t}</span><b class="${c||''}">${v>0&&c?'+':v<0?'−':''}${n0(Math.abs(v))}원</b></div>`).join('')}<div class="bar" style="border-top:2px solid var(--ink);padding-top:8px"><span><b>예상 현금</b></span><b style="font-size:20px" class="${after<0?'down':''}">${won(after)}</b></div></div></div>
+ <div class="card s6"><h2>미수금 <small>거래처별 ${A.n}건 · ${won(A.tot)}</small></h2>${A.html||'<div class="empty">미수금 없음</div>'}<div class="acts"><button class="btn" data-act="split">+ 1/n 정산 입력</button></div></div>
+ <div class="card s6"><h2>미지급금 <small>카드 ${won(payT)}</small></h2>${pays.length?`<table><tbody>${pays.map(([a,v])=>`<tr><td><b>${esc(a.name)}</b> <span class="code">${esc(a.code)}</span>${a.note?`<div class="note" style="margin:0">${esc(a.note)}</div>`:''}</td><td class="r"><b>${won(v)}</b></td><td class="r">${v>0?`<button class="btn sm pri" data-cardpay="${esc(a.code)}">대금 납부</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">카드 계정이 없어요.</div>'}
   ${Lb.html?`<h2 style="margin-top:20px">미지급비용 등 <small>거래처별 · ${won(Lb.tot)}</small></h2>${Lb.html}`:''}
   ${oth.length?`<h2 style="margin-top:20px">기타 부채</h2><table><tbody>${oth.map(([a,v])=>`<tr class="click" data-led="${esc(a.code)}"><td>${esc(a.name)}</td><td class="r"><b>${won(v)}</b></td></tr>`).join('')}</tbody></table>`:''}</div>${cfHtml()}`}
 
@@ -533,7 +529,7 @@ function cfHtml(){const cs=new Set(accs(a=>a.cls==='A'&&a.pay).map(a=>a.code));c
  return `<div class="card"><h2>일별 현금흐름 <small>${esc(mLabel(S.m))} · 날짜를 누르면 펼쳐져요</small></h2>
  <div class="kpis" style="margin-bottom:14px"><div><span>월초 현금</span><b>${won(open0)}</b></div><div><span>유입</span><b class="up">+${n0(tin)}원</b></div><div><span>유출</span><b class="down">−${n0(tout)}원</b></div><div><span>월말 현금</span><b>${won(open0+tin-tout)}</b></div></div>
  ${rows?`<div class="cfh"><span>날짜</span><span>유입</span><span>유출</span><span>잔액</span></div>${rows}`:'<div class="empty">이 달에는 현금성자산이 움직인 거래가 없어요.</div>'}
- <p class="note">현금성자산(결제수단으로 표시한 자산 계정)의 실제 입출금만 모았어요. 카드 사용은 결제일에 대금 납부로 나가고, 통장끼리의 이체는 빠져요. 그 달에 등록한 기초잔액은 월초 현금에 포함돼요.</p></div>`}
+ </div>`}
 
 /* ---------- 장부 ---------- */
 const optAcc=sel=>['A','L','Q','R','X'].map(cl=>`<optgroup label="${CLS[cl][0]}">${accs(a=>a.cls===cl&&(!a.closed||a.code===sel)).map(a=>`<option value="${esc(a.code)}" ${a.code===sel?'selected':''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</optgroup>`).join('');
@@ -551,12 +547,12 @@ function rBooks(){$$('#bnav .chip').forEach(c=>c.setAttribute('aria-pressed',c.d
    rows.push(`<tr class="click" data-je="${esc(e.id)}"><td>${esc(e.date)}</td><td>${esc(l.desc||e.memo||'')}${l.party?` <span class="tag">${esc(l.party)}</span>`:''}</td><td>${esc(other.length>1?'제좌':other[0]||'')}</td><td class="r">${l.dc==='D'?n0(v):''}</td><td class="r">${l.dc==='C'?n0(v):''}</td><td class="r"><b>${n0(bal)}</b></td></tr>`)}
   el.innerHTML=`<div class="card"><h2><span>총계정원장 <small>${esc(mLabel(S.m))}</small></span><select class="sel" id="lacc" aria-label="계정 선택">${optAcc(c)}</select></h2>
    <div class="scroll"><table class="led"><thead><tr><th>일자</th><th>적요</th><th>상대계정</th><th class="r">차변</th><th class="r">대변</th><th class="r">잔액</th></tr></thead><tbody><tr><td></td><td><b>전기이월</b></td><td></td><td></td><td></td><td class="r"><b>${n0(prev)}</b></td></tr>${rows.join('')}<tr class="tot"><td colspan="3">월계 · 차기이월</td><td class="r">${n0(D)}</td><td class="r">${n0(C)}</td><td class="r">${n0(bal)}</td></tr></tbody></table></div>
-   <p class="note">${esc(CLS[acct(c).cls][0])} 계정은 ${dn?'차변':'대변'} 잔액이 정상이에요. 행을 누르면 전표가 열려요.</p></div>`;
+   </div>`;
   $('#lacc').onchange=ev=>{S.lacc=ev.target.value;ls.set('lacc',S.lacc);rBooks()}}
  else if(S.book==='tb'){const g=agg(null,me);let tD=0,tC=0,bD=0,bC=0;
   const rows=['A','L','Q','R','X'].map(cl=>{const as=accs(a=>a.cls===cl&&g[a.code]);if(!as.length)return '';return `<tr class="grp"><td colspan="5">${CLS[cl][0]}</td></tr>`+as.map(a=>{const o=g[a.code],b=o.d-o.c;tD+=o.d;tC+=o.c;if(b>0)bD+=b;else bC-=b;return `<tr class="click" data-led="${esc(a.code)}"><td class="r">${b>0?n0(b):''}</td><td class="r">${n0(o.d)}</td><td class="c">${esc(a.name)} <span class="code">${esc(a.code)}</span></td><td class="r">${n0(o.c)}</td><td class="r">${b<0?n0(-b):''}</td></tr>`}).join('')}).join('');
   const unk=Object.keys(g).filter(k=>!acct(k));
-  el.innerHTML=`<div class="card"><h2>합계잔액시산표 <small>${esc(mLabel(S.m))} 말 누적</small></h2>${rows?`<div class="scroll"><table class="led" style="min-width:600px"><thead><tr><th class="r">차변 잔액</th><th class="r">차변 합계</th><th class="c">계정과목</th><th class="r">대변 합계</th><th class="r">대변 잔액</th></tr></thead><tbody>${rows}<tr class="tot"><td class="r">${n0(bD)}</td><td class="r">${n0(tD)}</td><td class="c">합계 ${tD===tC&&bD===bC?'<span class="ok-t">일치</span>':'<span class="bad-t">불일치</span>'}</td><td class="r">${n0(tC)}</td><td class="r">${n0(bC)}</td></tr></tbody></table></div>`:'<div class="empty">아직 전표가 없어요.</div>'}${unk.length?`<p class="note bad-t">계정과목표에 없는 코드가 쓰였어요: ${unk.map(esc).join(', ')}</p>`:''}<p class="note">계정을 누르면 원장으로 이동해요.</p></div>`}
+  el.innerHTML=`<div class="card"><h2>합계잔액시산표 <small>${esc(mLabel(S.m))} 말 누적</small></h2>${rows?`<div class="scroll"><table class="led" style="min-width:600px"><thead><tr><th class="r">차변 잔액</th><th class="r">차변 합계</th><th class="c">계정과목</th><th class="r">대변 합계</th><th class="r">대변 잔액</th></tr></thead><tbody>${rows}<tr class="tot"><td class="r">${n0(bD)}</td><td class="r">${n0(tD)}</td><td class="c">합계 ${tD===tC&&bD===bC?'<span class="ok-t">일치</span>':'<span class="bad-t">불일치</span>'}</td><td class="r">${n0(tC)}</td><td class="r">${n0(bC)}</td></tr></tbody></table></div>`:'<div class="empty">아직 전표가 없어요.</div>'}${unk.length?`<p class="note bad-t">계정과목표에 없는 코드가 쓰였어요: ${unk.map(esc).join(', ')}</p>`:''}</div>`}
  else if(S.book==='mgmt'){const from=S.cper==='y'?S.m.slice(0,4)+'-01-01':ms;const cm={};let TR=0,TX=0,un=0;
   for(const e of inRange(from.slice(0,7),S.m)){for(const l of e.lines||[]){const a=acct(l.acc);if(!a||(a.cls!=='R'&&a.cls!=='X'))continue;const v=(a.cls==='R'?(l.dc==='C'?1:-1):(l.dc==='D'?1:-1))*l.amt;const k=l.cc||'';const o=cm[k]||(cm[k]={r:0,x:0,acc:{}});if(a.cls==='R'){o.r+=v;TR+=v}else{o.x+=v;TX+=v}o.acc[l.acc]=(o.acc[l.acc]||0)+v;if(!l.cc)un++}}
   const X=ix(),lk=lockYm();if(!X.fix||X.fix[0]!==lk)X.fix=[lk,jeList().filter(e=>!isLocked(e.date)&&(e.lines||[]).some(l=>{const a=acct(l.acc);return a&&(a.cls==='R'||a.cls==='X')&&!l.cc&&ccOf(a)})).length];const fix=X.fix[1];
@@ -567,9 +563,9 @@ function rBooks(){$$('#bnav .chip').forEach(c=>c.setAttribute('aria-pressed',c.d
   const bars=[...order,...(cm['']?['']:[])].map(k=>{const o=cm[k];return `<div class="bar"><span>${esc(ccName(k))}</span><b class="${o.r-o.x<0?'down':''}">${sgn(o.r-o.x)}</b><div class="t" style="display:flex;gap:2px;background:none"><i style="width:${o.r/mx*50}%;background:var(--inc)"></i><i style="width:${o.x/mx*50}%"></i></div><em>수익 ${short(o.r)} · 비용 ${short(o.x)}</em></div>`}).join('');
   el.innerHTML=`<div class="grid"><div class="card s8"><h2><span>관리손익 <small>관리센터별 · ${S.cper==='y'?S.m.slice(0,4)+'년 1월~'+Number(S.m.slice(5))+'월 누계':esc(mLabel(S.m))}</small></span><span class="chips"><button class="chip" data-cper="m" aria-pressed="${S.cper==='m'}">당월</button><button class="chip" data-cper="y" aria-pressed="${S.cper==='y'}">연 누계</button></span></h2>
    ${rows?`<div class="scroll"><table class="led" style="min-width:560px"><thead><tr><th>관리센터 · 계정</th><th>유형</th><th class="r">수익</th><th class="r">비용</th><th class="r">손익</th></tr></thead><tbody>${rows}<tr class="tot"><td colspan="2">합계 <span class="code">손익계산서와 일치</span></td><td class="r">${n0(TR)}</td><td class="r">${n0(TX)}</td><td class="r ${TR-TX<0?'down':''}">${n0(TR-TX)}</td></tr></tbody></table></div>`:'<div class="empty">이 기간의 수익·비용이 없어요.</div>'}
-   <p class="note">센터 줄을 누르면 해당 센터의 거래 내역으로, 계정 줄을 누르면 원장으로 이동해요.</p></div>
+   </div>
   <div class="card s4"><h2>센터별 손익</h2><div class="bars">${bars||'<div class="empty">데이터 없음</div>'}</div>
-   ${fix?`<div class="pv" style="margin-top:16px"><b>관리센터가 비어 있는 전표 ${fix}건</b><p class="note" style="margin:4px 0 10px">계정별 기본 관리센터가 정해진 행만 채워요. 이미 지정한 행은 바뀌지 않아요.</p><button class="btn sm pri" data-act="ccfill">기본 센터로 일괄 지정</button></div>`:''}</div></div>`}
+   ${fix?`<div class="pv" style="margin-top:16px"><b>관리센터가 비어 있는 전표 ${fix}건</b><div style="height:10px"></div><button class="btn sm pri" data-act="ccfill">기본 센터로 일괄 지정</button></div>`:''}</div></div>`}
  else if(S.book==='fs'){const bs=sums(null,me),y0=S.m.slice(0,4)+'-01-01',is=sums(ms,me),ytd=sums(y0,me),re=bs.s.R-bs.s.X;
   const sec=cl=>accs(a=>a.cls===cl).map(a=>[a,nbal(a.code,bs.g[a.code])]).filter(x=>x[1]).map(([a,v])=>`<tr class="sub click" data-led="${esc(a.code)}"><td>${esc(a.name)} <span class="code">${esc(a.code)}</span></td><td class="r">${n0(v)}</td></tr>`).join('');
   const isRow=cl=>accs(a=>a.cls===cl).map(a=>[a,nbal(a.code,is.g[a.code]),nbal(a.code,ytd.g[a.code])]).filter(x=>x[1]||x[2]).map(([a,v,y])=>`<tr class="sub click" data-led="${esc(a.code)}"><td>${esc(a.name)}</td><td class="r">${n0(v)}</td><td class="r">${n0(y)}</td></tr>`).join('');
@@ -588,21 +584,16 @@ function rBooks(){$$('#bnav .chip').forEach(c=>c.setAttribute('aria-pressed',c.d
    <div class="acts" style="margin:0 0 14px"><button class="btn pri" data-csv="m">이 달 CSV 복사</button><button class="btn" data-csv="all">전체 CSV 복사</button><button class="btn" data-act="import">CSV 붙여넣어 전표 등록</button></div>
    <textarea id="csv" hidden readonly aria-label="CSV"></textarea>
    ${rows.length?`<div class="scroll"><table class="led" style="min-width:960px"><thead><tr><th>일자</th><th>전표번호</th><th>행</th><th>계정코드</th><th>계정과목</th><th class="c">차대</th><th class="r">금액</th><th>관리센터</th><th>거래처</th><th>적요</th><th>유형</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" data-je="${esc(r.id)}"><td>${esc(r.date)}</td><td class="code">${esc(r.no)}</td><td class="code">${r.ln}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="c"><span class="dc ${r.dc==='D'?'D':'C'}">${esc(r.dc)}</span></td><td class="r">${n0(r.amt)}</td><td>${r.cc?esc(r.cc)+' '+esc(r.ccn):''}</td><td>${esc(r.party)}</td><td>${esc(r.desc)}</td><td class="code">${esc(r.kind)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">이 달의 데이터가 없어요.</div>'}
-   <p class="note">차대 구분: D = 차변(Debit), C = 대변(Credit). 한 전표의 D 합계와 C 합계는 항상 같아요.</p></div>`}}
+   </div>`}}
 
 /* ---------- 관리 ---------- */
 function rManage(){const g=agg(null,null);const bud=cfg().budgets;
  const tbl=cl=>`<tr class="grp"><td colspan="4">${CLS[cl][0]} <span class="tag">${CLS[cl][1]==='D'?'차변':'대변'} 잔액</span></td></tr>`+accs(a=>a.cls===cl).map(a=>`<tr class="click" data-acc="${esc(a.code)}" tabindex="0" style="${a.closed?'opacity:.5':''}"><td class="code">${esc(a.code)}</td><td><b>${esc(a.name)}</b>${a.pay?'<span class="tag">결제수단</span>':''}${a.party?'<span class="tag">거래처관리</span>':''}${a.closed?'<span class="tag">사용중지</span>':''}${a.note?`<div class="note" style="margin:0">${esc(a.note)}</div>`:''}</td><td class="r">${cl==='X'&&bud[a.code]?`<span class="code">예산 ${short(bud[a.code])}</span>`:''}</td><td class="r">${g[a.code]?n0(nbal(a.code,g[a.code])):''}</td></tr>`).join('');
  $('#manage').innerHTML=`
- <div class="card s8"><h2>계정과목표 <small>${S.coa.size}개 · 누르면 수정</small></h2><div class="scroll"><table class="led" style="min-width:460px"><thead><tr><th>코드</th><th>계정과목</th><th></th><th class="r">현재 잔액</th></tr></thead><tbody>${['A','L','Q','R','X'].map(tbl).join('')}</tbody></table></div></div>
- <div class="card s4"><h2>계정 추가</h2><p class="note" style="margin:0 0 12px">통장·카드를 여러 개 쓰면 하위 계정을 추가하세요. 예: 1021 국민은행, 1022 카카오뱅크, 2011 신한카드, 2012 현대카드. <b>결제수단</b>으로 표시한 계정이 간편 입력의 결제수단 목록에 나와요.</p>
-  <div class="acts"><button class="btn pri" data-act="newAcc">+ 계정 추가</button><button class="btn" data-act="bud">예산 편집</button></div>
-  <h2 style="margin-top:24px">관리센터 <small><button class="btn sm" data-act="newCc">+ 센터 추가</button></small></h2><p class="note" style="margin:0 0 8px">계정이 '무엇에' 썼는지(성격별)를 보여 준다면, 관리센터는 '어디에·무엇을 위해' 썼는지(기능별)를 보여 줘요. 수익·비용 행에 붙어 관리손익으로 집계돼요.</p>
-  <table style="font-size:14px"><tbody>${[...S.cc.values()].map(c=>`<tr class="click" data-cc="${esc(c.code)}" tabindex="0" style="${c.closed?'opacity:.5':''}"><td class="code">${esc(c.code)}</td><td><b>${esc(c.name)}</b>${c.closed?'<span class="tag">사용중지</span>':''}</td><td class="r"><span class="tag">${CCT[c.type]}</span></td></tr>`).join('')}</tbody></table>
-  <h2 style="margin-top:24px">간편 입력의 자동 분개</h2><table style="font-size:14px"><tbody>
-   <tr><td>지출</td><td>(차) 비용 / (대) 결제수단</td></tr><tr><td>수입</td><td>(차) 입금 계정 / (대) 수익</td></tr><tr><td>이체·카드대금</td><td>(차) 받는 계정 / (대) 보내는 계정</td></tr><tr><td>1/n 정산</td><td>(차) 비용 본인분 + 미수금 거래처별 / (대) 결제수단</td></tr><tr><td>정산 입금</td><td>(차) 보통예금 / (대) 미수금</td></tr><tr><td>기초잔액</td><td>(차) 자산 / (대) 기초순자산</td></tr></tbody></table>
-  <h2 style="margin-top:24px">데이터 <small>전표 ${S.je.size}건</small></h2><p class="note" style="margin:0">${R.on?'장부는 Cloudflare D1 데이터베이스에 저장되고, 내 패스키로 로그인한 기기에서만 볼 수 있어요. 다른 기기에서 바꾼 내용은 이 화면으로 돌아올 때 받아 와요.':S.base?'장부는 내 Claude 계정의 개인 저장 공간에 저장되어 PC와 휴대폰에서 같은 내용이 보여요. 이 페이지를 공유해도 다른 사람은 내 장부를 볼 수 없어요.':'미리 보기라 저장되지 않아요.'}</p>
-  <p class="note" style="margin:8px 0 10px">JSON 백업에는 계정과목·관리센터·전표·예산·마감 월이 모두 들어 있어요. Claude 아티팩트에서 받은 백업을 Cloudflare 앱에서 가져오면 장부를 그대로 옮길 수 있어요.</p>
+ <div class="card s8"><h2>계정과목표 <small>${S.coa.size}개</small></h2><div class="scroll"><table class="led" style="min-width:460px"><thead><tr><th>코드</th><th>계정과목</th><th></th><th class="r">현재 잔액</th></tr></thead><tbody>${['A','L','Q','R','X'].map(tbl).join('')}</tbody></table></div></div>
+ <div class="card s4">  <div class="acts"><button class="btn pri" data-act="newAcc">+ 계정 추가</button><button class="btn" data-act="bud">예산 편집</button></div>
+  <h2 style="margin-top:24px">관리센터 <small><button class="btn sm" data-act="newCc">+ 센터 추가</button></small></h2>  <table style="font-size:14px"><tbody>${[...S.cc.values()].map(c=>`<tr class="click" data-cc="${esc(c.code)}" tabindex="0" style="${c.closed?'opacity:.5':''}"><td class="code">${esc(c.code)}</td><td><b>${esc(c.name)}</b>${c.closed?'<span class="tag">사용중지</span>':''}</td><td class="r"><span class="tag">${CCT[c.type]}</span></td></tr>`).join('')}</tbody></table>
+  <h2 style="margin-top:24px">데이터 <small>전표 ${S.je.size}건</small></h2><div style="height:10px"></div>
   <div class="acts"><button class="btn" data-act="exportJson">JSON 백업 받기</button><button class="btn" data-act="importJson">JSON 가져오기</button></div></div>${secHtml()}`}
 
 /* ---------- 시트 ---------- */
@@ -710,9 +701,9 @@ function accForm(a){const isNew=!a;const d=a||{code:'',name:'',cls:'A',pay:true,
  <div class="two"><label>구분<select id="acl" ${isNew?'':'disabled'}>${Object.entries(CLS).map(([k,v])=>`<option value="${k}" ${k===d.cls?'selected':''}>${v[0]}</option>`).join('')}</select></label><label>계정코드<input id="acode" value="${esc(d.code)}" ${isNew?'':'disabled'} maxlength="12" placeholder="예: 1021"></label></div>
  <label>계정과목명<input id="aname" value="${esc(d.name)}" maxlength="30" required autofocus placeholder="예: 국민은행 보통예금, 신한카드"></label>
  <div data-al class="f" style="gap:8px"><label class="chk"><input type="checkbox" id="apay" ${d.pay?'checked':''}> 결제수단으로 사용 (간편 입력 목록에 표시)</label><label class="chk"><input type="checkbox" id="aparty" ${d.party?'checked':''}> 거래처별 잔액 관리 (미수금·미지급 정산)</label></div>
- ${isNew?`<div data-al class="two"><label>기초잔액<input id="aob" inputmode="numeric" placeholder="0"><span class="hint">기초순자산(301)과 대체한 전표를 만들어요. 부채는 갚을 금액을 양수로.</span></label><label>기준일<input type="date" id="aod" value="${today()}"></label></div>`:''}
- ${!isNew&&d.cls==='A'?`<div class="pv f" style="gap:8px"><div class="h">시가 평가 · 현재 장부가액 ${n0(b)}원</div><div class="two"><label>평가금액<input id="amv" inputmode="numeric" placeholder="비워 두면 반영 안 함"></label><label>평가일<input type="date" id="amd" value="${today()}"></label></div><span class="hint">차액을 평가이익(405)이나 평가손실(517)로 분개해요.</span></div>`:''}
- <div data-rx class="f"><label>기본 관리센터<select id="adcc">${optCc(ccOf(d))}</select><span class="hint">이 계정으로 입력할 때 자동으로 채워져요.</span></label></div>
+ ${isNew?`<div data-al class="two"><label>기초잔액<input id="aob" inputmode="numeric" placeholder="0"></label><label>기준일<input type="date" id="aod" value="${today()}"></label></div>`:''}
+ ${!isNew&&d.cls==='A'?`<div class="pv f" style="gap:8px"><div class="h">시가 평가 · 현재 장부가액 ${n0(b)}원</div><div class="two"><label>평가금액<input id="amv" inputmode="numeric" placeholder="비워 두면 반영 안 함"></label><label>평가일<input type="date" id="amd" value="${today()}"></label></div></div>`:''}
+ <div data-rx class="f"><label>기본 관리센터<select id="adcc">${optCc(ccOf(d))}</select></label></div>
  <div data-x class="f"><label>월 예산<input id="abud" inputmode="numeric" value="${bud[d.code]?n0(bud[d.code]):''}" placeholder="비워 두면 예산 없음"></label></div>
  <label>메모<input id="anote" maxlength="80" value="${esc(d.note||'')}" placeholder="예: 결제일 매월 14일, 만기 2027-03"></label>
  ${isNew?'':`<label class="chk"><input type="checkbox" id="aclosed" ${d.closed?'checked':''}> 사용 중지 (입력 목록에서 숨김)</label>`}
@@ -754,7 +745,7 @@ function ccForm(c){const isNew=!c;const d=c||{code:'',name:'',type:'C',closed:fa
 const ccFill=guard(async()=>{const es=jeList().filter(e=>!isLocked(e.date)&&(e.lines||[]).some(l=>{const a=acct(l.acc);return a&&(a.cls==='R'||a.cls==='X')&&!l.cc&&ccOf(a)}));let n=0;
  try{for(const e of es){const lines=e.lines.map(l=>{const a=acct(l.acc);return a&&(a.cls==='R'||a.cls==='X')&&!l.cc&&ccOf(a)?{...l,cc:ccOf(a)}:l});const f=e.f?{...e.f,cc:e.f.cc||ccOf(acct(e.f.cat))||''}:null;await saveJe(e.id,{...e,lines,f});n++;banner(`관리센터 지정 중… ${n}/${es.length}`)}banner('');toast(`전표 ${n}건에 관리센터를 지정했어요`)}catch(x){fail(x)}});
 function budForm(){const bud=cfg().budgets,xs=accs(a=>a.cls==='X'&&!a.closed);const avg={};for(let k=1;k<=3;k++){const g=agg(addM(S.m,-k)+'-01',mEnd(addM(S.m,-k)));for(const a of xs)avg[a.code]=(avg[a.code]||0)+nbal(a.code,g[a.code])/3}
- open(`<h3>월 예산 편집</h3><form class="f" id="bf"><p class="note" style="margin:0">비용 계정별 월 예산이에요. 비워 두면 예산을 쓰지 않아요.</p>${xs.map(a=>`<label>${esc(a.name)}${avg[a.code]>0?` <span style="font-weight:500">· 최근 3개월 평균 ${short(avg[a.code])}</span>`:''}<input inputmode="numeric" data-c="${esc(a.code)}" value="${bud[a.code]?n0(bud[a.code]):''}" placeholder="0"></label>`).join('')}
+ open(`<h3>월 예산 편집</h3><form class="f" id="bf">${xs.map(a=>`<label>${esc(a.name)}${avg[a.code]>0?` <span style="font-weight:500">· 최근 3개월 평균 ${short(avg[a.code])}</span>`:''}<input inputmode="numeric" data-c="${esc(a.code)}" value="${bud[a.code]?n0(bud[a.code]):''}" placeholder="0"></label>`).join('')}
  <div class="acts"><button type="button" class="btn sp" id="bavg">평균으로 채우기</button><button type="button" class="btn ghost" id="bcx">취소</button><button class="btn pri">저장</button></div></form>`);
  const ins=$$('#bf input');ins.forEach(amtBlur);$('#bcx').onclick=close;
  $('#bavg').onclick=()=>ins.forEach(i=>{const v=avg[i.dataset.c];if(v>0&&!parseAmt(i.value))i.value=n0(Math.ceil(v/1e4)*1e4)});
@@ -770,13 +761,12 @@ function jeView(e){const rv=revOf(e.id),src=e.rev?S.je.get(e.rev):null,lk=isLock
  ${src?`<p class="note" style="margin:0">취소한 원 전표: <button type="button" class="btn sm ghost" data-je="${esc(src.id)}">${esc(src.no||'')} ${esc(src.date)}</button></p>`:''}
  ${rv?`<p class="note" style="margin:0">역분개 전표: <button type="button" class="btn sm ghost" data-je="${esc(rv.id)}">${esc(rv.no||'')} ${esc(rv.date)}</button></p>`:''}
  <div class="pv">${pvHtml(e.lines||[],'분개')}</div>
- <p class="note" style="margin:0">${lk?'마감된 기간의 전표예요. 고치려면 역분개로 취소한 뒤 정정 전표를 새로 입력하세요.':rv?'역분개된 전표라 수정할 수 없어요. 되돌리려면 역분개 전표를 삭제하세요.':e.kind==='rev'?'역분개 전표예요. 삭제하면 원 전표가 다시 유효해져요.':''}</p>
+ ${lk?'<p class="note" style="margin:0">마감된 기간</p>':''}
  <div class="acts">${e.kind==='rev'&&!lk?'<button type="button" class="btn danger" id="vdel">역분개 삭제</button>':''}<span class="sp"></span><button type="button" class="btn ghost" id="vcx">닫기</button>${!rv&&e.kind!=='rev'?'<button type="button" class="btn pri" id="vrev">역분개</button>':''}</div></div>`,true);
  $('#vcx').onclick=close;if($('#vrev'))$('#vrev').onclick=()=>revForm(e);if($('#vdel'))$('#vdel').onclick=()=>delJe(e)}
 function revForm(e){if(!e)return;const r=revOf(e.id);if(r){toast(`이미 ${r.no} 전표로 역분개했어요.`);return}if(e.kind==='rev'){toast('역분개 전표는 다시 역분개하지 않고 삭제해요.');return}
  let d0=today();if(d0<e.date)d0=e.date;
  open(`<h3><span>역분개 <span class="tag">${esc(e.no||'')}</span></span></h3><form class="f" id="rvf">
- <p class="note" style="margin:0">원 전표의 차변과 대변을 뒤집은 전표를 새로 등록해 원 전표를 상계해요. 원 전표는 지우지 않고 그대로 남아요.</p>
  <div class="two"><label>역분개 일자<input type="date" id="rvd" value="${esc(d0)}" min="${esc(e.date)}" required></label><label>원 전표<input value="${esc(e.date+' · '+(e.memo||KIND[e.kind]?.[0]||''))}" disabled></label></div>
  <div class="pv">${pvHtml(flip(e.lines),'역분개 전표')}</div>
  <label class="chk"><input type="checkbox" id="rvfix" checked> 이어서 정정 전표 입력 (원 전표 내용을 복사해서 열어요)</label>
@@ -803,17 +793,15 @@ function closeHtml(){const{lk,cur,first,next,can}=closePlan();const X=ix();
   const stt=st?`<span class="tag lock">마감</span>${bad?' <span class="tag rv" title="마감 후 바뀐 내용이 있어요">기록과 다름</span>':''}`:ym>cur?'<span class="code">예정</span>':'<span class="code">미마감</span>';
   return `<tr class="${ym===next&&can?'next':''}"><td><b>${esc(mLabel(ym))}</b></td><td>${stt}</td><td class="r">${x.es}</td><td class="r">${n0(x.D)}</td><td class="r hm">${n0(x.C)}</td><td class="r hm">${st?esc(new Date(st.at).toLocaleDateString('ko-KR')):''}</td><td class="r">${act}</td></tr>`}).join('');
  return `<div class="card"><h2>월마감 <small>${lk?`${esc(mLabel(lk))}까지 마감`:'아직 마감한 달이 없어요'}</small></h2>
- <p class="note" style="margin-top:0">마감한 달까지의 전표는 추가·수정·삭제할 수 없어요. 틀린 전표는 <b>역분개</b>로 취소하고 정정 전표를 새로 입력해요. 마감은 첫 달부터 한 달씩, 마감 취소는 가장 최근 달부터 할 수 있어요.</p>
- ${can?'':`<p class="note">다음 마감 대상은 ${esc(mLabel(next))}이에요. 달이 시작된 뒤에 마감할 수 있어요.</p>`}
+ ${can?'':`<p class="note" style="margin-top:0">다음 마감 대상: ${esc(mLabel(next))} (달이 시작된 뒤 가능)</p>`}
  <div class="scroll"><table class="led cl"><thead><tr><th>월</th><th>상태</th><th class="r">전표</th><th class="r">차변 합계</th><th class="r hm">대변 합계</th><th class="r hm">마감일</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
 function closeForm(ym){const{next,can}=closePlan();if(ym!==next||!can){toast('마감은 첫 달부터 한 달씩 순서대로 할 수 있어요.');return}
  const x=monStat(ym);const unb=x.D!==x.C;const cc=inMonth(ym).filter(e=>(e.lines||[]).some(l=>{const a=acct(l.acc);return a&&(a.cls==='R'||a.cls==='X')&&!l.cc})).length;
  const cur=ym===today().slice(0,7);
  open(`<h3>${esc(mLabel(ym))} 마감</h3><form class="f" id="clf">
  <div class="kpis"><div><span>전표</span><b>${x.es}건</b></div><div><span>차변 합계</span><b>${n0(x.D)}</b></div><div><span>대변 합계</span><b>${n0(x.C)}</b></div><div><span>대차</span><b class="${unb?'down':''}">${unb?'불일치':'일치'}</b></div></div>
- ${cc?`<p class="note">관리센터가 비어 있는 수익·비용 전표가 ${cc}건 있어요. 마감 후에는 채울 수 없어요.</p>`:''}
- ${cur?'<p class="note">아직 끝나지 않은 이번 달이에요. 마감하면 이번 달에는 더 이상 전표를 넣을 수 없어요.</p>':''}
- <p class="note" style="margin:0">마감하면 ${esc(mLabel(ym))} 말일까지의 전표는 추가·수정·삭제할 수 없고, 역분개로만 정정할 수 있어요.</p>
+ ${cc?`<p class="note">관리센터 미지정 수익·비용 전표 ${cc}건</p>`:''}
+ ${cur?'<p class="note">진행 중인 달이에요.</p>':''}
  <div class="err" id="clerr">${unb?'차변과 대변 합계가 달라 마감할 수 없어요.':''}</div>
  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="clcx">취소</button><button class="btn pri" ${unb?'disabled':''}>마감</button></div></form>`);
  $('#clcx').onclick=close;
@@ -823,11 +811,10 @@ function closeForm(ym){const{next,can}=closePlan();if(ym!==next||!can){toast('�
   try{await put('close',ym,{period:ym,lines:y.n,entries:y.es,d:y.D,c:y.C,acc,at:Date.now()});close();toast(`${mLabel(ym)}을 마감했어요`)}catch(x){fail(x)}});
  $('#clf').onsubmit=ev=>{ev.preventDefault();go()}}
 function reopenForm(ym){if(ym!==lockYm()){toast('마감 취소는 가장 최근에 마감한 달부터 할 수 있어요.');return}
- open(`<h3>${esc(mLabel(ym))} 마감 취소</h3><div class="f"><p class="note" style="margin:0">마감을 취소하면 ${esc(mLabel(ym))} 전표를 다시 고칠 수 있어요. 정정은 역분개로 하는 것을 권해요.</p>
- <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="rocx">닫기</button><button type="button" class="btn danger" id="rook">마감 취소</button></div></div>`);
+ open(`<h3>${esc(mLabel(ym))} 마감 취소</h3><div class="f"><div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="rocx">닫기</button><button type="button" class="btn danger" id="rook">마감 취소</button></div></div>`);
  $('#rocx').onclick=close;$('#rook').onclick=guard(async()=>{if(ym!==lockYm())return close();try{await del('close',ym);close();toast(`${mLabel(ym)} 마감을 취소했어요`)}catch(x){fail(x)}})}
 
-function importForm(){open(`<h3>CSV로 전표 등록</h3><form class="f" id="imf"><p class="note" style="margin:0">첫 줄은 머리글이에요. 필수 열은 <b>일자, 계정코드, 차대, 금액</b>이고, 전표번호·거래처·적요·관리센터코드는 선택이에요. 같은 일자·전표번호의 행이 한 전표로 묶이고, 차대는 D/C 또는 차변/대변으로 적어요. 엑셀에서 복사한 탭 구분 데이터나 Raw 데이터 CSV도 그대로 넣을 수 있어요.</p>
+function importForm(){open(`<h3>CSV로 전표 등록</h3><form class="f" id="imf"><p class="note" style="margin:0">필수 열: <b>일자, 계정코드, 차대(D/C), 금액</b> · 선택: 전표번호, 거래처, 적요, 관리센터코드</p>
  <textarea id="imt" placeholder="일자,전표번호,계정코드,차대,금액,관리센터코드,거래처,적요&#10;2026-12-01,1,512,D,300000,C40,제주숙소,여행 숙박 본인분&#10;2026-12-01,1,105,D,600000,,민수,숙박 1/3&#10;2026-12-01,1,201,C,900000,,제주숙소,"></textarea>
  <div class="err" id="imerr"></div><div class="acts"><span class="sp note" id="iminfo"></span><button type="button" class="btn ghost" id="imcx">취소</button><button class="btn pri">등록</button></div></form>`,true);
  $('#imcx').onclick=close;
@@ -854,7 +841,6 @@ function backup(){
   close:[...S.closeDb.keys()].sort(),settings:{budgets:{...cfg().budgets}}}}
 function exportForm(){const d=backup(),txt=JSON.stringify(d),name=`PAS-ledger-${today().replace(/-/g,'')}.json`;
  open(`<h3>JSON 백업</h3><div class="f"><div class="kpis"><div><span>계정과목</span><b>${d.coa.length}</b></div><div><span>관리센터</span><b>${d.cc.length}</b></div><div><span>전표</span><b>${d.je.length}건</b></div><div><span>마감</span><b>${d.close.length?esc(mLabel(d.close[d.close.length-1]))+'까지':'없음'}</b></div></div>
- <p class="note" style="margin:0">파일 받기가 막혀 있으면 복사해서 메모장 등에 <b>${esc(name)}</b>로 저장해 주세요. 금융 기록이 그대로 들어 있으니 안전한 곳에 보관하세요.</p>
  <textarea id="bkt" readonly hidden style="min-height:120px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="bkcx">닫기</button><button type="button" class="btn" id="bkcp">복사</button><button type="button" class="btn pri" id="bkdl">파일 받기</button></div></div>`);
  $('#bkcx').onclick=close;
@@ -868,8 +854,7 @@ function parseBackup(t){let d;try{d=JSON.parse(t)}catch{return{err:'JSON 형식�
  if(d.version>1)return{err:'더 새 버전 앱에서 만든 백업이에요. 앱을 업데이트한 뒤 가져와 주세요.'};
  d.cc=Array.isArray(d.cc)?d.cc:[];d.close=Array.isArray(d.close)?d.close.filter(x=>/^\d{4}-\d{2}$/.test(x)).sort():[];d.settings=d.settings&&typeof d.settings==='object'?d.settings:{};return{d}}
 function importJsonForm(){if(S.ro){toast('이 화면에서는 저장할 수 없어요.');return}
- open(`<h3>JSON 가져오기</h3><form class="f" id="ijf"><p class="note" style="margin:0">PAS에서 받은 JSON 백업을 이 장부에 더해요. 계정과목·관리센터는 백업 내용으로 덮어쓰고, 전표는 이미 있는 것(같은 ID)을 건너뛰며, 전표번호가 겹치면 새 번호를 붙여요.</p>
- <label>백업 파일<input type="file" id="ijfile" accept="application/json,.json"></label>
+ open(`<h3>JSON 가져오기</h3><form class="f" id="ijf"><label>백업 파일<input type="file" id="ijfile" accept="application/json,.json"></label>
  <label>또는 내용 붙여넣기<textarea id="ijt" placeholder='{"format":"pas-ledger", …}' style="min-height:90px;font-family:ui-monospace,monospace;font-size:12px"></textarea></label>
  <div class="pv" id="ijsum" hidden></div><div class="err" id="ijerr"></div>
  <div class="acts"><span class="sp note" id="ijinfo"></span><button type="button" class="btn ghost" id="ijcx">취소</button><button class="btn pri" id="ijgo" disabled>가져오기</button></div></form>`);
@@ -877,7 +862,7 @@ function importJsonForm(){if(S.ro){toast('이 화면에서는 저장할 수 없�
  const check=t=>{const err=$('#ijerr'),sum=$('#ijsum');B=null;$('#ijgo').disabled=true;err.textContent='';sum.hidden=true;if(!t.trim())return;
   const{d,err:e}=parseBackup(t);if(e){err.textContent=e;return}
   const have=new Set(S.je.keys()),add=d.je.filter(x=>!have.has(x.id)),lk=lockYm(),bad=add.filter(x=>isLocked(x.date));
-  sum.hidden=false;sum.innerHTML=`<b>계정과목 ${d.coa.length} · 관리센터 ${d.cc.length} · 전표 ${d.je.length}건</b><p class="note" style="margin:4px 0 0">새로 더할 전표 ${add.length}건${d.je.length-add.length?`, 이미 있는 전표 ${d.je.length-add.length}건은 건너뛰어요`:''}.${d.close.length?` 백업의 마감(${esc(mLabel(d.close[d.close.length-1]))}까지)은 ${R.on?'가져온 뒤 순서대로 다시 마감해요':'회계 장부 → 월마감에서 다시 해 주세요'}.`:''}</p>`;
+  sum.hidden=false;sum.innerHTML=`<b>계정과목 ${d.coa.length} · 관리센터 ${d.cc.length} · 전표 ${d.je.length}건</b><p class="note" style="margin:4px 0 0">새로 더할 전표 ${add.length}건${d.je.length-add.length?` · 건너뜀 ${d.je.length-add.length}건`:''}${d.close.length?` · 마감 ${esc(mLabel(d.close[d.close.length-1]))}까지${R.on?'':'(가져온 뒤 직접 마감)'}`:''}</p>`;
   if(bad.length){err.textContent=`${mLabel(lk)}까지 마감된 장부라 그 이전 날짜의 전표 ${bad.length}건을 가져올 수 없어요. 마감을 취소한 뒤 다시 시도해 주세요.`;return}
   B=d;$('#ijgo').disabled=false};
  $('#ijt').oninput=ev=>check(ev.target.value);
@@ -918,10 +903,9 @@ function secHtml(){const a=S.auth;if(!a)return'';
  ${a.via==='recovery'?'<p class="note bad-t" style="margin-top:0">복구 코드로 로그인했어요. 지금 쓰는 기기에 새 패스키를 등록하고, 잃어버린 기기의 패스키는 지워 주세요.</p>':''}
  <ul class="pkl">${a.passkeys.map(k=>`<li><div><b>${esc(k.name||'이름 없음')}</b><span>${k.device_type==='multiDevice'?'동기화 패스키':'이 기기 전용'} · 등록 ${esc(tm(k.created_at))} · 최근 사용 ${esc(tm(k.last_used_at))}</span></div><div class="pka"><button class="btn sm ghost" data-pkren="${esc(k.id)}">이름 변경</button><button class="btn sm ghost" data-pkdel="${esc(k.id)}" ${a.passkeys.length<2?'disabled title="마지막 패스키는 지울 수 없어요"':''}>삭제</button></div></li>`).join('')}</ul>
  <div class="acts"><button class="btn pri" data-act="pkAdd">+ 패스키 추가</button><button class="btn" data-act="codes">복구 코드 새로 만들기</button><button class="btn" data-act="logoutAll">모든 기기에서 로그아웃</button><button class="btn ghost" data-act="logout">로그아웃</button></div>
- <p class="note">남은 복구 코드 <b class="${a.recoveryRemaining<=3?'bad-t':''}">${a.recoveryRemaining}개</b>${a.recoveryRemaining<=3?' · 새로 만들어 두세요':''} · ${a.otherSessions>0?`다른 기기 로그인 ${a.otherSessions}개`:'다른 기기 로그인 없음'} · 창이나 앱을 닫으면(또는 30분 동안 연결이 없으면) 로그아웃돼요. 휴대폰과 PC에 각각 패스키를 등록해 두면 한 기기를 잃어도 로그인할 수 있어요.</p>
+ <p class="note">남은 복구 코드 <b class="${a.recoveryRemaining<=3?'bad-t':''}">${a.recoveryRemaining}개</b>${a.recoveryRemaining<=3?' · 새로 만들어 두세요':''} · ${a.otherSessions>0?`다른 기기 로그인 ${a.otherSessions}개`:'다른 기기 로그인 없음'}</p>
  <h2 style="margin-top:22px">최근 로그인 기록</h2><ul class="pkl ev">${a.events.map(e=>`<li><div><b>${esc(EVN[e.event]||e.event)}</b><span>${esc(uaShort(e.user_agent))}${e.ip?' · '+esc(e.ip):''}</span></div><span class="t">${esc(tm(e.at))}</span></li>`).join('')}</ul></div>`}
-function pkAdd(){open(`<h3>패스키 추가</h3><form class="f" id="pkf"><p class="note" style="margin:0">이 기기(지문·얼굴·화면 잠금)나 보안 키에 새 패스키를 만들어요. 다른 휴대폰에 만들려면 그 휴대폰에서 로그인한 뒤 여기서 추가하세요.</p>
- <label>이름<input id="pkn" maxlength="40" value="${esc(uaShort(navigator.userAgent))}" required></label><div class="err" id="pkerr"></div>
+function pkAdd(){open(`<h3>패스키 추가</h3><form class="f" id="pkf"><label>이름<input id="pkn" maxlength="40" value="${esc(uaShort(navigator.userAgent))}" required></label><div class="err" id="pkerr"></div>
  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="pkcx">취소</button><button class="btn pri">패스키 만들기</button></div></form>`);
  $('#pkcx').onclick=close;
  $('#pkf').onsubmit=ev=>{ev.preventDefault();go()};const go=guard(async()=>{try{await withReauth(m=>m.register('/auth/passkeys/options','/auth/passkeys/verify',{},{keyName:$('#pkn').value}));close();toast('패스키를 추가했어요');loadAuth()}catch(e){$('#pkerr').textContent=(await wa()).explain(e)}})}
@@ -929,21 +913,20 @@ function pkRen(id){const k=S.auth?.passkeys.find(k=>k.id===id);if(!k)return;
  open(`<h3>패스키 이름 변경</h3><form class="f" id="prf"><label>이름<input id="prn" maxlength="40" value="${esc(k.name)}" required autofocus></label><div class="err" id="prerr"></div><div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="prcx">취소</button><button class="btn pri">저장</button></div></form>`);
  $('#prcx').onclick=close;$('#prf').onsubmit=ev=>{ev.preventDefault();go()};const go=guard(async()=>{try{const m=await wa();await m.api('/auth/passkeys/'+encodeURIComponent(id),{name:$('#prn').value},'PATCH');close();loadAuth()}catch(e){$('#prerr').textContent=(await wa()).explain(e)}})}
 function pkDel(id){const k=S.auth?.passkeys.find(k=>k.id===id);if(!k)return;
- open(`<h3>패스키 삭제</h3><div class="f"><p class="note" style="margin:0"><b>${esc(k.name||'이름 없음')}</b> 패스키로는 더 이상 로그인할 수 없어요. 잃어버린 기기의 패스키라면 지워 주세요.</p><div class="err" id="pderr"></div>
+ open(`<h3>패스키 삭제</h3><div class="f"><p class="note" style="margin:0"><b>${esc(k.name||'이름 없음')}</b> 패스키를 삭제해요.</p><div class="err" id="pderr"></div>
  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="pdcx">취소</button><button type="button" class="btn danger" id="pdok">삭제</button></div></div>`);
  $('#pdcx').onclick=close;$('#pdok').onclick=guard(async()=>{try{await withReauth(m=>m.api('/auth/passkeys/'+encodeURIComponent(id),{},'DELETE'));close();toast('패스키를 지웠어요');loadAuth()}catch(e){$('#pderr').textContent=(await wa()).explain(e)}})}
 function codesNew(){open(`<h3>복구 코드 새로 만들기</h3><div class="f"><p class="note" style="margin:0">새 복구 코드 10개를 만들면 <b>예전 코드는 모두 쓸 수 없게</b> 돼요.</p><div class="err" id="rcerr"></div>
  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="rccx">취소</button><button type="button" class="btn pri" id="rcok">새로 만들기</button></div></div>`);
  $('#rccx').onclick=close;$('#rcok').onclick=guard(async()=>{try{const r=await withReauth(m=>m.api('/auth/recovery-codes',{}));showCodes(r.recoveryCodes);loadAuth()}catch(e){$('#rcerr').textContent=(await wa()).explain(e)}})}
-function showCodes(codes){const text=`나의 재무 ERP 복구 코드 (${location.host})\n각 코드는 한 번만 쓸 수 있어요.\n\n${codes.join('\n')}\n`;
- open(`<h3>새 복구 코드</h3><div class="f"><p class="note" style="margin:0">지금 한 번만 보여 드려요. 종이에 적거나 비밀번호 관리 앱에 보관하세요.</p><ol class="codes">${codes.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
+function showCodes(codes){const text=`PAaS 복구 코드 (${location.host})\n각 코드는 한 번만 쓸 수 있어요.\n\n${codes.join('\n')}\n`;
+ open(`<h3>새 복구 코드</h3><div class="f"><p class="note" style="margin:0">지금 한 번만 표시돼요.</p><ol class="codes">${codes.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
  <div class="acts"><button type="button" class="btn" id="ccp">복사</button><button type="button" class="btn" id="csv2">파일로 저장</button><span class="sp"></span><button type="button" class="btn pri" id="cdone">보관했어요</button></div></div>`);
  $('#ccp').onclick=async()=>{try{await navigator.clipboard.writeText(codes.join('\n'));toast('복사했어요')}catch{toast('복사가 막혀 있어요. 직접 적어 주세요.')}};
  $('#csv2').onclick=()=>{const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([text],{type:'text/plain'})),download:'pas-recovery-codes.txt'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
  $('#cdone').onclick=close}
 async function logout(){try{const m=await wa();await m.api('/auth/logout',{})}catch{}location.replace('/login')}
-function logoutAll(){open(`<h3>모든 기기에서 로그아웃</h3><div class="f"><p class="note" style="margin:0">이 기기를 포함해 로그인된 모든 기기에서 로그아웃해요. 다시 들어오려면 패스키로 로그인하세요.</p>
- <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="lacx">취소</button><button type="button" class="btn danger" id="laok">모두 로그아웃</button></div></div>`);
+function logoutAll(){open(`<h3>모든 기기에서 로그아웃</h3><div class="f"><div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="lacx">취소</button><button type="button" class="btn danger" id="laok">모두 로그아웃</button></div></div>`);
  $('#lacx').onclick=close;$('#laok').onclick=guard(async()=>{try{const m=await wa();await m.api('/auth/logout-all',{})}catch(e){return authFail(e)}location.replace('/login')})}
 
 /* ---------- 이벤트 ---------- */

@@ -153,6 +153,7 @@ details.party .in{padding:0 4px 12px;font-size:14px}
 @media(max-width:600px){.ov{align-items:flex-end;padding:0}.sheet,.sheet.wide{border-radius:18px 18px 0 0;max-height:94vh;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}}
 .f{display:grid;gap:14px}
 .f [hidden]{display:none}
+.f .kpis{grid-column:auto}
 .f label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
 .f input,.f select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px;color:var(--ink);width:100%}
 .f .amt-in{font-size:26px;font-weight:800;min-height:58px}
@@ -369,13 +370,65 @@ const pendNo=new Set();
 function nextNo(date,skip){const p=date.replace(/-/g,'');let mx=0;for(const e of S.je.values())if(e.id!==skip&&String(e.no||'').startsWith(p+'-'))mx=Math.max(mx,parseInt(e.no.slice(9))||0);for(const n of pendNo)if(n.startsWith(p+'-'))mx=Math.max(mx,parseInt(n.slice(9))||0);const no=p+'-'+String(mx+1).padStart(3,'0');pendNo.add(no);return no}
 function validLines(lines){let d=0,c=0;for(const l of lines){if(!l.acc||!(l.amt>0))return '계정과 금액을 모두 채워 주세요.';if(l.dc==='D')d+=l.amt;else c+=l.amt}if(!d)return '금액을 입력해 주세요.';if(d!==c)return `차변(${n0(d)})과 대변(${n0(c)}) 합계가 달라요.`;return ''}
 
-/* ---------- 저장소 ---------- */
+/* ---------- 저장소 ----------
+   Claude 아티팩트: S.base(아티팩트 저장소, 실시간 구독) / Cloudflare: R.on(장부 API, src/api.js) / 그 밖: 메모리(미리 보기) */
+function applyPut(col,id,data){if(col==='coa'){S.coaDb.set(id,data);rebuildCoa()}else if(col==='cc'){S.ccDb.set(id,data);rebuildCc()}else if(col==='je'){S.je.set(id,{...data,id});pendNo.delete(data.no);touch()}else if(col==='close')S.closeDb.set(id,data);else S.set=data}
+function applyDel(col,id){if(col==='coa'){S.coaDb.delete(id);rebuildCoa()}else if(col==='cc'){S.ccDb.delete(id);rebuildCc()}else if(col==='close')S.closeDb.delete(id);else{S.je.delete(id);touch()}}
 async function put(col,id,data){
  if(S.ro)throw{code:'invalid_argument'};
  if(S.base){const r=S.base.collection(col).doc(id);try{await r.set(data)}catch(e){if(e&&e.code==='unavailable'){await new Promise(z=>setTimeout(z,600+Math.random()*800));await r.set(data)}else throw e}}
- else{if(col==='coa'){S.coaDb.set(id,data);rebuildCoa()}else if(col==='cc'){S.ccDb.set(id,data);rebuildCc()}else if(col==='je'){S.je.set(id,{...data,id});pendNo.delete(data.no);touch()}else if(col==='close')S.closeDb.set(id,data);else S.set=data;render()}}
-async function del(col,id){if(S.base)await S.base.collection(col).doc(id).delete();else{if(col==='coa'){S.coaDb.delete(id);rebuildCoa()}else if(col==='cc'){S.ccDb.delete(id);rebuildCc()}else if(col==='close')S.closeDb.delete(id);else{S.je.delete(id);touch()}render()}}
-function fail(e){const c=e&&e.code;if(c==='invalid_argument'){S.ro=true;banner('이 화면에서는 저장할 수 없어요. 보기 전용 권한일 수 있어요.')}else if(c==='locked')toast(lockMsg());else if(c==='quota_exceeded')toast('저장 공간이 가득 찼어요.');else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.')}
+ else if(R.on){await R.ready;if(S.ro)throw{code:'invalid_argument'};R.w++;const v=await rPut(col,id,data);if(col==='je')pendNo.delete(data.no);applyPut(col,id,v);render()}
+ else{applyPut(col,id,data);render()}}
+async function del(col,id){if(S.base)await S.base.collection(col).doc(id).delete();
+ else if(R.on){await R.ready;if(S.ro)throw{code:'invalid_argument'};R.w++;await rDel(col,id);applyDel(col,id);render()}
+ else{applyDel(col,id);render()}}
+function fail(e){const c=e&&e.code;if(c==='auth')return;if(c==='invalid_argument'){S.ro=true;banner('이 화면에서는 저장할 수 없어요. 보기 전용 권한일 수 있어요.')}else if(c==='locked')toast(e.msg||lockMsg());else if(c==='quota_exceeded')toast('저장 공간이 가득 찼어요.');else if(c==='unavailable')toast('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');else if(e&&e.msg)toast(e.msg);else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.')}
+
+/* Cloudflare 장부 API. 처음에 전부 받고, 화면으로 돌아오거나 5분마다 바뀐 것만 받는다(/api/changes). */
+const R={on:false,ready:null,cursor:0,w:0,syncing:false,last:0};
+async function api(path,method='GET',body){const o={method,credentials:'same-origin',headers:{}};if(method!=='GET'){o.headers['content-type']='application/json';o.body=JSON.stringify(body??{})}
+ let r;try{r=await fetch(path,o)}catch{throw{code:'unavailable'}}
+ if(r.status===401){location.replace('/login');throw{code:'auth'}}
+ let d=null;try{d=await r.json()}catch{}
+ if(!r.ok)throw{code:d&&d.code||'http',msg:d&&d.error||'',status:r.status};return d}
+const RP={je:'entries',coa:'accounts',cc:'cost-centers'};const enc=encodeURIComponent;
+async function rPut(col,id,data){try{
+  if(col==='je')return(await api('/api/entries/'+enc(id),'PUT',data)).entry;
+  if(col==='coa')return(await api('/api/accounts/'+enc(id),'PUT',data)).account;
+  if(col==='cc')return(await api('/api/cost-centers/'+enc(id),'PUT',data)).cc;
+  if(col==='close')return(await api('/api/closes/'+enc(id),'POST',{})).close;
+  return(await api('/api/settings','PUT',{budgets:data.budgets||{}})).settings}
+ catch(e){if(e.status===409)setTimeout(()=>sync(true),300);throw e}}
+async function rDel(col,id){try{await api(col==='close'?'/api/closes/'+enc(id):'/api/'+RP[col]+'/'+enc(id),'DELETE')}catch(e){if(e.status===409)setTimeout(()=>sync(true),300);throw e}}
+async function rLoad(){const b=await api('/api/bootstrap');
+ S.coaDb=new Map(b.coa.map(a=>[a.code,a]));rebuildCoa();S.ccDb=new Map(b.cc.map(c=>[c.code,c]));rebuildCc();
+ S.closeDb=new Map(b.close.map(c=>[c.period,c]));S.set=b.settings;S.setReady=true;
+ // 전표는 월별 건수를 보고 1,500건 안팎씩 나눠 세 개씩 동시에 받는다 (서버 요청당 처리량을 작게 유지)
+ const parts=[];let p=null;for(const[ym,n]of b.months){if(!p||p.n+n>1500)parts.push(p={from:ym,to:ym,n:0});p.to=ym;p.n+=n}
+ const total=parts.reduce((s,x)=>s+x.n,0),je=new Map();let i=0,got=0;
+ const run=async()=>{while(i<parts.length){const q=parts[i++];const d=await api(`/api/entries?from=${q.from}&to=${q.to}`);for(const e of d.entries)je.set(e.id,e);got+=q.n;if(parts.length>1)banner(`장부를 불러오는 중이에요… ${Math.round(got/total*100)}%`)}};
+ await Promise.all([run(),run(),run()]);
+ S.je=je;pendNo.clear();touch();R.cursor=b.cursor;render()}
+async function sync(force){if(!R.on||R.syncing||document.hidden||S.ro)return;if(!force&&Date.now()-R.last<15000)return;
+ R.syncing=true;R.last=Date.now();const w0=R.w;
+ try{const d=await api('/api/changes?since='+R.cursor);
+  if(R.w!==w0){setTimeout(()=>sync(true),1000);return}   // 받는 동안 이 기기에서 저장했으면 버리고 다시 받는다
+  if(d.reload){await rLoad();return}
+  let ch=false;
+  for(const id of d.deleted.je)if(S.je.delete(id))ch=true;
+  for(const e of d.entries){S.je.set(e.id,e);ch=true}
+  if(ch)touch();
+  if(d.coa.length||d.deleted.coa.length){for(const k of d.deleted.coa)S.coaDb.delete(k);for(const a of d.coa)S.coaDb.set(a.code,a);rebuildCoa();ch=true}
+  if(d.cc.length||d.deleted.cc.length){for(const k of d.deleted.cc)S.ccDb.delete(k);for(const c of d.cc)S.ccDb.set(c.code,c);rebuildCc();ch=true}
+  const sig=m=>JSON.stringify([...m.values()]);const nc=new Map(d.close.map(c=>[c.period,c]));if(sig(nc)!==sig(S.closeDb)){S.closeDb=nc;ch=true}
+  if(JSON.stringify(d.settings)!==JSON.stringify(S.set)){S.set=d.settings;ch=true}
+  R.cursor=d.cursor;if(ch)render()}catch{}finally{R.syncing=false}}
+async function remoteBoot(){let go;R.ready=new Promise(z=>go=z);R.on=true;banner('장부를 불러오는 중이에요…');
+ try{await rLoad();banner('')}
+ catch(e){if(e.status===404){R.on=false;banner('저장소에 연결되지 않은 미리 보기예요. 입력한 내용은 이 창을 닫으면 사라져요.')}
+  else if(e.code!=='auth'){S.ro=true;banner('장부를 불러오지 못했어요. 페이지를 다시 열어 주세요.')}go();return}
+ go();loadAuth();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('focus',()=>sync());setInterval(()=>sync(true),5*60e3)}
 async function saveCfg(patch){if(S.base&&!S.setReady){toast('설정을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');return false}const s={...(S.set||{}),...patch};try{await put('meta','settings',s);return true}catch(e){fail(e);return false}}
 async function saveJe(id,e){const o=S.je.get(id);if(isLocked(e.date)||(o&&isLocked(o.date)))throw{code:'locked'};
  await put('je',id,{date:e.date,no:e.no,kind:e.kind,memo:e.memo||'',lines:e.lines,f:e.f||null,ts:e.ts||Date.now(),...(e.rev?{rev:e.rev}:{})})}
@@ -547,7 +600,9 @@ function rManage(){const g=agg(null,null);const bud=cfg().budgets;
   <table style="font-size:14px"><tbody>${[...S.cc.values()].map(c=>`<tr class="click" data-cc="${esc(c.code)}" tabindex="0" style="${c.closed?'opacity:.5':''}"><td class="code">${esc(c.code)}</td><td><b>${esc(c.name)}</b>${c.closed?'<span class="tag">사용중지</span>':''}</td><td class="r"><span class="tag">${CCT[c.type]}</span></td></tr>`).join('')}</tbody></table>
   <h2 style="margin-top:24px">간편 입력의 자동 분개</h2><table style="font-size:14px"><tbody>
    <tr><td>지출</td><td>(차) 비용 / (대) 결제수단</td></tr><tr><td>수입</td><td>(차) 입금 계정 / (대) 수익</td></tr><tr><td>이체·카드대금</td><td>(차) 받는 계정 / (대) 보내는 계정</td></tr><tr><td>1/n 정산</td><td>(차) 비용 본인분 + 미수금 거래처별 / (대) 결제수단</td></tr><tr><td>정산 입금</td><td>(차) 보통예금 / (대) 미수금</td></tr><tr><td>기초잔액</td><td>(차) 자산 / (대) 기초순자산</td></tr></tbody></table>
-  <h2 style="margin-top:24px">데이터 <small>전표 ${S.je.size}건</small></h2><p class="note" style="margin:0">장부는 내 Claude 계정의 개인 저장 공간에 저장되어 PC와 휴대폰에서 같은 내용이 보여요. 이 페이지를 공유해도 다른 사람은 내 장부를 볼 수 없어요.</p></div>${secHtml()}`}
+  <h2 style="margin-top:24px">데이터 <small>전표 ${S.je.size}건</small></h2><p class="note" style="margin:0">${R.on?'장부는 Cloudflare D1 데이터베이스에 저장되고, 내 패스키로 로그인한 기기에서만 볼 수 있어요. 다른 기기에서 바꾼 내용은 이 화면으로 돌아올 때 받아 와요.':S.base?'장부는 내 Claude 계정의 개인 저장 공간에 저장되어 PC와 휴대폰에서 같은 내용이 보여요. 이 페이지를 공유해도 다른 사람은 내 장부를 볼 수 없어요.':'미리 보기라 저장되지 않아요.'}</p>
+  <p class="note" style="margin:8px 0 10px">JSON 백업에는 계정과목·관리센터·전표·예산·마감 월이 모두 들어 있어요. Claude 아티팩트에서 받은 백업을 Cloudflare 앱에서 가져오면 장부를 그대로 옮길 수 있어요.</p>
+  <div class="acts"><button class="btn" data-act="exportJson">JSON 백업 받기</button><button class="btn" data-act="importJson">JSON 가져오기</button></div></div>${secHtml()}`}
 
 /* ---------- 시트 ---------- */
 let busy=false;
@@ -789,6 +844,59 @@ function importForm(){open(`<h3>CSV로 전표 등록</h3><form class="f" id="imf
   for(const g of grp.values()){const v=g.lines.length<2?'두 줄 이상 필요해요.':validLines(g.lines);if(v){err.textContent=`${g.date} 전표 ${g.no||''}: ${v}`;return}}
   let n=0;try{for(const g of grp.values()){const no=/^\d{8}-\d{3}$/.test(g.no)&&!jeList().some(e=>e.no===g.no)?g.no:nextNo(g.date);await saveJe(uid(),{date:g.date,no,kind:'manual',memo:g.lines.find(l=>l.desc)?.desc||'',lines:g.lines,ts:Date.now()+n});n++;$('#iminfo').textContent=`${n}/${grp.size} 등록 중…`}close();toast(`전표 ${n}건을 등록했어요`)}catch(x){fail(x);$('#iminfo').textContent=`${n}건까지 등록됐어요`}})}
 
+/* ---------- JSON 백업·가져오기 ---------- */
+function backup(){
+ return{format:'pas-ledger',version:1,exportedAt:new Date().toISOString(),
+  coa:[...S.coa.values()].map(a=>({code:a.code,name:a.name,cls:a.cls,pay:!!a.pay,party:!!a.party,closed:!!a.closed,note:a.note||'',...(a.cls==='R'||a.cls==='X'?{dcc:ccOf(a)}:{})})),
+  cc:[...S.cc.values()].map(c=>({code:c.code,name:c.name,type:c.type,closed:!!c.closed,note:c.note||''})),
+  je:jeList().sort(jeSort).map(e=>({id:e.id,date:e.date,no:e.no||'',kind:e.kind,memo:e.memo||'',lines:(e.lines||[]).map(l=>({acc:l.acc,dc:l.dc,amt:+l.amt,party:l.party||'',desc:l.desc||'',cc:l.cc||''})),f:e.f||null,ts:e.ts||0,...(e.rev?{rev:e.rev}:{})})),
+  close:[...S.closeDb.keys()].sort(),settings:{budgets:{...cfg().budgets}}}}
+function exportForm(){const d=backup(),txt=JSON.stringify(d),name=`PAS-ledger-${today().replace(/-/g,'')}.json`;
+ open(`<h3>JSON 백업</h3><div class="f"><div class="kpis"><div><span>계정과목</span><b>${d.coa.length}</b></div><div><span>관리센터</span><b>${d.cc.length}</b></div><div><span>전표</span><b>${d.je.length}건</b></div><div><span>마감</span><b>${d.close.length?esc(mLabel(d.close[d.close.length-1]))+'까지':'없음'}</b></div></div>
+ <p class="note" style="margin:0">파일 받기가 막혀 있으면 복사해서 메모장 등에 <b>${esc(name)}</b>로 저장해 주세요. 금융 기록이 그대로 들어 있으니 안전한 곳에 보관하세요.</p>
+ <textarea id="bkt" readonly hidden style="min-height:120px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="bkcx">닫기</button><button type="button" class="btn" id="bkcp">복사</button><button type="button" class="btn pri" id="bkdl">파일 받기</button></div></div>`);
+ $('#bkcx').onclick=close;
+ $('#bkdl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('백업 파일을 받았어요')}catch{toast('파일 받기가 막혀 있어요. 복사를 눌러 주세요.')}};
+ $('#bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast(`백업 ${KR.format(txt.length)}자를 복사했어요`)}catch{const t=$('#bkt');t.hidden=false;t.value=txt;t.select();toast('자동 복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요.')}}}
+function parseBackup(t){let d;try{d=JSON.parse(t)}catch{return{err:'JSON 형식이 아니에요.'}}
+ if(!d||d.format!=='pas-ledger'||!Array.isArray(d.je)||!Array.isArray(d.coa))return{err:'PAS 장부 백업 파일이 아니에요.'};
+ if(d.version>1)return{err:'더 새 버전 앱에서 만든 백업이에요. 앱을 업데이트한 뒤 가져와 주세요.'};
+ d.cc=Array.isArray(d.cc)?d.cc:[];d.close=Array.isArray(d.close)?d.close.filter(x=>/^\d{4}-\d{2}$/.test(x)).sort():[];d.settings=d.settings&&typeof d.settings==='object'?d.settings:{};return{d}}
+function importJsonForm(){if(S.ro){toast('이 화면에서는 저장할 수 없어요.');return}
+ open(`<h3>JSON 가져오기</h3><form class="f" id="ijf"><p class="note" style="margin:0">PAS에서 받은 JSON 백업을 이 장부에 더해요. 계정과목·관리센터는 백업 내용으로 덮어쓰고, 전표는 이미 있는 것(같은 ID)을 건너뛰며, 전표번호가 겹치면 새 번호를 붙여요.</p>
+ <label>백업 파일<input type="file" id="ijfile" accept="application/json,.json"></label>
+ <label>또는 내용 붙여넣기<textarea id="ijt" placeholder='{"format":"pas-ledger", …}' style="min-height:90px;font-family:ui-monospace,monospace;font-size:12px"></textarea></label>
+ <div class="pv" id="ijsum" hidden></div><div class="err" id="ijerr"></div>
+ <div class="acts"><span class="sp note" id="ijinfo"></span><button type="button" class="btn ghost" id="ijcx">취소</button><button class="btn pri" id="ijgo" disabled>가져오기</button></div></form>`);
+ let B=null;
+ const check=t=>{const err=$('#ijerr'),sum=$('#ijsum');B=null;$('#ijgo').disabled=true;err.textContent='';sum.hidden=true;if(!t.trim())return;
+  const{d,err:e}=parseBackup(t);if(e){err.textContent=e;return}
+  const have=new Set(S.je.keys()),add=d.je.filter(x=>!have.has(x.id)),lk=lockYm(),bad=add.filter(x=>isLocked(x.date));
+  sum.hidden=false;sum.innerHTML=`<b>계정과목 ${d.coa.length} · 관리센터 ${d.cc.length} · 전표 ${d.je.length}건</b><p class="note" style="margin:4px 0 0">새로 더할 전표 ${add.length}건${d.je.length-add.length?`, 이미 있는 전표 ${d.je.length-add.length}건은 건너뛰어요`:''}.${d.close.length?` 백업의 마감(${esc(mLabel(d.close[d.close.length-1]))}까지)은 ${R.on?'가져온 뒤 순서대로 다시 마감해요':'회계 장부 → 월마감에서 다시 해 주세요'}.`:''}</p>`;
+  if(bad.length){err.textContent=`${mLabel(lk)}까지 마감된 장부라 그 이전 날짜의 전표 ${bad.length}건을 가져올 수 없어요. 마감을 취소한 뒤 다시 시도해 주세요.`;return}
+  B=d;$('#ijgo').disabled=false};
+ $('#ijt').oninput=ev=>check(ev.target.value);
+ $('#ijfile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;if(f.size>30e6){$('#ijerr').textContent='파일이 너무 커요.';return}const t=await f.text();$('#ijt').value='';check(t)};
+ $('#ijcx').onclick=close;
+ $('#ijf').onsubmit=ev=>{ev.preventDefault();go()};
+ const go=guard(async()=>{if(!B)return;const info=$('#ijinfo'),err=$('#ijerr');$('#ijgo').disabled=true;$('#ijcx').disabled=true;
+  try{const r=await importBackup(B,m=>info.textContent=m);close();toast(r)}catch(x){err.textContent=x&&x.msg||'가져오지 못했어요. 이미 가져온 부분은 그대로 남아 있어요. 다시 시도하면 남은 부분만 더해요.';info.textContent='';$('#ijgo').disabled=false;$('#ijcx').disabled=false}})}
+async function importBackup(d,say){const budgets={...cfg().budgets,...(d.settings.budgets||{})};
+ // 원전표를 먼저, 역분개 전표를 나중에 넣는다
+ const have=new Set(S.je.keys()),es=d.je.filter(x=>!have.has(x.id)).sort((a,b)=>(a.kind==='rev')-(b.kind==='rev')||jeSort(a,b));
+ if(R.on){await R.ready;say('계정과목·관리센터…');await api('/api/import','POST',{coa:d.coa,cc:d.cc});
+  let n=0,rn=0;for(let i=0;i<es.length;i+=300){const r=await api('/api/import','POST',{entries:es.slice(i,i+300)});n+=r.added;rn+=r.renumbered;say(`전표 ${Math.min(i+300,es.length)}/${es.length}…`)}
+  await api('/api/settings','PUT',{budgets});
+  let cl=0;const lk=lockYm();for(const ym of d.close){if(lk&&ym<=lk)continue;say(`${mLabel(ym)} 마감…`);try{await api('/api/closes/'+ym,'POST',{});cl++}catch(x){await rLoad();return`전표 ${n}건을 가져왔어요. ${mLabel(ym)} 마감은 하지 못했어요: ${x.msg||''}`}}
+  await rLoad();return`전표 ${n}건을 가져왔어요${rn?` (번호 ${rn}건 새로 매김)`:''}${cl?`, ${cl}개월 마감`:''}`}
+ // 아티팩트·미리 보기: 한 건씩 저장한다
+ let k=0;for(const a of d.coa){const o=S.coa.get(a.code);if(o&&o.cls!==a.cls)continue;const{dcc,...rest}=a;await put('coa',a.code,{...rest,cls:o?o.cls:a.cls,...(a.cls==='R'||a.cls==='X'?{dcc:dcc||''}:{})});say(`계정과목 ${++k}/${d.coa.length}…`)}
+ for(const c of d.cc){const o=S.cc.get(c.code);await put('cc',c.code,{...c,type:o?o.type:c.type})}
+ const nos=new Set(jeList().map(e=>e.no));let n=0;
+ for(const e of es){const no=e.no&&!nos.has(e.no)?e.no:nextNo(e.date);nos.add(no);await saveJe(e.id,{...e,no});if(++n%20===0)say(`전표 ${n}/${es.length}…`)}
+ await saveCfg({budgets});return`전표 ${n}건을 가져왔어요${d.close.length?'. 월마감은 회계 장부에서 다시 해 주세요':''}`}
+
 /* ---------- 로그인·보안 (Cloudflare에 올린 경우에만) ---------- */
 let WA=null;const wa=async()=>WA||(WA=await import('/webauthn.js'));
 const tm=v=>{if(!v)return '–';const d=new Date(v);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
@@ -851,7 +959,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const m=t.closest('[data-m]');if(m){S.m=m.dataset.m;render();return}
  const cp=t.closest('[data-cardpay]');if(cp){const c=cp.dataset.cardpay;txForm(null,{k:'xfer',amt:nbal(c,agg(null,null)[c]),to:c,pay:mainBank()||'102',memo:aName(c)+' 대금 납부'});return}
  const cs=t.closest('[data-csv]');if(cs){const es=jeList().filter(e=>cs.dataset.csv==='all'||e.date?.slice(0,7)===S.m).sort(jeSort),s=csv(es);const show=()=>{const ta=$('#csv');ta.hidden=false;ta.value=s;ta.select();toast('자동 복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요.')};try{navigator.clipboard.writeText(s).then(()=>toast(`${rawRows(es).length}행을 복사했어요`),show)}catch{show()}return}
- const act=t.closest('[data-act]');if(act){({pkAdd:pkAdd,codes:codesNew,logout:logout,logoutAll:logoutAll,newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,bud:budForm,tx:()=>txForm(),split:()=>txForm(null,{k:'split'}),import:importForm,migrate})[act.dataset.act]?.();return}
+ const act=t.closest('[data-act]');if(act){({pkAdd:pkAdd,codes:codesNew,logout:logout,logoutAll:logoutAll,newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,bud:budForm,tx:()=>txForm(),split:()=>txForm(null,{k:'split'}),import:importForm,exportJson:exportForm,importJson:importJsonForm,migrate})[act.dataset.act]?.();return}
  const bk=t.closest('[data-book]');if(bk){S.book=bk.dataset.book;ls.set('book',S.book);if(S.view==='books'){ev.preventDefault();rBooks()}}
  const bn=t.closest('#bnav .chip');if(bn){S.book=bn.dataset.b;ls.set('book',S.book);rBooks()}
 });
@@ -886,7 +994,7 @@ async function migrate(){if(!S.old)return;const btn=$('#mig .btn');if(btn)btn.di
 
 /* ---------- 연결 ---------- */
 (async()=>{const C=window.claude;
- if(!C||!C.use){banner('저장소에 연결되지 않은 미리 보기예요. 입력한 내용은 이 창을 닫으면 사라져요.');if(/^https?:$/.test(location.protocol))loadAuth();return}
+ if(!C||!C.use){if(!C&&/^https?:$/.test(location.protocol)){remoteBoot();return}banner('저장소에 연결되지 않은 미리 보기예요. 입력한 내용은 이 창을 닫으면 사라져요.');return}
  banner('장부를 불러오는 중이에요…');
  const[db,user]=await Promise.all([C.use('db'),C.use('user')]);const id=user?await user.id():null;
  if(!db||!id){banner('로그인한 상태에서만 장부가 저장돼요. 지금 입력한 내용은 이 창을 닫으면 사라져요.');return}

@@ -1,6 +1,7 @@
-// PAS Worker: 정적 화면 + 로그인 + API
+// PAS Worker: 정적 화면 + 로그인 + 장부 API(src/api.js)
 // 모든 요청이 먼저 이 Worker를 거친다(run_worker_first). 로그인 화면과 그 리소스만 세션 없이 열린다.
 
+import { apiCleanup, handleApi } from './api.js';
 import { cleanup, getSession, handleAuth, touchSession } from './auth.js';
 import { json, redirect } from './util.js';
 
@@ -42,7 +43,7 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(cleanup(env));
+    ctx.waitUntil(Promise.all([cleanup(env), apiCleanup(env)]));
   },
 };
 
@@ -54,12 +55,6 @@ function asset(req, env, url) {
   r.headers.delete('if-none-match');
   r.headers.delete('if-modified-since');
   return env.ASSETS.fetch(r);
-}
-
-// 데이터 API 자리. 전표·계정 API는 다음 단계에서 이 아래에 붙인다.
-async function handleApi(req, env, s, url) {
-  if (req.method === 'GET' && url.pathname === '/api/me') return json({ name: s.user_name });
-  return json({ error: 'not_found' }, 404);
 }
 
 // 보안 헤더. HTML에는 요청마다 nonce를 만들어 <script>에 붙이고 그 스크립트만 실행되게 한다.

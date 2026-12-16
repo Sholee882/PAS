@@ -10,29 +10,28 @@
 - **현금흐름**: 현금성자산, 정산 후 예상 현금, 미수금(거래처별), 미지급금(카드 등), 일별 현금흐름을 보여 줍니다.
 - **회계 장부**: 분개장, 총계정원장, 합계잔액시산표, 재무상태표, 손익계산서, 관리손익, Raw 데이터 화면이 있습니다. CSV 내보내기와 가져오기를 지원합니다.
 - **로그인**: 비밀번호 없이 패스키(지문·얼굴·화면 잠금)로 로그인합니다. 패스키를 모두 잃었을 때는 일회용 복구 코드로 들어와 새 패스키를 등록합니다. Cloudflare에 올렸을 때만 동작합니다.
+- **JSON 백업·가져오기**: 계정과목·관리센터·전표·예산·마감 월을 JSON 파일 하나로 받고, 다른 장부에 더할 수 있습니다. Claude 아티팩트의 장부를 Cloudflare로 옮길 때 씁니다.
 - **월마감·역분개**: 첫 달부터 한 달씩 마감하고, 마감한 달까지의 전표는 추가·수정·삭제할 수 없습니다. 틀린 전표는 역분개(차대를 뒤집은 새 전표)로 취소하고 정정 전표를 새로 입력합니다. 마감 취소는 가장 최근 달부터 할 수 있습니다.
 
 ## 구성
 
 | 경로 | 내용 |
 |---|---|
-| `public/index.html` | 앱 화면 (단일 파일). Claude 아티팩트에서는 아티팩트 `db`에 저장하고, Cloudflare에서는 로그인 뒤 열립니다. |
+| `public/index.html` | 앱 화면 (단일 파일). Claude 아티팩트에서는 아티팩트 `db`에, Cloudflare에서는 장부 API(D1)에 저장합니다. |
 | `public/login.html`, `login.js`, `webauthn.js` | 로그인·최초 설정·복구 코드 화면, 브라우저 패스키 도우미 |
-| `src/worker.js` | Cloudflare Worker: 로그인 확인, 보안 헤더(CSP nonce), API 자리 |
+| `src/worker.js` | Cloudflare Worker: 로그인 확인, 보안 헤더(CSP nonce), 라우팅 |
+| `src/api.js` | 장부 API: 전표·계정·관리센터·예산·월마감·동기화·가져오기 (D1) |
 | `src/auth.js` | 패스키 등록·인증, 세션, 복구 코드, 시도 제한 |
 | `wrangler.jsonc` | Workers·D1·Cron 설정 |
-| `db/migrations/` | D1 스키마 (`0001_initial.sql` 장부, `0002_auth.sql` 로그인) |
+| `db/migrations/` | D1 스키마 (`0001_initial.sql` 장부, `0002_auth.sql` 로그인, `0003_data_api.sql` 동기화·마감 보강) |
 | `db/seed.sql` | 신규 사용자 기본 계정과목·관리센터 |
 | `db/queries.sql` | 보고서 쿼리 (시산표, 손익, 관리손익, 원장, 거래처 잔액, 일별 현금흐름)와 월마감 쿼리 |
 | `docs/cloudflare-storage-design.md` | Cloudflare(Workers + D1 + R2) 이전 설계 |
-| `docs/deploy.md` | 배포 방법과 로그인 설계 |
+| `docs/deploy.md` | 배포 방법, 로그인 설계, 장부 API |
 
 ## 다음 단계
 
-1. 현재 앱에 JSON 전체 내보내기 추가
-2. Worker API 작성 (`/api/*`, D1 연동)
-3. `index.html`의 저장소 계층(`put` / `del` / `onSnapshot`)을 API 호출로 교체
-4. 앱 시작 시 마감 잔액과 미마감 전표만 불러오기 (Worker API 연동 후)
-5. 야간 백업(Cron → R2)
+1. 야간 백업(Cron → R2)
+2. 데이터가 많이 쌓이면 앱 시작 시 마감 잔액과 미마감 전표만 불러오기
 
-로그인은 끝났지만 2·3이 남아 있어서, Cloudflare에 올린 앱은 아직 장부를 서버에 저장하지 않습니다(새로고침하면 사라짐). 배포 방법은 [`docs/deploy.md`](docs/deploy.md)를 보세요.
+배포 방법과 아티팩트 장부 옮기기는 [`docs/deploy.md`](docs/deploy.md)를 보세요.

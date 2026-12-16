@@ -857,7 +857,10 @@ function exportForm(){const d=backup(),txt=JSON.stringify(d),name=`PAS-ledger-${
  <textarea id="bkt" readonly hidden style="min-height:120px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="bkcx">닫기</button><button type="button" class="btn" id="bkcp">복사</button><button type="button" class="btn pri" id="bkdl">파일 받기</button></div></div>`);
  $('#bkcx').onclick=close;
- $('#bkdl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('백업 파일을 받았어요')}catch{toast('파일 받기가 막혀 있어요. 복사를 눌러 주세요.')}};
+ $('#bkdl').onclick=async()=>{const C=window.claude;
+  if(C&&C.use){const dl=await C.use('downloads').catch(()=>null);if(!dl){toast('여기서는 파일 받기가 막혀 있어요. 복사를 눌러 주세요.');return}
+   try{await dl.save({filename:name,data:txt});toast('백업 파일을 받았어요')}catch(e){if(e&&e.code!=='declined')toast(e&&e.code==='rate_limited'?'잠시 후 다시 눌러 주세요.':'파일 받기가 막혀 있어요. 복사를 눌러 주세요.')}return}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('백업 파일을 받았어요')}catch{toast('파일 받기가 막혀 있어요. 복사를 눌러 주세요.')}};
  $('#bkcp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast(`백업 ${KR.format(txt.length)}자를 복사했어요`)}catch{const t=$('#bkt');t.hidden=false;t.value=txt;t.select();toast('자동 복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요.')}}}
 function parseBackup(t){let d;try{d=JSON.parse(t)}catch{return{err:'JSON 형식이 아니에요.'}}
  if(!d||d.format!=='pas-ledger'||!Array.isArray(d.je)||!Array.isArray(d.coa))return{err:'PAS 장부 백업 파일이 아니에요.'};

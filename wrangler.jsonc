@@ -1,0 +1,22 @@
+{
+  // Cloudflare Workers 설정. 배포 방법은 docs/deploy.md 참고
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pas",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true          // 모든 요청을 Worker가 먼저 받아 로그인 여부를 확인한다
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pas",
+      "database_id": "00000000-0000-0000-0000-000000000000",   // `wrangler d1 create pas` 출력값으로 바꾸기
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "triggers": { "crons": ["23 18 * * *"] },   // 매일 03:23 KST 만료 세션 정리
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }]
+}

@@ -27,6 +27,9 @@ h1,h2,h3{margin:0;line-height:1.1}
 .side svg,.tabs svg{width:20px;height:20px;flex:none}
 .side .nw{margin-top:auto;padding:14px 12px;border-top:1px solid #36312d;font-size:13px;color:#a39c94}
 .side .nw b{display:block;color:#fff;font-size:20px;margin-top:2px}
+.side .who{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 0;font-size:13px;color:#a39c94}.side .who button{background:none;border:1px solid #36312d;color:#cfc9c2;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}.side .who button:hover{color:#fff;border-color:#6b655e}
+.pkl{list-style:none;margin:0;padding:0}.pkl li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.pkl li>div:first-child{min-width:0}.pkl span{display:block;color:var(--mute);font-size:13px;margin-top:2px}.pkl .pka{display:flex;gap:6px;flex:none}.pkl .t{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}@media(max-width:600px){.pkl li:not(.ev li){flex-wrap:wrap}.pkl .pka{width:100%}}
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0;padding:16px;background:var(--soft);border-radius:10px;font:600 16px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em;list-style:none}
 main{padding:24px clamp(16px,3vw,40px) 120px;max-width:1240px;width:100%}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:20px}
 .top h1{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-right:auto}
@@ -202,6 +205,7 @@ details.party .in{padding:0 4px 12px;font-size:14px}
   <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>회계 장부</a>
   <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>계정과목·관리</a>
   <div class="nw">순자산<b id="sideNw">0원</b></div>
+  <div class="who" id="who" hidden><span id="whoName"></span><button type="button" data-act="logout">로그아웃</button></div>
  </aside>
  <main>
   <div class="top">
@@ -543,13 +547,13 @@ function rManage(){const g=agg(null,null);const bud=cfg().budgets;
   <table style="font-size:14px"><tbody>${[...S.cc.values()].map(c=>`<tr class="click" data-cc="${esc(c.code)}" tabindex="0" style="${c.closed?'opacity:.5':''}"><td class="code">${esc(c.code)}</td><td><b>${esc(c.name)}</b>${c.closed?'<span class="tag">사용중지</span>':''}</td><td class="r"><span class="tag">${CCT[c.type]}</span></td></tr>`).join('')}</tbody></table>
   <h2 style="margin-top:24px">간편 입력의 자동 분개</h2><table style="font-size:14px"><tbody>
    <tr><td>지출</td><td>(차) 비용 / (대) 결제수단</td></tr><tr><td>수입</td><td>(차) 입금 계정 / (대) 수익</td></tr><tr><td>이체·카드대금</td><td>(차) 받는 계정 / (대) 보내는 계정</td></tr><tr><td>1/n 정산</td><td>(차) 비용 본인분 + 미수금 거래처별 / (대) 결제수단</td></tr><tr><td>정산 입금</td><td>(차) 보통예금 / (대) 미수금</td></tr><tr><td>기초잔액</td><td>(차) 자산 / (대) 기초순자산</td></tr></tbody></table>
-  <h2 style="margin-top:24px">데이터 <small>전표 ${S.je.size}건</small></h2><p class="note" style="margin:0">장부는 내 Claude 계정의 개인 저장 공간에 저장되어 PC와 휴대폰에서 같은 내용이 보여요. 이 페이지를 공유해도 다른 사람은 내 장부를 볼 수 없어요.</p></div>`}
+  <h2 style="margin-top:24px">데이터 <small>전표 ${S.je.size}건</small></h2><p class="note" style="margin:0">장부는 내 Claude 계정의 개인 저장 공간에 저장되어 PC와 휴대폰에서 같은 내용이 보여요. 이 페이지를 공유해도 다른 사람은 내 장부를 볼 수 없어요.</p></div>${secHtml()}`}
 
 /* ---------- 시트 ---------- */
 let busy=false;
 document.addEventListener('submit',ev=>{if(busy){ev.preventDefault();ev.stopImmediatePropagation()}},true);
 const guard=fn=>async(...a)=>{if(busy)return;busy=true;$$('#sheet button').forEach(b=>b.disabled=true);try{return await fn(...a)}finally{busy=false;$$('#sheet button').forEach(b=>b.disabled=false)}};
-function open(html,wide){const s=$('#sheet');s.className='sheet'+(wide?' wide':'');s.innerHTML=html;$('#ov').hidden=false;setTimeout(()=>s.querySelector('[autofocus]')?.focus(),30)}
+function open(html,wide){const s=$('#sheet');s.className='sheet'+(wide?' wide':'');s.innerHTML=html;$('#ov').hidden=false;setTimeout(()=>{if(!s.contains(document.activeElement))s.querySelector('[autofocus]')?.focus()},30)}
 function close(){$('#ov').hidden=true;$('#sheet').innerHTML=''}
 $('#ov').addEventListener('click',ev=>{if(ev.target.id==='ov')close()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#ov').hidden)close()});
@@ -785,11 +789,58 @@ function importForm(){open(`<h3>CSV로 전표 등록</h3><form class="f" id="imf
   for(const g of grp.values()){const v=g.lines.length<2?'두 줄 이상 필요해요.':validLines(g.lines);if(v){err.textContent=`${g.date} 전표 ${g.no||''}: ${v}`;return}}
   let n=0;try{for(const g of grp.values()){const no=/^\d{8}-\d{3}$/.test(g.no)&&!jeList().some(e=>e.no===g.no)?g.no:nextNo(g.date);await saveJe(uid(),{date:g.date,no,kind:'manual',memo:g.lines.find(l=>l.desc)?.desc||'',lines:g.lines,ts:Date.now()+n});n++;$('#iminfo').textContent=`${n}/${grp.size} 등록 중…`}close();toast(`전표 ${n}건을 등록했어요`)}catch(x){fail(x);$('#iminfo').textContent=`${n}건까지 등록됐어요`}})}
 
+/* ---------- 로그인·보안 (Cloudflare에 올린 경우에만) ---------- */
+let WA=null;const wa=async()=>WA||(WA=await import('/webauthn.js'));
+const tm=v=>{if(!v)return '–';const d=new Date(v);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const uaShort=u=>{u=u||'';const os=/iPhone|iPad/.test(u)?'iPhone·iPad':/Android/.test(u)?'Android':/Mac OS X/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'';
+ const br=/SamsungBrowser/.test(u)?'Samsung 인터넷':/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';return [br,os].filter(Boolean).join(' · ')||'알 수 없는 기기'};
+const EVN={setup:'최초 설정',login:'패스키 로그인',recovery:'복구 코드 로그인',logout:'로그아웃',logout_all:'모든 기기 로그아웃',reauth:'패스키 재확인',passkey_add:'패스키 추가',passkey_delete:'패스키 삭제',passkey_rename:'패스키 이름 변경',codes_regen:'복구 코드 재발급'};
+async function loadAuth(){try{const r=await fetch('/auth/session',{credentials:'same-origin'});if(r.status===401){location.replace('/login');return}
+ if(!r.ok)return;const d=await r.json();if(!d||!Array.isArray(d.passkeys))return;S.auth=d;$('#who').hidden=false;$('#whoName').textContent=d.name;
+ if(S.view==='manage')rManage()}catch{}}
+// 민감한 작업이 "재확인 필요"로 거절되면 패스키를 한 번 더 확인하고 다시 시도한다
+async function withReauth(fn){const m=await wa();try{return await fn(m)}catch(e){if(!e.data?.reauth)throw e;toast('보안을 위해 패스키를 한 번 더 확인해요');await m.authenticate('/auth/reauth/options','/auth/reauth/verify');return fn(m)}}
+const authFail=async e=>{const m=await wa();toast(m.explain(e))};
+function secHtml(){const a=S.auth;if(!a)return'';
+ return `<div class="card" id="sec"><h2>보안 · 로그인 <small>${esc(a.name)} · 이 기기 로그인 ${esc(tm(a.sessionExpires))}까지 유지</small></h2>
+ ${a.via==='recovery'?'<p class="note bad-t" style="margin-top:0">복구 코드로 로그인했어요. 지금 쓰는 기기에 새 패스키를 등록하고, 잃어버린 기기의 패스키는 지워 주세요.</p>':''}
+ <ul class="pkl">${a.passkeys.map(k=>`<li><div><b>${esc(k.name||'이름 없음')}</b><span>${k.device_type==='multiDevice'?'동기화 패스키':'이 기기 전용'} · 등록 ${esc(tm(k.created_at))} · 최근 사용 ${esc(tm(k.last_used_at))}</span></div><div class="pka"><button class="btn sm ghost" data-pkren="${esc(k.id)}">이름 변경</button><button class="btn sm ghost" data-pkdel="${esc(k.id)}" ${a.passkeys.length<2?'disabled title="마지막 패스키는 지울 수 없어요"':''}>삭제</button></div></li>`).join('')}</ul>
+ <div class="acts"><button class="btn pri" data-act="pkAdd">+ 패스키 추가</button><button class="btn" data-act="codes">복구 코드 새로 만들기</button><button class="btn" data-act="logoutAll">모든 기기에서 로그아웃</button><button class="btn ghost" data-act="logout">로그아웃</button></div>
+ <p class="note">남은 복구 코드 <b class="${a.recoveryRemaining<=3?'bad-t':''}">${a.recoveryRemaining}개</b>${a.recoveryRemaining<=3?' · 새로 만들어 두세요':''} · ${a.otherSessions>0?`다른 기기 로그인 ${a.otherSessions}개`:'다른 기기 로그인 없음'} · 7일 동안 쓰지 않으면 자동 로그아웃돼요. 휴대폰과 PC에 각각 패스키를 등록해 두면 한 기기를 잃어도 로그인할 수 있어요.</p>
+ <h2 style="margin-top:22px">최근 로그인 기록</h2><ul class="pkl ev">${a.events.map(e=>`<li><div><b>${esc(EVN[e.event]||e.event)}</b><span>${esc(uaShort(e.user_agent))}${e.ip?' · '+esc(e.ip):''}</span></div><span class="t">${esc(tm(e.at))}</span></li>`).join('')}</ul></div>`}
+function pkAdd(){open(`<h3>패스키 추가</h3><form class="f" id="pkf"><p class="note" style="margin:0">이 기기(지문·얼굴·화면 잠금)나 보안 키에 새 패스키를 만들어요. 다른 휴대폰에 만들려면 그 휴대폰에서 로그인한 뒤 여기서 추가하세요.</p>
+ <label>이름<input id="pkn" maxlength="40" value="${esc(uaShort(navigator.userAgent))}" required></label><div class="err" id="pkerr"></div>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="pkcx">취소</button><button class="btn pri">패스키 만들기</button></div></form>`);
+ $('#pkcx').onclick=close;
+ $('#pkf').onsubmit=ev=>{ev.preventDefault();go()};const go=guard(async()=>{try{await withReauth(m=>m.register('/auth/passkeys/options','/auth/passkeys/verify',{},{keyName:$('#pkn').value}));close();toast('패스키를 추가했어요');loadAuth()}catch(e){$('#pkerr').textContent=(await wa()).explain(e)}})}
+function pkRen(id){const k=S.auth?.passkeys.find(k=>k.id===id);if(!k)return;
+ open(`<h3>패스키 이름 변경</h3><form class="f" id="prf"><label>이름<input id="prn" maxlength="40" value="${esc(k.name)}" required autofocus></label><div class="err" id="prerr"></div><div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="prcx">취소</button><button class="btn pri">저장</button></div></form>`);
+ $('#prcx').onclick=close;$('#prf').onsubmit=ev=>{ev.preventDefault();go()};const go=guard(async()=>{try{const m=await wa();await m.api('/auth/passkeys/'+encodeURIComponent(id),{name:$('#prn').value},'PATCH');close();loadAuth()}catch(e){$('#prerr').textContent=(await wa()).explain(e)}})}
+function pkDel(id){const k=S.auth?.passkeys.find(k=>k.id===id);if(!k)return;
+ open(`<h3>패스키 삭제</h3><div class="f"><p class="note" style="margin:0"><b>${esc(k.name||'이름 없음')}</b> 패스키로는 더 이상 로그인할 수 없어요. 잃어버린 기기의 패스키라면 지워 주세요.</p><div class="err" id="pderr"></div>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="pdcx">취소</button><button type="button" class="btn danger" id="pdok">삭제</button></div></div>`);
+ $('#pdcx').onclick=close;$('#pdok').onclick=guard(async()=>{try{await withReauth(m=>m.api('/auth/passkeys/'+encodeURIComponent(id),{},'DELETE'));close();toast('패스키를 지웠어요');loadAuth()}catch(e){$('#pderr').textContent=(await wa()).explain(e)}})}
+function codesNew(){open(`<h3>복구 코드 새로 만들기</h3><div class="f"><p class="note" style="margin:0">새 복구 코드 10개를 만들면 <b>예전 코드는 모두 쓸 수 없게</b> 돼요.</p><div class="err" id="rcerr"></div>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="rccx">취소</button><button type="button" class="btn pri" id="rcok">새로 만들기</button></div></div>`);
+ $('#rccx').onclick=close;$('#rcok').onclick=guard(async()=>{try{const r=await withReauth(m=>m.api('/auth/recovery-codes',{}));showCodes(r.recoveryCodes);loadAuth()}catch(e){$('#rcerr').textContent=(await wa()).explain(e)}})}
+function showCodes(codes){const text=`나의 재무 ERP 복구 코드 (${location.host})\n각 코드는 한 번만 쓸 수 있어요.\n\n${codes.join('\n')}\n`;
+ open(`<h3>새 복구 코드</h3><div class="f"><p class="note" style="margin:0">지금 한 번만 보여 드려요. 종이에 적거나 비밀번호 관리 앱에 보관하세요.</p><ol class="codes">${codes.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
+ <div class="acts"><button type="button" class="btn" id="ccp">복사</button><button type="button" class="btn" id="csv2">파일로 저장</button><span class="sp"></span><button type="button" class="btn pri" id="cdone">보관했어요</button></div></div>`);
+ $('#ccp').onclick=async()=>{try{await navigator.clipboard.writeText(codes.join('\n'));toast('복사했어요')}catch{toast('복사가 막혀 있어요. 직접 적어 주세요.')}};
+ $('#csv2').onclick=()=>{const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([text],{type:'text/plain'})),download:'pas-recovery-codes.txt'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ $('#cdone').onclick=close}
+async function logout(){try{const m=await wa();await m.api('/auth/logout',{})}catch{}location.replace('/login')}
+function logoutAll(){open(`<h3>모든 기기에서 로그아웃</h3><div class="f"><p class="note" style="margin:0">이 기기를 포함해 로그인된 모든 기기에서 로그아웃해요. 다시 들어오려면 패스키로 로그인하세요.</p>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="lacx">취소</button><button type="button" class="btn danger" id="laok">모두 로그아웃</button></div></div>`);
+ $('#lacx').onclick=close;$('#laok').onclick=guard(async()=>{try{const m=await wa();await m.api('/auth/logout-all',{})}catch(e){return authFail(e)}location.replace('/login')})}
+
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',ev=>{const t=ev.target;
  const rc=t.closest('[data-rcv]');if(rc){ev.preventDefault();const o=partyBal().find(o=>o.acc===rc.dataset.rcv&&o.party===rc.dataset.party);txForm(null,{k:'settle',amt:o?.bal,party:rc.dataset.party,rcv:rc.dataset.rcv,pay:mainBank()});return}
  const p2=t.closest('[data-pay2]');if(p2){ev.preventDefault();const o=partyBal().find(o=>o.acc===p2.dataset.pay2&&o.party===p2.dataset.party),v=o?.bal||0;jeForm({date:today(),memo:p2.dataset.party+' 지급',lines:[L(p2.dataset.pay2,'D',v,p2.dataset.party,'지급'),L(mainBank()||'102','C',v,p2.dataset.party,'지급')]});return}
  const je=t.closest('[data-je]');if(je){ev.preventDefault();const e=S.je.get(je.dataset.je);if(e)openJe(e);return}
+ const pd=t.closest('[data-pkdel]');if(pd){pkDel(pd.dataset.pkdel);return}
+ const pr=t.closest('[data-pkren]');if(pr){pkRen(pr.dataset.pkren);return}
  const cl=t.closest('[data-close]');if(cl){closeForm(cl.dataset.close);return}
  const ro=t.closest('[data-reopen]');if(ro){reopenForm(ro.dataset.reopen);return}
  const cg=t.closest('[data-ccgo]');if(cg){S.fc=cg.dataset.ccgo;S.ft='all';$$('#ft .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t==='all'));location.hash='entries';return}
@@ -800,7 +851,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const m=t.closest('[data-m]');if(m){S.m=m.dataset.m;render();return}
  const cp=t.closest('[data-cardpay]');if(cp){const c=cp.dataset.cardpay;txForm(null,{k:'xfer',amt:nbal(c,agg(null,null)[c]),to:c,pay:mainBank()||'102',memo:aName(c)+' 대금 납부'});return}
  const cs=t.closest('[data-csv]');if(cs){const es=jeList().filter(e=>cs.dataset.csv==='all'||e.date?.slice(0,7)===S.m).sort(jeSort),s=csv(es);const show=()=>{const ta=$('#csv');ta.hidden=false;ta.value=s;ta.select();toast('자동 복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요.')};try{navigator.clipboard.writeText(s).then(()=>toast(`${rawRows(es).length}행을 복사했어요`),show)}catch{show()}return}
- const act=t.closest('[data-act]');if(act){({newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,bud:budForm,tx:()=>txForm(),split:()=>txForm(null,{k:'split'}),import:importForm,migrate})[act.dataset.act]?.();return}
+ const act=t.closest('[data-act]');if(act){({pkAdd:pkAdd,codes:codesNew,logout:logout,logoutAll:logoutAll,newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,bud:budForm,tx:()=>txForm(),split:()=>txForm(null,{k:'split'}),import:importForm,migrate})[act.dataset.act]?.();return}
  const bk=t.closest('[data-book]');if(bk){S.book=bk.dataset.book;ls.set('book',S.book);if(S.view==='books'){ev.preventDefault();rBooks()}}
  const bn=t.closest('#bnav .chip');if(bn){S.book=bn.dataset.b;ls.set('book',S.book);rBooks()}
 });
@@ -835,7 +886,7 @@ async function migrate(){if(!S.old)return;const btn=$('#mig .btn');if(btn)btn.di
 
 /* ---------- 연결 ---------- */
 (async()=>{const C=window.claude;
- if(!C||!C.use){banner('저장소에 연결되지 않은 미리 보기예요. 입력한 내용은 이 창을 닫으면 사라져요.');return}
+ if(!C||!C.use){banner('저장소에 연결되지 않은 미리 보기예요. 입력한 내용은 이 창을 닫으면 사라져요.');if(/^https?:$/.test(location.protocol))loadAuth();return}
  banner('장부를 불러오는 중이에요…');
  const[db,user]=await Promise.all([C.use('db'),C.use('user')]);const id=user?await user.id():null;
  if(!db||!id){banner('로그인한 상태에서만 장부가 저장돼요. 지금 입력한 내용은 이 창을 닫으면 사라져요.');return}

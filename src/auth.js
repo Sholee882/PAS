@@ -19,9 +19,12 @@ const RP_NAME = 'PAS 개인 재무';
 const SID = '__Host-pas_sid';        // 세션 쿠키
 const CH = '__Host-pas_ch';          // 진행 중인 패스키 챌린지
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
-const SESSION_IDLE = 7 * DAY;        // 7일 동안 쓰지 않으면 만료
-const SESSION_MAX = 30 * DAY;        // 로그인 후 최대 30일
-const TOUCH_EVERY = HOUR;            // 마지막 사용 시각은 1시간에 한 번만 갱신 (D1 쓰기 절약)
+// 로그인 상태를 유지하지 않는다. 쿠키는 창(앱)을 닫으면 지워지는 세션 쿠키이고,
+// 서버도 앱이 열려 있는 동안 오는 확인 요청(4분마다)이 30분 끊기면 세션을 끝낸다.
+// 브라우저가 "닫은 탭 복원"으로 세션 쿠키를 되살려도 30분이 지났으면 다시 패스키로 로그인해야 한다.
+const SESSION_IDLE = 30 * MIN;       // 30분 동안 요청이 없으면 만료
+const SESSION_MAX = 12 * HOUR;       // 창을 계속 열어 두어도 12시간마다 다시 로그인
+const TOUCH_EVERY = 3 * MIN;         // 마지막 사용 시각 갱신 간격 (D1 쓰기 절약)
 const REAUTH_WINDOW = 10 * MIN;
 const CHALLENGE_TTL = 5 * MIN;
 const FAIL_WINDOW = 15 * MIN, FAIL_MAX = 10;
@@ -64,7 +67,7 @@ async function sessionStatements(env, req, userId, via) {
   const stmt = env.DB.prepare(
     `INSERT INTO sessions (id_hash, user_id, via, created_at, auth_at, last_seen_at, expires_at, user_agent) VALUES (?,?,?,?,?,?,?,?)`,
   ).bind(await sha256hex(token), userId, via, t, t, t, t + SESSION_IDLE, userAgent(req));
-  return { stmt, cookie: setCookie(SID, token, SESSION_MAX / 1000) };
+  return { stmt, cookie: setCookie(SID, token) };   // 세션 쿠키 (Max-Age 없음)
 }
 
 const clearCookie = (name) => setCookie(name, '', 0);

@@ -29,6 +29,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .side svg,.tabs svg{width:20px;height:20px;flex:none}
 .side .nw{margin-top:auto;padding:14px 12px;border-top:1px solid #36312d;font-size:13px;color:#a39c94}
 .side .nw b{display:block;color:#fff;font-size:20px;margin-top:2px}
+.side .who[hidden]{display:none}
 .side .who{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 0;font-size:13px;color:#a39c94}.side .who button{background:none;border:1px solid #36312d;color:#cfc9c2;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}.side .who button:hover{color:#fff;border-color:#6b655e}
 .pkl{list-style:none;margin:0;padding:0}.pkl li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.pkl li>div:first-child{min-width:0}.pkl span{display:block;color:var(--mute);font-size:13px;margin-top:2px}.pkl .pka{display:flex;gap:6px;flex:none}.pkl .t{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}@media(max-width:600px){.pkl li:not(.ev li){flex-wrap:wrap}.pkl .pka{width:100%}}
 .codes{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0;padding:16px;background:var(--soft);border-radius:10px;font:600 16px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em;list-style:none}
@@ -55,6 +56,8 @@ main{padding:24px clamp(16px,3vw,40px) 120px;max-width:1240px;width:100%}
 .card h2{font-size:17px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .card h2 small{font-weight:500;color:var(--mute);font-size:13px}
 .s6{grid-column:span 6}.s4{grid-column:span 4}.s8{grid-column:span 8}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}.col>.card{grid-column:auto}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:14px}.ch h2{margin:0}.ch .acts{margin:0}
 @media(max-width:1100px){.s4,.s8{grid-column:span 12}}
 @media(max-width:760px){.s6{grid-column:span 12}}
 .hero{background:var(--ink);color:var(--bg);padding:26px 24px}
@@ -593,11 +596,14 @@ function rBooks(){$$('#bnav .chip').forEach(c=>c.setAttribute('aria-pressed',c.d
 function rManage(){const g=agg(null,null);const bud=cfg().budgets;
  const tbl=cl=>`<tr class="grp"><td colspan="4">${CLS[cl][0]} <span class="tag">${CLS[cl][1]==='D'?'차변':'대변'} 잔액</span></td></tr>`+accs(a=>a.cls===cl).map(a=>`<tr class="click" data-acc="${esc(a.code)}" tabindex="0" style="${a.closed?'opacity:.5':''}"><td class="code">${esc(a.code)}</td><td><b>${esc(a.name)}</b>${a.pay?'<span class="tag">결제수단</span>':''}${a.party?'<span class="tag">거래처관리</span>':''}${a.closed?'<span class="tag">사용중지</span>':''}${a.note?`<div class="note" style="margin:0">${esc(a.note)}</div>`:''}</td><td class="r">${cl==='X'&&bud[a.code]?`<span class="code">예산 ${short(bud[a.code])}</span>`:''}</td><td class="r">${g[a.code]?n0(nbal(a.code,g[a.code])):''}</td></tr>`).join('');
  $('#manage').innerHTML=`
- <div class="card s8"><h2>계정과목표 <small>${S.coa.size}개</small></h2><div class="scroll"><table class="led" style="min-width:460px"><thead><tr><th>코드</th><th>계정과목</th><th></th><th class="r">현재 잔액</th></tr></thead><tbody>${['A','L','Q','R','X'].map(tbl).join('')}</tbody></table></div></div>
- <div class="card s4">  <div class="acts"><button class="btn pri" data-act="newAcc">+ 계정 추가</button><button class="btn" data-act="bud">예산 편집</button></div>
-  <h2 style="margin-top:24px">관리센터 <small><button class="btn sm" data-act="newCc">+ 센터 추가</button></small></h2>  <table style="font-size:14px"><tbody>${[...S.cc.values()].map(c=>`<tr class="click" data-cc="${esc(c.code)}" tabindex="0" style="${c.closed?'opacity:.5':''}"><td class="code">${esc(c.code)}</td><td><b>${esc(c.name)}</b>${c.closed?'<span class="tag">사용중지</span>':''}</td><td class="r"><span class="tag">${CCT[c.type]}</span></td></tr>`).join('')}</tbody></table>
-  <h2 style="margin-top:24px">데이터 <small>전표 ${S.je.size}건</small></h2><div style="height:10px"></div>
-  <div class="acts"><button class="btn" data-act="exportJson">JSON 백업 받기</button><button class="btn" data-act="importJson">JSON 가져오기</button></div></div>${secHtml()}`}
+ <div class="card s8"><div class="ch"><h2>계정과목 <small>${S.coa.size}개</small></h2><div class="acts"><button class="btn sm pri" data-act="newAcc">+ 계정 추가</button><button class="btn sm" data-act="bud">예산 편집</button></div></div>
+  <div class="scroll"><table class="led" style="min-width:460px"><thead><tr><th>코드</th><th>계정과목</th><th></th><th class="r">현재 잔액</th></tr></thead><tbody>${['A','L','Q','R','X'].map(tbl).join('')}</tbody></table></div></div>
+ <div class="s4 col">
+  <div class="card"><div class="ch"><h2>관리센터 <small>${S.cc.size}개</small></h2><div class="acts"><button class="btn sm pri" data-act="newCc">+ 센터 추가</button></div></div>
+   <table style="font-size:14px"><tbody>${[...S.cc.values()].map(c=>`<tr class="click" data-cc="${esc(c.code)}" tabindex="0" style="${c.closed?'opacity:.5':''}"><td class="code">${esc(c.code)}</td><td><b>${esc(c.name)}</b>${c.closed?'<span class="tag">사용중지</span>':''}</td><td class="r"><span class="tag">${CCT[c.type]}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><div class="ch"><h2>데이터 <small>전표 ${S.je.size}건</small></h2></div>
+   <div class="acts"><button class="btn" data-act="exportJson">JSON 백업 받기</button><button class="btn" data-act="importJson">JSON 가져오기</button></div></div>
+ </div>${secHtml()}${visitHtml()}`}
 
 /* ---------- 시트 ---------- */
 let busy=false;
@@ -902,12 +908,18 @@ async function loadAuth(){try{const r=await fetch('/auth/session',{credentials:'
 async function withReauth(fn){const m=await wa();try{return await fn(m)}catch(e){if(!e.data?.reauth)throw e;toast('보안을 위해 패스키를 한 번 더 확인해요');await m.authenticate('/auth/reauth/options','/auth/reauth/verify');return fn(m)}}
 const authFail=async e=>{const m=await wa();toast(m.explain(e))};
 function secHtml(){const a=S.auth;if(!a)return'';
- return `<div class="card" id="sec"><h2>보안 · 로그인 <small>${esc(a.name)}</small></h2>
+ return `<div class="card" id="sec"><div class="ch"><h2>보안 · 로그인 <small>${esc(a.name)}</small></h2></div>
  ${a.via==='recovery'?'<p class="note bad-t" style="margin-top:0">복구 코드로 로그인했어요. 지금 쓰는 기기에 새 패스키를 등록하고, 잃어버린 기기의 패스키는 지워 주세요.</p>':''}
  <ul class="pkl">${a.passkeys.map(k=>`<li><div><b>${esc(k.name||'이름 없음')}</b><span>${k.device_type==='multiDevice'?'동기화 패스키':'이 기기 전용'} · 등록 ${esc(tm(k.created_at))} · 최근 사용 ${esc(tm(k.last_used_at))}</span></div><div class="pka"><button class="btn sm ghost" data-pkren="${esc(k.id)}">이름 변경</button><button class="btn sm ghost" data-pkdel="${esc(k.id)}" ${a.passkeys.length<2?'disabled title="마지막 패스키는 지울 수 없어요"':''}>삭제</button></div></li>`).join('')}</ul>
  <div class="acts"><button class="btn pri" data-act="pkAdd">+ 패스키 추가</button><button class="btn" data-act="codes">복구 코드 새로 만들기</button><button class="btn" data-act="logoutAll">모든 기기에서 로그아웃</button><button class="btn ghost" data-act="logout">로그아웃</button></div>
  <p class="note">남은 복구 코드 <b class="${a.recoveryRemaining<=3?'bad-t':''}">${a.recoveryRemaining}개</b>${a.recoveryRemaining<=3?' · 새로 만들어 두세요':''} · ${a.otherSessions>0?`다른 기기 로그인 ${a.otherSessions}개`:'다른 기기 로그인 없음'}</p>
- <h2 style="margin-top:22px">최근 로그인 기록</h2><ul class="pkl ev">${a.events.map(e=>`<li><div><b>${esc(EVN[e.event]||e.event)}</b><span>${esc(uaShort(e.user_agent))}${e.ip?' · '+esc(e.ip):''}</span></div><span class="t">${esc(tm(e.at))}</span></li>`).join('')}</ul></div>`}
+ </div><div class="card" id="authlog"><div class="ch"><h2>최근 로그인 기록</h2></div><ul class="pkl ev">${a.events.map(e=>`<li><div><b>${esc(EVN[e.event]||e.event)}</b><span>${esc(uaShort(e.user_agent))}${e.ip?' · '+esc(e.ip):''}</span></div><span class="t">${esc(tm(e.at))}</span></li>`).join('')}</ul></div>`}
+// Claude 아티팩트에서는 Claude 계정으로 들어오므로, 앱을 연 시각·기기를 장부 저장소에 남겨 보여 준다 (최근 30건만 보관)
+async function logVisit(){try{const c=S.base.collection('visit'),at=Date.now();await c.doc(at+'-'+Math.random().toString(36).slice(2,6)).set({at,ua:navigator.userAgent.slice(0,300)});
+ const v=(await c.get()).docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at);S.visits=v.slice(0,10);
+ for(const d of v.slice(30))c.doc(d.id).delete().catch(()=>{});if(S.view==='manage')rManage()}catch{}}
+function visitHtml(){const v=S.visits;if(S.auth||!v||!v.length)return'';
+ return `<div class="card"><div class="ch"><h2>최근 접속 기록</h2></div><ul class="pkl ev">${v.map((e,i)=>`<li><div><b>${esc(uaShort(e.ua))}</b>${i?'':'<span>지금 접속</span>'}</div><span class="t">${esc(tm(e.at))}</span></li>`).join('')}</ul></div>`}
 function pkAdd(){open(`<h3>패스키 추가</h3><form class="f" id="pkf"><label>이름<input id="pkn" maxlength="40" value="${esc(uaShort(navigator.userAgent))}" required></label><div class="err" id="pkerr"></div>
  <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" id="pkcx">취소</button><button class="btn pri">패스키 만들기</button></div></form>`);
  $('#pkcx').onclick=close;
@@ -997,6 +1009,7 @@ async function migrate(){if(!S.old)return;const btn=$('#mig .btn');if(btn)btn.di
  S.base.collection('je').onSnapshot(s=>{S.je=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));touch();for(const e of S.je.values())pendNo.delete(e.no);if(!s.metadata.fromCache)done('je');render()},onErr);
  S.base.collection('close').onSnapshot(s=>{S.closeDb=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)done('close');render()},onErr);
  S.base.collection('meta').doc('settings').onSnapshot(s=>{S.set=s.exists?s.data():null;if(!s.metadata.fromCache){S.setReady=true;done('set')}render();showMig()},onErr);
+ logVisit();
  try{const[a,t]=await Promise.all([S.base.collection('acc').get(),S.base.collection('tx').get()]);if(!a.empty||!t.empty){S.old={a:a.docs.map(d=>({...d.data(),id:d.id})),t:t.docs.map(d=>({...d.data(),id:d.id}))};showMig()}}catch{}
 })();
 }

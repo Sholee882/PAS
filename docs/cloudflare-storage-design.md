@@ -41,6 +41,8 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
 | 코드에 박힌 기본 계정·센터 | 가입할 때 `seed.sql`로 사용자별 생성 |
 | `cc/{code}` | `cost_centers` |
 | `meta/settings.budgets` | `budgets` |
+| `close/{YYYY-MM}` 문서 (마감월, 행 수, 차변·대변 합계, 계정별 당월 발생액) | `period_closes` 1행. `period_balances`는 옮길 때 `close_period_balances`를 첫 달부터 다시 실행해 만든다. |
+| `je.kind='rev'`, `je.rev` (원 전표 id) | `kind='rev'`, `reverses_id` |
 
 ### 설계 결정
 
@@ -145,6 +147,8 @@ await env.DB.batch(stmts);   // 하나의 트랜잭션: 하나라도 실패하�
 ## 화면(index.html) 쪽 변경
 
 저장소 접근이 `put()`, `del()`, `onSnapshot` 세 곳에 모여 있어서 바꿀 범위가 작다.
+
+지금 앱에도 월마감과 역분개가 들어가 있다(회계 장부 → 월마감 탭, 전표 조회·수정 창의 역분개 버튼). 규칙은 D1 트리거와 같다: 마감은 한 달씩 순서대로, 마감월까지의 전표는 추가·수정·삭제 불가(`saveJe`와 각 입력 창에서 검사), 마감 취소는 가장 최근 달부터. 역분개된 원 전표와 역분개 전표는 수정 창 대신 조회 창으로 열리고, 역분개 전표를 지우면 원 전표가 다시 유효해진다. D1로 옮기면 같은 규칙을 서버가 한 번 더 강제한다.
 
 - `claude.use('db')` 대신 `fetch('/api/…')`를 쓰는 어댑터로 바꾼다. 화면 상태(`S.je`, `S.coa`, `S.cc`)는 그대로 둔다.
 - 실시간 구독 대신 다음 시점에 다시 불러온다: 저장 직후, 다른 기기에서 돌아와 창에 포커스가 갈 때, 월을 바꿀 때.

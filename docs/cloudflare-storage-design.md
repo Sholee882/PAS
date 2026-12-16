@@ -7,7 +7,7 @@
 | 회계 데이터 (전표·계정·센터·예산) | **D1** (SQLite) | 복식부기는 관계형 데이터다. 시산표·관리손익을 SQL 집계로 처리하고, 전표 헤더와 행을 한 트랜잭션으로 저장해야 한다. |
 | 정기 백업, 영수증 이미지 | **R2** | 객체 저장소. 야간 백업 파일과 첨부를 보관한다. |
 | 화면 + API | **Workers** (정적 파일 + API 한 프로젝트) | 지금의 `index.html`을 그대로 정적 파일로 두고 `/api/*`만 Worker가 처리한다. |
-| 로그인 | **Cloudflare Access** | 코드 없이 이메일 OTP·Google 로그인을 앞단에 둔다. Worker는 Access가 넘겨 준 JWT에서 사용자를 식별한다. |
+| 로그인 | **패스키(WebAuthn) + Worker 세션** | 앱 디자인의 로그인 화면에서 지문·얼굴·화면 잠금으로 로그인한다. 비밀번호를 저장하지 않고, 서명 검증이 가벼워 무료 등급 CPU 10ms 안에 들어온다. 자세한 내용은 [`deploy.md`](deploy.md). |
 | 정기 작업 | **Cron Triggers** | 매일 D1 → R2 백업, 대차 점검. |
 
 **KV는 쓰지 않는다.** 쓰기가 전 세계로 퍼지기까지 지연되는 최종 일관성 저장소라서, 방금 저장한 전표가 바로 안 보이거나 잔액이 어긋날 수 있다. 트랜잭션과 집계 쿼리도 없다.
@@ -15,7 +15,7 @@
 
 ## 데이터 모델
 
-파일: [`db/schema.sql`](../db/schema.sql), 기본 데이터 [`db/seed.sql`](../db/seed.sql), 보고서 쿼리 [`db/queries.sql`](../db/queries.sql)
+파일: [`db/migrations/0001_initial.sql`](../db/migrations/0001_initial.sql), 로그인 [`0002_auth.sql`](../db/migrations/0002_auth.sql), 기본 데이터 [`db/seed.sql`](../db/seed.sql), 보고서 쿼리 [`db/queries.sql`](../db/queries.sql)
 
 ```
 users ─┬─ accounts (계정과목)        PK (user_id, code)
@@ -170,7 +170,7 @@ await env.DB.batch(stmts);   // 하나의 트랜잭션: 하나라도 실패하�
 
 ## 보안
 
-- Cloudflare Access로 사이트 전체를 보호한다. Worker는 `Cf-Access-Jwt-Assertion` 헤더의 JWT 서명을 검증한 뒤 `sub`(또는 email)로 `users.auth_sub`를 찾는다. 헤더 값을 검증 없이 믿지 않는다.
+- 모든 요청이 Worker를 먼저 거친다(`run_worker_first`). 로그인 화면과 그 스크립트를 빼면 세션 쿠키가 없을 때 화면은 `/login`으로, API는 401로 막는다. 로그인 방식과 보안 설정은 [`deploy.md`](deploy.md)의 "로그인 설계"에 정리했다.
 - 모든 쿼리는 `prepare().bind()`로만 만든다. 문자열을 이어 붙이지 않는다.
 - 금융 데이터이므로 Worker 로그에 전표 내용을 남기지 않는다.
 
@@ -206,7 +206,7 @@ await env.DB.batch(stmts);   // 하나의 트랜잭션: 하나라도 실패하�
 
 ## 검증 기록
 
-`schema.sql`, `seed.sql`, `queries.sql`을 로컬 SQLite 3.53으로 실행해 확인했다. D1은 SQLite 기반이다.
+`0001_initial.sql`(당시 `schema.sql`), `seed.sql`, `queries.sql`을 로컬 SQLite 3.53으로 실행해 확인했다. D1은 SQLite 기반이다.
 
 - 기본 계정 38개와 관리센터 10개 생성
 - 예시 전표 5건(기초잔액, 급여, 1/n 정산, 정산 입금, 카드대금)으로 시산표, 손익계산서, 관리손익, 원장, 거래처 잔액, 일별 현금흐름, 다음 전표번호 쿼리 결과 확인

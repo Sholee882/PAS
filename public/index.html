@@ -163,6 +163,7 @@ details.party .in{padding:0 4px 12px;font-size:14px}
 .f input,.f select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px;color:var(--ink);width:100%}
 .f .amt-in{font-size:26px;font-weight:800;min-height:58px}
 .f .hint{font-size:13px;color:var(--mute);font-weight:500}
+.alloc{display:grid;gap:6px}.alloc[hidden]{display:none}.alloc label{display:grid;grid-template-columns:minmax(0,1fr) 9em;align-items:center;gap:8px;font-size:14px}.alloc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alloc input{text-align:right}
 .f label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;font-weight:500}
 .f label.chk input{width:22px;min-height:22px;flex:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -360,12 +361,16 @@ function firstYm(){return ix().ks[0]||null}
 
 /* ---------- 간편입력 → 분개 ---------- */
 const L=(acc,dc,amt,party='',desc='',cc='')=>({acc,dc,amt:Math.round(amt),party,desc,cc:cc||''});
+// 분담액을 직접 적은 경우: 사람별 금액은 적은 그대로, 내 부담은 총액에서 나머지
+const isCustom=f=>Array.isArray(f.each)&&f.each.length===f.people.length;
+const custShares=(amt,f)=>{const each=f.each.map(v=>Math.round(+v||0)),sum=each.reduce((s,v)=>s+v,0);return{each,sum,mine:f.me?amt-sum:0}};
 function shares(amt,people,me){const n=people.length+(me?1:0);if(!n)return{mine:0,each:[]};const b=Math.floor(amt/n);const each=people.map(()=>b);const mine=me?amt-b*people.length:0;if(!me&&each.length)each[0]+=amt-b*n;return{mine,each}}
 function build(k,f){const a=f.amt,t=f.memo||f.vendor||'';
  if(k==='exp')return[L(f.cat,'D',a,f.vendor,f.memo,f.cc),L(f.pay,'C',a,f.vendor,f.memo)];
  if(k==='inc')return[L(f.pay,'D',a,f.vendor,f.memo),L(f.cat,'C',a,f.vendor,f.memo,f.cc)];
  if(k==='xfer')return[L(f.to,'D',a,'',f.memo),L(f.pay,'C',a,'',f.memo)];
- if(k==='split'){const n=f.people.length+(f.me?1:0);const{mine,each}=shares(a,f.people,f.me);return[...(mine?[L(f.cat,'D',mine,f.vendor,(t+' 본인 부담').trim(),f.cc)]:[]),...f.people.map((p,i)=>L(f.rcv,'D',each[i],p,(t+' 1/'+n).trim())),L(f.pay,'C',a,f.vendor,f.memo)]}
+ if(k==='split'){const n=f.people.length+(f.me?1:0),cu=isCustom(f);const{mine,each}=cu?custShares(a,f):shares(a,f.people,f.me);const lab=cu?' 분담':' 1/'+n;
+  return[...(mine?[L(f.cat,'D',mine,f.vendor,(t+' 본인 부담').trim(),f.cc)]:[]),...f.people.map((p,i)=>L(f.rcv,'D',each[i],p,(t+lab).trim())),L(f.pay,'C',a,f.vendor,f.memo)]}
  if(k==='settle')return[L(f.pay,'D',a,f.party,f.memo||'정산 입금'),L(f.rcv,'C',a,f.party,f.memo||'정산 입금')];
  return[]}
 const pendNo=new Set();
@@ -487,7 +492,7 @@ function txRow(e){const k=KIND[e.kind]?e.kind:'manual';const f=e.f||{};const ln=
  const dr=[...new Set(ln.filter(l=>l.dc==='D').map(l=>aName(l.acc)))],cr=[...new Set(ln.filter(l=>l.dc==='C').map(l=>aName(l.acc)))];
  const main=f.vendor||f.party||e.memo||KIND[k][0];const t=jeTot(e);
  const amt=k==='inc'||k==='settle'?`<span class="up">+${n0(t)}</span>`:k==='exp'||k==='split'?`−${n0(t)}`:n0(t);
- return `<button class="txr" data-je="${esc(e.id)}"><span class="dot ${k}">${KIND[k][1]}</span><span><span class="m">${esc(main)}${k==='split'?`<span class="tag">1/${(f.people||[]).length+(f.me?1:0)}</span>`:''}${revOf(e.id)?'<span class="tag rv">역분개됨</span>':''}${[...new Set(ln.filter(l=>l.cc).map(l=>ccName(l.cc)))].map(n=>`<span class="tag cc">${esc(n)}</span>`).join('')}</span><span class="s">${esc(`(차) ${dr.join('·')} / (대) ${cr.join('·')}`)}${S.view==='dashboard'?' · '+esc((e.date||'').slice(5).replace('-','/')):''}</span></span><span class="amt">${amt}원</span></button>`}
+ return `<button class="txr" data-je="${esc(e.id)}"><span class="dot ${k}">${KIND[k][1]}</span><span><span class="m">${esc(main)}${k==='split'?`<span class="tag">${f.each?'분담 '+((f.people||[]).length+(f.me?1:0))+'명':'1/'+((f.people||[]).length+(f.me?1:0))}</span>`:''}${revOf(e.id)?'<span class="tag rv">역분개됨</span>':''}${[...new Set(ln.filter(l=>l.cc).map(l=>ccName(l.cc)))].map(n=>`<span class="tag cc">${esc(n)}</span>`).join('')}</span><span class="s">${esc(`(차) ${dr.join('·')} / (대) ${cr.join('·')}`)}${S.view==='dashboard'?' · '+esc((e.date||'').slice(5).replace('-','/')):''}</span></span><span class="amt">${amt}원</span></button>`}
 
 function rTx(){const fa=$('#fa'),opts='<option value="">모든 계정</option>'+accs().map(a=>`<option value="${esc(a.code)}">${esc(a.code)} ${esc(a.name)}</option>`).join('');
  if(fa.dataset.o!==opts){fa.innerHTML=opts;fa.dataset.o=opts;fa.value=S.fa;if(fa.value!==S.fa)S.fa=''}
@@ -625,7 +630,7 @@ const defDate=()=>S.m===today().slice(0,7)?today():S.m+'-01';
 function txForm(e,preset={}){
  const isNew=!e;const f0=e?.f||preset.f||{};const last=ls.get('last',{});const vm=vendorMap();
  let k=e?.kind||preset.k||'exp';if(!SIMPLE.includes(k))return jeForm(e);
- const d={amt:f0.amt||preset.amt||'',date:e?.date||defDate(),vendor:f0.vendor||'',party:f0.party||preset.party||'',cat:f0.cat||'',pay:f0.pay||preset.pay||last.pay||payList()[0]?.code||'101',to:f0.to||preset.to||'',people:(f0.people||[]).join(', '),me:f0.me!==false,rcv:f0.rcv||preset.rcv||'105',memo:f0.memo||preset.memo||'',cc:f0.cc};
+ const d={amt:f0.amt||preset.amt||'',date:e?.date||defDate(),vendor:f0.vendor||'',party:f0.party||preset.party||'',cat:f0.cat||'',pay:f0.pay||preset.pay||last.pay||payList()[0]?.code||'101',to:f0.to||preset.to||'',people:(f0.people||[]).join(', '),each:Array.isArray(f0.each)&&f0.each.length===(f0.people||[]).length?f0.each:null,me:f0.me!==false,rcv:f0.rcv||preset.rcv||'105',memo:f0.memo||preset.memo||'',cc:f0.cc};
  open(`<h3><span>${isNew?(k==='settle'?'정산 입금':'거래 추가'):'거래 수정'}${e?.no?` <span class="tag">${esc(e.no)}</span>`:''}</span><button type="button" class="btn sm" id="toJe">전표로 ${isNew?'입력':'편집'}</button></h3><form class="f" id="txf">
  ${k==='settle'?'':`<div class="seg" id="ty">${['exp','inc','xfer','split'].map(x=>`<button type="button" data-k="${x}" aria-pressed="${k===x}">${KIND[x][0]}</button>`).join('')}</div>`}
  <label><span id="amtL">금액</span><input class="amt-in" id="amt" inputmode="numeric" autocomplete="off" placeholder="0" value="${d.amt?n0(d.amt):''}" autofocus><span class="hint" id="amtK"></span></label>
@@ -634,15 +639,24 @@ function txForm(e,preset={}){
   <label data-s="settle">거래처<input id="party" list="plist" maxlength="40" value="${esc(d.party)}" autocomplete="off"><datalist id="plist">${[...new Set(partyBal().filter(o=>o.bal).map(o=>o.party))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>
   <label data-s="xfer">받는 계정<select id="to"></select></label></div>
  <div class="two"><label data-s="exp inc split"><span id="cL">비용 계정</span><select id="cat"></select></label><label data-s="settle">정산 계정<select id="rcv2"></select></label><label><span id="pL">결제수단</span><select id="pay"></select></label></div>
- <div data-s="split" class="f"><label>함께한 사람 (쉼표로 구분, 나는 빼고)<input id="people" value="${esc(d.people)}" placeholder="예: 민수, 지영, 현우" autocomplete="off"></label><label class="chk"><input type="checkbox" id="me" ${d.me?'checked':''}> 나도 1/n 부담 (끄면 전액을 대신 낸 것으로 처리)</label><span class="hint" id="shareH"></span></div>
+ <div data-s="split" class="f"><label>함께한 사람 (쉼표로 구분, 나는 빼고)<input id="people" value="${esc(d.people)}" placeholder="예: 민수, 지영, 현우" autocomplete="off"></label><label class="chk"><input type="checkbox" id="me" ${d.me?'checked':''}> 나도 부담 (끄면 전액을 대신 낸 것으로 처리)</label><label class="chk"><input type="checkbox" id="cust" ${d.each?'checked':''}> 금액 직접 입력 (끄면 1/n)</label><div class="alloc" id="alloc" hidden></div><span class="hint" id="shareH"></span></div>
  <div class="two"><label data-s="exp inc split">관리센터<select id="cc">${optCc(d.cc||'')}</select></label><label>적요 (선택)<input id="memo" maxlength="80" value="${esc(d.memo)}" placeholder="예: 12월 제주 여행 숙박"></label></div>
  <div class="pv" id="pv"></div>
  <div class="err" id="err"></div>
  <div class="acts">${!isNew?'<button type="button" class="btn danger" id="del">삭제</button><button type="button" class="btn ghost" id="rev">역분개</button><button type="button" class="btn ghost sp" id="dup">복제</button>':'<span class="sp"></span>'}<button type="button" class="btn ghost" id="cx">취소</button>${isNew&&k!=='settle'?'<button type="button" class="btn" id="more">저장 후 계속</button>':''}<button class="btn pri">저장</button></div></form>`);
  const amt=$('#amt');amtBlur(amt);
- const read=()=>({amt:parseAmt(amt.value),vendor:$('#vendor').value.trim(),party:$('#party').value.trim(),cat:$('#cat').value,pay:$('#pay').value,to:$('#to').value,rcv:k==='split'?'105':$('#rcv2').value,people:$('#people').value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean),me:$('#me').checked,memo:$('#memo').value.trim(),cc:k==='exp'||k==='inc'||k==='split'?$('#cc').value:''});
+ const av=new Map(d.each?(f0.people||[]).map((p,i)=>[p,n0(d.each[i])]):[]);
+ const readEach=f=>{if(k==='split'&&$('#cust').checked)f.each=f.people.map(p=>parseAmt(av.get(p)||''));return f};
+ // 사람 목록이 바뀔 때만 입력 칸을 다시 그린다 (입력 중 포커스를 잃지 않도록)
+ const rAlloc=()=>{const box=$('#alloc');if(k!=='split'||!$('#cust').checked){box.innerHTML='';box.dataset.key='';box.hidden=true;return}
+  const ppl=$('#people').value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean),key=ppl.join('|');box.hidden=!ppl.length;if(box.dataset.key===key&&box.childElementCount)return;box.dataset.key=key;
+  box.innerHTML=ppl.map(p=>`<label><span>${esc(p)}</span><input inputmode="numeric" data-p="${esc(p)}" value="${esc(av.get(p)||'')}" placeholder="0" autocomplete="off"></label>`).join('');
+  $$('#alloc input').forEach(i=>{amtBlur(i);const sv=()=>av.set(i.dataset.p,i.value);i.addEventListener('input',sv);i.addEventListener('blur',sv)})};
+ const fillEven=()=>{const f=read();const{each}=shares(f.amt,f.people,f.me);f.people.forEach((p,i)=>av.set(p,each[i]?n0(each[i]):''));$('#alloc').dataset.key='';rAlloc()};
+ const read=()=>readEach({amt:parseAmt(amt.value),vendor:$('#vendor').value.trim(),party:$('#party').value.trim(),cat:$('#cat').value,pay:$('#pay').value,to:$('#to').value,rcv:k==='split'?'105':$('#rcv2').value,people:$('#people').value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean),me:$('#me').checked,each:null,memo:$('#memo').value.trim(),cc:k==='exp'||k==='inc'||k==='split'?$('#cc').value:''});
  const pv=()=>{const f=read();$('#amtK').textContent=kor(f.amt);
-  if(k==='split'){const{mine,each}=shares(f.amt,f.people,f.me);$('#shareH').textContent=f.people.length?`${f.people.length+(f.me?1:0)}명 · 1인 ${n0(each[each.length-1]||0)}원${f.me?` · 내 부담 ${n0(mine)}원은 비용`:''} · 미수금 ${n0(each.reduce((s,v)=>s+v,0))}원`:'함께한 사람을 적어 주세요.'}
+  if(k==='split'&&isCustom(f)){const{sum,mine}=custShares(f.amt,f);$('#shareH').textContent=!f.people.length?'함께한 사람을 적어 주세요.':`미수금 ${n0(sum)}원`+(f.me?` · 내 부담 ${n0(mine)}원은 비용`:'')+(sum>f.amt||(!f.me&&sum!==f.amt)?` · 총액과 ${n0(Math.abs(f.amt-sum))}원 차이`:'')}
+  else if(k==='split'){const{mine,each}=shares(f.amt,f.people,f.me);$('#shareH').textContent=f.people.length?`${f.people.length+(f.me?1:0)}명 · 1인 ${n0(each[each.length-1]||0)}원${f.me?` · 내 부담 ${n0(mine)}원은 비용`:''} · 미수금 ${n0(each.reduce((s,v)=>s+v,0))}원`:'함께한 사람을 적어 주세요.'}
   $('#pv').innerHTML=pvHtml(build(k,f))};
  const fill=()=>{const isInc=k==='inc';
   $$('#txf [data-s]').forEach(x=>x.hidden=!x.dataset.s.split(' ').includes(k));
@@ -656,6 +670,7 @@ function txForm(e,preset={}){
  let ccTouched=false;$('#cc').addEventListener('change',()=>ccTouched=true);$('#cat').addEventListener('change',()=>{if(!ccTouched&&d.cc===undefined){$('#cc').value=ccOf(acct($('#cat').value));pv()}});
  fill();
  $('#txf').addEventListener('input',pv);$('#txf').addEventListener('change',pv);
+ $('#people').addEventListener('input',()=>{rAlloc();pv()});$('#cust').addEventListener('change',()=>{if($('#cust').checked)fillEven();else rAlloc();pv()});rAlloc();pv();
  if($('#ty'))$('#ty').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;k=b.dataset.k;fill()};
  $('#vendor').addEventListener('change',()=>{const m=vm.get($('#vendor').value.trim());if(!m||(m.k==='inc')!==(k==='inc'))return;if(m.cat&&[...$('#cat').options].some(o=>o.value===m.cat))$('#cat').value=m.cat;if(m.pay&&[...$('#pay').options].some(o=>o.value===m.pay))$('#pay').value=m.pay;if(m.cc!==undefined&&!ccTouched)$('#cc').value=m.cc||ccOf(acct($('#cat').value));pv()});
  $('#cx').onclick=close;
@@ -665,12 +680,13 @@ function txForm(e,preset={}){
   if(!f.pay){err.textContent='결제수단(입금 계정)을 골라 주세요. 계정과목·관리에서 결제수단을 추가할 수 있어요.';return}
   if(k==='xfer'&&(!f.to||f.to===f.pay)){err.textContent='받는 계정을 다른 계정으로 골라 주세요.';return}
   if(k==='split'&&!f.people.length){err.textContent='함께한 사람을 한 명 이상 적어 주세요.';return}
+  if(k==='split'&&isCustom(f)){const{sum}=custShares(f.amt,f);if(f.each.some(v=>!(v>0))){err.textContent='사람마다 분담 금액을 적어 주세요.';return}if(sum>f.amt||(!f.me&&sum!==f.amt)){err.textContent=f.me?`분담 금액 합계(${n0(sum)}원)가 총 결제 금액보다 커요.`:`분담 금액 합계(${n0(sum)}원)가 총 결제 금액(${n0(f.amt)}원)과 같아야 해요.`;return}}
   if(k==='settle'&&!f.party){err.textContent='거래처를 적어 주세요.';return}
   const lines=build(k,f),v=validLines(lines);if(v){err.textContent=v;return}
   const id=isNew?uid():e.id,no=!isNew&&e.date===date&&e.no?e.no:nextNo(date,e?.id);
   try{await saveJe(id,{date,no,kind:k,memo:f.memo||f.vendor||f.party,lines,f,ts:e?.ts||Date.now()});if(k==='exp'||k==='split')ls.set('last',{pay:f.pay});
    toast(`${KIND[k][0]} ${won(f.amt)} 저장 · ${no}`);
-   if(keep){amt.value='';$('#memo').value='';$('#vendor').value='';$('#people').value='';err.textContent='';pv();amt.focus()}else{close();if(date.slice(0,7)!==S.m){S.m=date.slice(0,7);render()}}}catch(x){fail(x)}}
+   if(keep){amt.value='';$('#memo').value='';$('#vendor').value='';$('#people').value='';av.clear();$('#cust').checked=false;rAlloc();err.textContent='';pv();amt.focus()}else{close();if(date.slice(0,7)!==S.m){S.m=date.slice(0,7);render()}}}catch(x){fail(x)}}
  const gs=guard(save);$('#txf').onsubmit=ev=>{ev.preventDefault();gs(false)};if($('#more'))$('#more').onclick=()=>gs(true);
  if(!isNew){$('#del').onclick=()=>delJe(e);$('#rev').onclick=()=>revForm(e);$('#dup').onclick=()=>txForm(null,{k,f:{...f0,amt:f0.amt}})}}
 

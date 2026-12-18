@@ -1,11 +1,11 @@
 // 장부 데이터 API (D1)
 //
 // 앱 화면이 쓰는 형태 그대로 주고받는다.
-//   전표   {id, date, no, kind, memo, lines:[{acc, dc, amt, party, desc, cc}], f, ts, rev}
+//   전표   {id, date, no, kind, memo, lines:[{acc, dc, amt, party, desc, cc}], f, ts, rev, tags:[프로젝트 태그]}
 //   계정   {code, name, cls, pay, party, closed, note, dcc, sys}
 //   센터   {code, name, type, closed, note, sys}
 //   마감   {period, lines, entries, d, c, at}
-//   설정   {budgets: {계정코드: 금액}}
+//   설정   {budgets: {계정코드: 월 금액}, ccBudgets: {관리센터코드: 월 금액}, tagBudgets: {태그: 총액}}
 //
 // 원칙
 //   · 모든 쿼리는 세션의 user_id로만 조회·기록한다.
@@ -35,6 +35,9 @@ const kidsGlob = (c) => c.slice(0, 2) + '[0-9][0-9]';  // 자신(XY00)은 쿼리
 const ID = /^[0-9A-Za-z_-]{1,40}$/;
 const NO = /^[0-9A-Za-z_-]{1,20}$/;
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/;
+// 프로젝트 태그: '#' 없이 1~30자, 공백·'#'·쉼표 없이. 전표 하나에 10개까지
+const TAG = /^[^\s#,]{1,30}$/u;
+const MAX_TAGS = 10;
 const KINDS = new Set(['exp', 'inc', 'xfer', 'split', 'settle', 'manual', 'open', 'val', 'rev']);
 
 class ApiError extends Error {
@@ -73,17 +76,17 @@ const amount = (v) => {
 // (서브쿼리 결과는 JSON 표시가 사라지므로 json()으로 다시 감싼다)
 const ENTRY_JSON = `json_object(
   'id', e.id, 'date', e.entry_date, 'no', e.entry_no, 'kind', e.kind, 'memo', e.memo,
-  'ts', e.created_at, 'rev', e.reverses_id, 'f', json(e.input_json),
+  'ts', e.created_at, 'rev', e.reverses_id, 'f', json(e.input_json), 'tags', json(e.tags),
   'lines', json((SELECT json_group_array(json_object(
       'acc', l.account, 'dc', l.dc, 'amt', l.amount, 'party', l.party, 'desc', l.descr, 'cc', COALESCE(l.cc, '')))
     FROM (SELECT * FROM journal_lines WHERE entry_id = e.id ORDER BY line_no) l)))`;
 
 // ?1 user_id, ?2 now, ?3 [전표] JSON
 const INSERT_ENTRIES = `INSERT INTO journal_entries
-  (id, user_id, entry_date, entry_no, kind, memo, reverses_id, input_json, created_at, updated_at)
+  (id, user_id, entry_date, entry_no, kind, memo, reverses_id, input_json, tags, created_at, updated_at)
   SELECT json_extract(value, '$.id'), ?1, json_extract(value, '$.date'), json_extract(value, '$.no'),
          json_extract(value, '$.kind'), json_extract(value, '$.memo'), json_extract(value, '$.rev'),
-         json_extract(value, '$.f'), json_extract(value, '$.ts'), ?2
+         json_extract(value, '$.f'), json(json_extract(value, '$.tags')), json_extract(value, '$.ts'), ?2
   FROM json_each(?3)`;
 
 // ?1 user_id, ?2 [전표] JSON — 각 전표의 lines를 행 번호 순서대로 넣는다
@@ -124,7 +127,14 @@ const ccOut = (r) => ({ code: r.code, name: r.name, type: r.type, closed: !!r.cl
 const closeOut = (r) => ({
   period: r.period, lines: r.line_count, entries: r.entry_count, d: r.debit_total, c: r.credit_total, at: r.closed_at,
 });
-const budgetsOut = (rows) => Object.fromEntries(rows.map((r) => [r.account, r.amount]));
+const kv = (rows) => Object.fromEntries(rows.map((r) => [r.k, r.amount]));
+// 설정 = 예산 세 가지. bootstrap·changes가 같은 쿼리를 쓴다.
+const settingsQ = (env, uid) => [
+  env.DB.prepare(`SELECT account AS k, amount FROM budgets WHERE user_id = ?`).bind(uid),
+  env.DB.prepare(`SELECT cc AS k, amount FROM cc_budgets WHERE user_id = ?`).bind(uid),
+  env.DB.prepare(`SELECT tag AS k, amount FROM tag_budgets WHERE user_id = ?`).bind(uid),
+];
+const settingsOut = (b, cb, tb) => ({ budgets: kv(b.results), ccBudgets: kv(cb.results), tagBudgets: kv(tb.results) });
 
 function audit(env, uid, entity, id, action, after, t) {
   return env.DB.prepare(
@@ -189,7 +199,19 @@ function normEntry(b, id) {
     if (f.length > 8000) throw bad('간편 입력 원본이 너무 길어요.');
   }
   const ts = Number.isSafeInteger(b.ts) && b.ts > 0 ? b.ts : Date.now();
-  return { id, date, no, kind, memo: text(b.memo, 200, '메모'), lines, f, ts, rev };
+  return { id, date, no, kind, memo: text(b.memo, 200, '메모'), lines, f, ts, rev, tags: normTags(b.tags) };
+}
+function normTags(v) {
+  if (v == null) return [];
+  if (!Array.isArray(v)) throw bad('태그가 올바르지 않아요.');
+  const out = [];
+  for (const x of v) {
+    const t = String(x ?? '').trim().replace(/^#/, '');
+    if (!TAG.test(t)) throw bad('태그는 공백·#·쉼표 없이 30자까지 적을 수 있어요.');
+    if (!out.includes(t)) out.push(t);
+  }
+  if (out.length > MAX_TAGS) throw bad(`태그는 전표 하나에 ${MAX_TAGS}개까지 달 수 있어요.`);
+  return out;
 }
 const entryOut = (e) => ({ ...e, f: e.f == null ? null : JSON.parse(e.f) });
 
@@ -260,19 +282,19 @@ async function nextNo(env, uid, date, taken) {
 
 async function bootstrap(env, uid) {
   const t = Date.now();
-  const [a, c, cl, b, m] = await env.DB.batch([
+  const [a, c, cl, m, b, cb, tb] = await env.DB.batch([
     env.DB.prepare(`SELECT ${ACCOUNT_COLS} FROM accounts WHERE user_id = ?`).bind(uid),
     env.DB.prepare(`SELECT ${CC_COLS} FROM cost_centers WHERE user_id = ?`).bind(uid),
     env.DB.prepare(`SELECT ${CLOSE_COLS} FROM period_closes WHERE user_id = ? ORDER BY period`).bind(uid),
-    env.DB.prepare(`SELECT account, amount FROM budgets WHERE user_id = ?`).bind(uid),
     env.DB.prepare(`SELECT substr(entry_date, 1, 7) AS ym, COUNT(*) AS n FROM journal_entries WHERE user_id = ? GROUP BY ym ORDER BY ym`).bind(uid),
+    ...settingsQ(env, uid),
   ]);
   return json({
     cursor: t - CURSOR_MARGIN,
     coa: a.results.map(accountOut),
     cc: c.results.map(ccOut),
     close: cl.results.map(closeOut),
-    settings: { budgets: budgetsOut(b.results) },
+    settings: settingsOut(b, cb, tb),
     months: m.results.map((r) => [r.ym, r.n]),
   });
 }
@@ -294,20 +316,20 @@ async function changes(env, uid, url) {
   const t = Date.now();
   const since = Number(url.searchParams.get('since'));
   if (!Number.isSafeInteger(since) || since <= 0 || t - since > SYNC_MAX_AGE) return json({ reload: true });
-  const [e, a, c, del, cl, b] = await env.DB.batch([
+  const [e, a, c, del, cl, b, cb, tb] = await env.DB.batch([
     env.DB.prepare(`SELECT ${ENTRY_JSON} AS j FROM journal_entries e WHERE e.user_id = ?1 AND e.updated_at > ?2`).bind(uid, since),
     env.DB.prepare(`SELECT ${ACCOUNT_COLS} FROM accounts WHERE user_id = ? AND updated_at > ?`).bind(uid, since),
     env.DB.prepare(`SELECT ${CC_COLS} FROM cost_centers WHERE user_id = ? AND updated_at > ?`).bind(uid, since),
     env.DB.prepare(`SELECT entity, key FROM deleted_rows WHERE user_id = ? AND at > ?`).bind(uid, since),
     env.DB.prepare(`SELECT ${CLOSE_COLS} FROM period_closes WHERE user_id = ? ORDER BY period`).bind(uid),
-    env.DB.prepare(`SELECT account, amount FROM budgets WHERE user_id = ?`).bind(uid),
+    ...settingsQ(env, uid),
   ]);
   const deleted = { je: [], coa: [], cc: [] };
   for (const r of del.results) deleted[r.entity]?.push(r.key);
   const rest = {
     cursor: t - CURSOR_MARGIN, deleted,
     coa: a.results.map(accountOut), cc: c.results.map(ccOut), close: cl.results.map(closeOut),
-    settings: { budgets: budgetsOut(b.results) },
+    settings: settingsOut(b, cb, tb),
   };
   return rawJson('{"entries":[' + e.results.map((x) => x.j).join(',') + '],' + JSON.stringify(rest).slice(1));
 }
@@ -351,8 +373,8 @@ async function putEntry(env, uid, id, body) {
     stmts.push(DB.prepare(`DELETE FROM journal_lines WHERE entry_id = ? AND user_id = ?`).bind(id, uid));
     stmts.push(DB.prepare(
       `UPDATE journal_entries SET entry_date = ?3, entry_no = ?4, kind = ?5, memo = ?6, reverses_id = ?7, input_json = ?8,
-         version = version + 1, updated_at = ?9 WHERE id = ?1 AND user_id = ?2`,
-    ).bind(id, uid, e.date, e.no, e.kind, e.memo, e.rev, e.f, t));
+         tags = ?10, version = version + 1, updated_at = ?9 WHERE id = ?1 AND user_id = ?2`,
+    ).bind(id, uid, e.date, e.no, e.kind, e.memo, e.rev, e.f, t, JSON.stringify(e.tags)));
   } else {
     stmts.push(DB.prepare(INSERT_ENTRIES).bind(uid, t, JSON.stringify([e])));
     stmts.push(audit(env, uid, 'entry', id, 'create', entryOut(e), t));
@@ -455,6 +477,7 @@ async function deleteCc(env, uid, code) {
   if (useR.results.length) throw conflict('전표에 쓰인 센터는 삭제할 수 없어요. 사용 중지를 켜 주세요.');
   const t = Date.now();
   await env.DB.batch([
+    env.DB.prepare(`DELETE FROM cc_budgets WHERE user_id = ? AND cc = ?`).bind(uid, code),
     env.DB.prepare(`DELETE FROM cost_centers WHERE user_id = ? AND code = ?`).bind(uid, code),
     tombstone(env, uid, 'cc', code, t),
     audit(env, uid, 'cost_center', code, 'delete', null, t),
@@ -462,13 +485,14 @@ async function deleteCc(env, uid, code) {
   return json({ ok: true, deleted: true });
 }
 
-function normBudgets(b) {
+// 예산 맵 하나: {키: 금액}. 0·빈 값은 지운다.
+function normBudgetMap(b, keyRe, label) {
   const src = b && typeof b === 'object' && !Array.isArray(b) ? b : {};
   const out = {};
   const keys = Object.keys(src);
   if (keys.length > 500) throw bad('예산 항목이 너무 많아요.');
   for (const k of keys) {
-    if (!CODE.test(k)) throw bad('예산의 계정코드가 올바르지 않아요.');
+    if (!keyRe.test(k)) throw bad(`예산의 ${label}이(가) 올바르지 않아요.`);
     const v = Number(src[k]);
     if (!v) continue;
     if (!amount(v)) throw bad('예산 금액은 1원 이상의 정수여야 해요.');
@@ -477,18 +501,31 @@ function normBudgets(b) {
   return out;
 }
 
+// 보낸 맵만 통째로 바꾼다 (빠진 맵은 그대로 둔다)
+const BUDGET_TABLES = [
+  ['budgets', 'budgets', 'account', CODE, '계정코드'],
+  ['ccBudgets', 'cc_budgets', 'cc', CODE, '관리센터코드'],
+  ['tagBudgets', 'tag_budgets', 'tag', TAG, '태그'],
+];
 async function putSettings(env, uid, body) {
-  const budgets = normBudgets(body && body.budgets);
   const t = Date.now();
-  try {
-    await env.DB.batch([
-      env.DB.prepare(`DELETE FROM budgets WHERE user_id = ?`).bind(uid),
-      env.DB.prepare(`INSERT INTO budgets (user_id, account, amount) SELECT ?1, key, value FROM json_each(?2)`)
-        .bind(uid, JSON.stringify(budgets)),
-      audit(env, uid, 'budget', '*', 'update', budgets, t),
-    ]);
-  } catch (x) { throw dbError(x) || x; }
-  return json({ settings: { budgets } });
+  const stmts = [], changed = {};
+  for (const [key, table, col, re, label] of BUDGET_TABLES) {
+    if (!body || body[key] === undefined) continue;
+    const m = normBudgetMap(body[key], re, label);
+    changed[key] = m;
+    stmts.push(
+      env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(uid),
+      env.DB.prepare(`INSERT INTO ${table} (user_id, ${col}, amount) SELECT ?1, key, value FROM json_each(?2)`)
+        .bind(uid, JSON.stringify(m)),
+    );
+  }
+  if (stmts.length) {
+    stmts.push(audit(env, uid, 'budget', '*', 'update', changed, t));
+    try { await env.DB.batch(stmts); } catch (x) { throw dbError(x) || x; }
+  }
+  const [b, cb, tb] = await env.DB.batch(settingsQ(env, uid));
+  return json({ settings: settingsOut(b, cb, tb) });
 }
 
 /* ---------------- 월마감 ---------------- */

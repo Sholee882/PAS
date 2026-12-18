@@ -200,3 +200,29 @@ FROM src JOIN accounts a ON a.user_id = ?1 AND a.code = src.account AND a.is_par
 GROUP BY src.account, a.name, src.party
 HAVING balance <> 0
 ORDER BY balance DESC;
+
+-- name: project_summary  (프로젝트 태그별 기간·전표 수·수익·비용. 앱의 예산통제 → 프로젝트와 같은 계산)
+WITH t AS (
+  SELECT e.id, e.entry_date, j.value AS tag
+  FROM journal_entries e, json_each(e.tags) j
+  WHERE e.user_id = ?1
+)
+SELECT t.tag, MIN(t.entry_date) AS first_date, MAX(t.entry_date) AS last_date, COUNT(DISTINCT t.id) AS entries,
+       SUM(CASE WHEN a.cls = 'R' THEN CASE l.dc WHEN 'C' THEN l.amount ELSE -l.amount END ELSE 0 END) AS revenue,
+       SUM(CASE WHEN a.cls = 'X' THEN CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END ELSE 0 END) AS expense,
+       (SELECT amount FROM tag_budgets b WHERE b.user_id = ?1 AND b.tag = t.tag) AS budget
+FROM t
+JOIN journal_lines l ON l.entry_id = t.id
+LEFT JOIN accounts a ON a.user_id = ?1 AND a.code = l.account
+GROUP BY t.tag
+ORDER BY last_date DESC;
+
+-- name: project_by_account  (?2 = 태그. 프로젝트 비용을 계정별로)
+SELECT l.account, a.name, SUM(CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END) AS expense
+FROM journal_entries e, json_each(e.tags) j
+JOIN journal_lines l ON l.entry_id = e.id
+JOIN accounts a ON a.user_id = e.user_id AND a.code = l.account AND a.cls = 'X'
+WHERE e.user_id = ?1 AND j.value = ?2
+GROUP BY l.account, a.name
+HAVING expense <> 0
+ORDER BY expense DESC;

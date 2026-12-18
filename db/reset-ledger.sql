@@ -1,7 +1,8 @@
 -- 장부 데이터 초기화 (로그인 정보는 유지)
--- 전표·월마감·예산·계정과목·관리센터·감사 기록을 모두 지우고, 새 코드 체계의 기본 계정과목·관리센터를 다시 넣는다.
+-- 전표·월마감·예산(계정·관리센터·프로젝트)·계정과목·관리센터·감사 기록을 모두 지우고, 새 코드 체계의 기본 계정과목·관리센터를 다시 넣는다.
 -- 사용자·패스키·복구 코드·세션은 그대로라서 다시 로그인하지 않아도 된다.
 -- 실행: npx wrangler d1 execute pas --remote --file db/reset-ledger.sql
+-- 마이그레이션(0005까지)을 먼저 적용한 뒤 실행한다.
 -- ⚠ 되돌릴 수 없다. 실제 데이터가 있으면 먼저 앱의 설정 → JSON 백업 받기로 보관한다.
 -- 마감한 달의 전표와 마감 기록은 트리거가 지우지 못하게 막으므로, 잠깐 트리거를 내렸다가 같은 정의로 다시 만든다.
 
@@ -14,6 +15,8 @@ DELETE FROM period_closes;
 DELETE FROM journal_lines;
 DELETE FROM journal_entries;
 DELETE FROM budgets;
+DELETE FROM cc_budgets;
+DELETE FROM tag_budgets;
 DELETE FROM accounts;
 DELETE FROM cost_centers;
 DELETE FROM deleted_rows;

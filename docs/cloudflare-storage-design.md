@@ -23,7 +23,9 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
        ├─ journal_entries (전표 헤더) PK id, UNIQUE (user_id, entry_no)
        │    └─ journal_lines (전표 행) PK (entry_id, line_no)
        │          FK → accounts, cost_centers
-       ├─ budgets (월 예산)          PK (user_id, account)
+       ├─ budgets (계정별 월 예산)    PK (user_id, account)
+       ├─ cc_budgets (관리센터별 월 예산) PK (user_id, cc)
+       ├─ tag_budgets (프로젝트 총예산) PK (user_id, tag)
        ├─ period_closes (월마감 이력)   PK (user_id, period)
        │    └─ period_balances (마감 잔액) PK (user_id, period, account, cc, party)
        └─ audit_log (변경 이력)
@@ -40,7 +42,8 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
 | `coa/{code}` (수정·추가분만) | `accounts` (기본 계정까지 모두 행으로) |
 | 코드에 박힌 기본 계정·센터 | 가입할 때 `seed.sql`로 사용자별 생성 |
 | `cc/{code}` | `cost_centers` |
-| `meta/settings.budgets` | `budgets` |
+| `meta/settings.budgets` / `.ccBudgets` / `.tagBudgets` | `budgets` / `cc_budgets` / `tag_budgets` |
+| `je.tags` (프로젝트 태그, `#` 없이) | `journal_entries.tags` (JSON 배열) |
 | `close/{YYYY-MM}` 문서 (마감월, 행 수, 차변·대변 합계, 계정별 당월 발생액) | `period_closes` 1행. `period_balances`는 옮길 때 `close_period_balances`를 첫 달부터 다시 실행해 만든다. |
 | `je.kind='rev'`, `je.rev` (원 전표 id) | `kind='rev'`, `reverses_id` |
 
@@ -51,7 +54,7 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
 3. **날짜는 `'YYYY-MM-DD'` 텍스트**: 문자열 비교가 날짜 순서와 같아서 `BETWEEN`과 인덱스가 그대로 동작한다.
 4. **`journal_lines.entry_date` 중복 저장**: 보고서가 전표 헤더와 조인하지 않고 행 테이블 인덱스만으로 집계한다. 헤더 날짜를 바꾸면 API가 행도 함께 바꾼다.
 5. **대차 일치는 API에서 강제한다**: SQLite에는 "트랜잭션 끝에서 검사" 제약이 없다. 그래서 Worker가 저장 전에 차변 합계 = 대변 합계, 2행 이상인지를 검사한다. 헤더와 행은 `batch()` 하나로 저장해 전부 성공하거나 전부 실패하게 한다. `v_unbalanced` 뷰는 항상 0행이어야 하며, 야간 Cron이 점검한다.
-6. **계정·센터는 코드로 참조하고 외래키를 건다**: 없는 계정코드나 센터코드로는 저장되지 않는다. 쓰인 계정은 지울 수 없고 `closed`로 숨긴다.
+6. **계정·센터는 코드로 참조하고 외래키를 건다**: 코드는 네 자리 숫자 XYZZ로, 첫째 자리 = 분류(유형), XY00 = 계정·센터, 끝 두 자리 ZZ(01~99) = 세부다([배포 문서의 코드 체계](deploy.md)). 없는 계정코드나 센터코드로는 저장되지 않는다. 쓰인 계정은 지울 수 없고 `closed`로 숨긴다.
 7. **낙관적 동시성 제어(`version`)**: 지금의 "마지막 저장이 이김" 방식을 바꾼다. 휴대폰과 PC에서 같은 전표를 고치면, 늦게 저장한 쪽은 `409`를 받고 다시 불러온다.
    `UPDATE … SET version = version + 1 WHERE id = ? AND version = ?`
 8. **전표번호**: `(user_id, entry_no)`에 UNIQUE를 걸고, 번호 계산(`next_entry_no`)과 INSERT를 같은 batch에서 실행한다. 충돌하면 재시도한다.

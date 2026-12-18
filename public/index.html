@@ -287,8 +287,8 @@ details.grp .gb{padding:0 0 8px}
  <aside class="side">
   <a href="#dashboard" data-v="dashboard"><svg><use href="#i-dash"/></svg>대시보드</a>
   <a href="#entries" data-v="entries"><svg><use href="#i-tx"/></svg>거래 내역</a>
-  <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>현금흐름</a>
-  <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>회계 장부</a>
+  <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>자금관리</a>
+  <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>회계관리</a>
   <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>설정</a>
   <div class="nw">순자산<b id="sideNw">0원</b></div>
   <div class="who" id="who" hidden><span id="whoName"></span><button type="button" data-act="logout">로그아웃</button></div>
@@ -347,8 +347,8 @@ details.grp .gb{padding:0 0 8px}
 <nav class="tabs">
  <a href="#dashboard" data-v="dashboard"><svg><use href="#i-dash"/></svg>대시보드</a>
  <a href="#entries" data-v="entries"><svg><use href="#i-tx"/></svg>거래</a>
- <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>현금흐름</a>
- <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>장부</a>
+ <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>자금</a>
+ <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>회계</a>
  <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>설정</a>
 </nav>
 <button class="fab" id="fab" aria-label="거래 추가">+</button>
@@ -387,7 +387,7 @@ const SYSM=new Map(SYS.map(([code,name,cls,f=''])=>[code,{code,name,cls,pay:f.in
 const KIND={exp:['지출','지'],inc:['수입','수'],xfer:['이체','이'],split:['1/n 정산','N'],settle:['정산 입금','정'],manual:['직접 전표','전'],open:['기초잔액','기'],val:['평가','평'],rev:['역분개','역']};
 const SIMPLE=['exp','inc','xfer','split','settle'];
 const VERSION='0.0.1';
-const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'현금흐름',books:'회계 장부',manage:'설정'};
+const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'자금관리',books:'회계관리',manage:'설정'};
 
 const CCT={P:'성과센터',C:'원가센터'};
 const CCS=[['P10','본업','P'],['P20','부업','P'],['P30','재테크','P'],['C10','생활','C'],['C20','주거','C'],['C30','차량','C'],['C40','여가·여행','C'],['C50','자기계발','C'],['C60','가족·경조','C'],['C90','공통','C']];
@@ -565,7 +565,7 @@ function rDash(){const el=$('#dash');
  el.innerHTML=`
  <div class="card hero s8"><div class="lbl">순자산 · ${esc(mLabel(S.m))} 말</div><div class="big">${won(nw)}</div>
   <div class="row"><div>자산<b>${won(all.A)}</b></div><div>부채<b>${won(all.L)}</b></div><div>전월 말 대비<b class="${chg>=0?'up':'down'}">${sgn(chg)}</b></div></div></div>
- <div class="card s4"><h2>미수금·미지급금 <small><a href="#settle">현금흐름 보기</a></small></h2><div class="bars">
+ <div class="card s4"><h2>미수금·미지급금 <small><a href="#settle">자금관리 보기</a></small></h2><div class="bars">
   <div class="bar"><span>받을 돈 (미수금 등)</span><b>${won(rcvT)}</b><em>${rcv.length?`${rcv.length}건 · ${rcv.slice(0,3).map(o=>esc(o.party)).join(', ')}${rcv.length>3?' 외':''}`:'정산 대기 없음'}</em></div>
   <div class="bar"><span>카드 미지급금</span><b>${won(cardT)}</b><em>${cards.map(([a,v])=>esc(a.name)+' '+short(v)).join(' · ')||'미결제 없음'}</em></div></div></div>
  <div class="kpis"><div><span>수익</span><b class="up">${won(cur.R)}</b></div><div><span>비용</span><b class="down">${won(cur.X)}</b></div><div><span>당기순이익</span><b>${sgn(ni)}</b></div><div><span>저축률</span><b>${rate===null?'–':rate+'%'}</b></div></div>
@@ -1026,7 +1026,7 @@ async function importBackup(d,say){const budgets={...cfg().budgets,...(d.setting
  for(const c of d.cc){const o=S.cc.get(c.code);await put('cc',c.code,{...c,type:o?o.type:c.type})}
  const nos=new Set(jeList().map(e=>e.no));let n=0;
  for(const e of es){const no=e.no&&!nos.has(e.no)?e.no:nextNo(e.date);nos.add(no);await saveJe(e.id,{...e,no});if(++n%20===0)say(`전표 ${n}/${es.length}…`)}
- await saveCfg({budgets});return`전표 ${n}건을 가져왔어요${d.close.length?'. 월마감은 회계 장부에서 다시 해 주세요':''}`}
+ await saveCfg({budgets});return`전표 ${n}건을 가져왔어요${d.close.length?'. 월마감은 회계관리에서 다시 해 주세요':''}`}
 
 /* ---------- 로그인·보안 (Cloudflare에 올린 경우에만) ---------- */
 let WA=null;const wa=async()=>WA||(WA=await import('/webauthn.js'));

@@ -100,7 +100,7 @@ tr.sub td:first-child{padding-left:24px}
 .led{min-width:680px;font-size:var(--fs-sm)}
 .led td{padding:8px 10px}
 .led tr.first td{border-top:2px solid var(--line)}
-.dc{display:inline-block;min-width:22px;text-align:center;font-weight:700;font-size:var(--fs-xs);border-radius:4px;padding:1px 5px}
+.dc{display:inline-block;width:22px;text-align:center;font-weight:700;font-size:var(--fs-xs);border-radius:4px;padding:1px 0}
 .dc.D{background:var(--ink);color:var(--bg)}.dc.C{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .day{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--mute);font-weight:600;padding:16px 4px 6px;border-bottom:2px solid var(--ink)}
 .txr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
@@ -148,7 +148,7 @@ details.party .in{padding:0 4px 12px;font-size:var(--fs-sm)}
 @media(max-width:600px){.jtb{display:none}.jcs{display:block}}
 .jc{padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.jc:hover{background:var(--soft)}
 .jh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;min-width:0}.jh .jm{font-size:var(--fs-sm);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:var(--fs-sm);padding:3px 0}.jl.C .jn{padding-left:12px}.jl .jn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:var(--fs-sm);padding:3px 0}.jl .jn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding-top:12px;border-top:2px solid var(--ink);margin-top:-1px;font-weight:700;font-size:var(--fs-sm)}
 .more{display:none;width:100%;margin-top:8px}
 @media(max-width:760px){.bars.cut>.bar:nth-child(n+6){display:none}.card.open .bars.cut>.bar{display:grid}.more{display:flex}}
@@ -654,7 +654,7 @@ function rBooks(){$$('#bnav .chip').forEach(c=>c.setAttribute('aria-pressed',c.d
  const inM=()=>inMonth(S.m).slice().sort(jeSort);
  if(S.book==='close'){el.innerHTML=closeHtml();return}
  if(S.book==='journal'){const es=inM();let D=0,C=0;
-  const rows=es.map(e=>(e.lines||[]).map((l,i)=>{if(l.dc==='D')D+=l.amt;else C+=l.amt;return `<tr class="click ${i?'':'first'}" data-je="${esc(e.id)}"><td>${i?'':esc(e.date)}</td><td class="code">${i?'':esc(e.no||'')}</td><td style="${l.dc==='C'?'padding-left:2.2em':''}">${esc(aName(l.acc))} <span class="code">${esc(l.acc)}</span></td><td class="r">${l.dc==='D'?n0(l.amt):''}</td><td class="r">${l.dc==='C'?n0(l.amt):''}</td><td>${esc(l.party||'')}</td><td style="color:var(--mute)">${esc(l.desc||(i?'':e.memo)||'')}</td></tr>`}).join('')).join('');
+  const rows=es.map(e=>(e.lines||[]).map((l,i)=>{if(l.dc==='D')D+=l.amt;else C+=l.amt;return `<tr class="click ${i?'':'first'}" data-je="${esc(e.id)}"><td>${i?'':esc(e.date)}</td><td class="code">${i?'':esc(e.no||'')}</td><td>${esc(aName(l.acc))} <span class="code">${esc(l.acc)}</span></td><td class="r">${l.dc==='D'?n0(l.amt):''}</td><td class="r">${l.dc==='C'?n0(l.amt):''}</td><td>${esc(l.party||'')}</td><td style="color:var(--mute)">${esc(l.desc||(i?'':e.memo)||'')}</td></tr>`}).join('')).join('');
   // 휴대폰: 표 대신 전표별 카드 (날짜·번호 머리 + 계정 줄)
   const cards=es.map(e=>`<div class="jc click" data-je="${esc(e.id)}" tabindex="0"><div class="jh"><b>${esc((e.date||'').slice(5))}</b><span class="code">${esc(e.no||'')}</span><span class="jm">${esc(e.memo||'')}</span></div>${(e.lines||[]).map(l=>`<div class="jl ${l.dc}"><span class="dc ${l.dc}">${l.dc}</span><span class="jn">${esc(aName(l.acc))} <span class="code">${esc(l.acc)}</span>${l.party&&l.party!==e.memo?` <span class="tag">${esc(l.party)}</span>`:''}</span><span class="num">${n0(l.amt)}</span></div>`).join('')}</div>`).join('');
   el.innerHTML=`<div class="card"><h2>분개장 <small>${esc(mLabel(S.m))} · 전표 ${es.length}건</small></h2>${es.length?`<div class="jcs">${cards}<div class="jt">합계 ${D===C?'<span class="ok-t">대차 일치</span>':'<span class="bad-t">대차 불일치</span>'}<span class="num">차변 ${n0(D)} · 대변 ${n0(C)}</span></div></div><div class="scroll jtb"><table class="led"><thead><tr><th>일자</th><th>전표번호</th><th>계정과목</th><th class="r">차변</th><th class="r">대변</th><th>거래처</th><th>적요</th></tr></thead><tbody>${rows}<tr class="tot"><td colspan="3">합계 ${D===C?'<span class="ok-t">대차 일치</span>':'<span class="bad-t">대차 불일치</span>'}</td><td class="r">${n0(D)}</td><td class="r">${n0(C)}</td><td colspan="2"></td></tr></tbody></table></div>`:'<div class="empty">이 달의 전표가 없어요.</div>'}</div>`}

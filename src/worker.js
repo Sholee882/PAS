@@ -5,7 +5,8 @@ import { apiCleanup, handleApi } from './api.js';
 import { cleanup, getSession, handleAuth, touchSession } from './auth.js';
 import { json, redirect } from './util.js';
 
-const PUBLIC = new Set(['/login', '/login.js', '/webauthn.js', '/favicon.svg']);
+// 로그인 화면과 아이콘·manifest는 세션 없이 연다 (브라우저는 manifest·아이콘을 쿠키 없이 받는다)
+const PUBLIC = new Set(['/login', '/login.js', '/webauthn.js', '/favicon.ico', '/icon-32.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest']);
 
 export default {
   async fetch(req, env, ctx) {

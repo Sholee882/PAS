@@ -1,4 +1,4 @@
-# 개인 재무 ERP · Cloudflare 저장소 설계
+# PAaS · Cloudflare 저장소 설계
 
 ## 결론
 

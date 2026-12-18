@@ -181,18 +181,24 @@ details.grp .gb{padding:0 0 8px}
 .arow>.num{font-weight:600;white-space:nowrap}
 .tabs{display:none}
 .fab{display:none}
+/* 휴대폰: 설정은 하단 메뉴 대신 대시보드 오른쪽 위 버튼으로 */
+.gear{display:none}
 @media(max-width:900px){
  .app{grid-template-columns:minmax(0,1fr)}
  .side{display:none}
  main{padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(156px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
  .top .add{display:none}
- .tabs{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
  .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:var(--fs-xs);font-weight:600;color:var(--mute);text-decoration:none;min-height:54px}
  .tabs a[aria-current]{color:var(--ink)}
  .tabs a[aria-current] svg{color:var(--acc)}
  .fab{display:grid;place-items:center;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:var(--fs-2xl);box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:21;cursor:pointer}
+ body[data-view=dashboard] .gear{display:grid;place-items:center;width:var(--h);height:var(--h);flex:none;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);color:var(--ink)}
+ .gear svg{width:20px;height:20px}
  :root{--pad:16px}
 }
+@media(max-width:420px){.top{column-gap:8px}.month button{width:36px}.month span{min-width:92px}}
+@media(max-width:340px){.gear{order:1}.top .month{order:2}}
 .ov{position:fixed;inset:0;background:rgba(10,9,8,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
 .ov[hidden]{display:none}
 .sheet{background:var(--panel);border-radius:var(--r-lg);width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px}
@@ -313,6 +319,7 @@ details.grp .gb{padding:0 0 8px}
   <div class="top">
    <h1 id="title">대시보드</h1>
    <div class="month" id="month"><button id="mPrev" aria-label="이전 달">‹</button><span id="mLbl"></span><button id="mNext" aria-label="다음 달">›</button></div>
+   <a href="#manage" class="gear" aria-label="설정" title="설정"><svg aria-hidden="true"><use href="#i-man"/></svg></a>
    <button class="btn add" id="addJe">전표 입력</button>
    <button class="btn acc add" id="addTop">+ 거래 추가</button>
   </div>
@@ -375,7 +382,6 @@ details.grp .gb{padding:0 0 8px}
  <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>자금</a>
  <a href="#budget" data-v="budget"><svg><use href="#i-bud"/></svg>예산</a>
  <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>회계</a>
- <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>설정</a>
 </nav>
 <button class="fab" id="fab" aria-label="거래 추가">+</button>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>

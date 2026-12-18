@@ -125,7 +125,7 @@ npm run dev
 | 테이블 | 내용 |
 |---|---|
 | `passkeys` | 자격증명 ID, **공개키**, 서명 카운터, 동기화 여부, 이름. 생체 정보나 개인키는 서버에 오지 않는다. |
-| `sessions` | 세션 토큰의 **SHA-256 해시**만. 7일 동안 쓰지 않으면 만료, 최대 30일. 마지막 사용 시각은 1시간에 한 번만 갱신한다(D1 쓰기 절약). |
+| `sessions` | 세션 토큰의 **SHA-256 해시**만. 로그인 상태를 유지하지 않는다: 30분 동안 요청이 없으면 만료, 창을 열어 두어도 최대 12시간. 마지막 사용 시각은 3분에 한 번만 갱신한다(D1 쓰기 절약). |
 | `recovery_codes` | 복구 코드의 SHA-256 해시, 사용 시각 |
 | `auth_challenges` | 일회성 챌린지(5분). 쓰는 순간 `DELETE … RETURNING`으로 지운다. |
 | `auth_failures` | IP별 실패 기록. 15분에 10번 실패하면 429 |
@@ -135,7 +135,8 @@ npm run dev
 
 ### 브라우저 보안
 
-- 세션 쿠키 `__Host-pas_sid`: `HttpOnly; Secure; SameSite=Strict; Path=/`. 스크립트가 읽을 수 없고 다른 사이트에서 보낸 요청에는 실리지 않는다.
+- 세션 쿠키 `__Host-pas_sid`: `HttpOnly; Secure; SameSite=Strict; Path=/`, **만료 시각 없음**. 스크립트가 읽을 수 없고 다른 사이트에서 보낸 요청에는 실리지 않는다.
+- **창이나 앱을 닫으면 다시 패스키로 로그인한다.** 만료 시각이 없는 쿠키라 브라우저를 닫으면 지워진다. 브라우저의 "닫은 탭 다시 열기"나 휴대폰이 앱을 잠시 멈춘 경우처럼 쿠키가 남아 있어도, 앱이 열려 있는 동안 4분마다 보내는 확인 요청이 30분 동안 끊기면 서버가 세션을 끝낸다.
 - 상태를 바꾸는 요청은 `Origin`이 내 주소와 같고 `Content-Type: application/json`일 때만 받는다(CSRF 이중 방어).
 - 모든 HTML에 요청마다 새 nonce를 붙이는 CSP(`script-src 'nonce-…' 'strict-dynamic'`)를 건다. 그 nonce가 없는 스크립트는 실행되지 않는다. HTML은 nonce가 매번 달라서 캐시하지 않는다(`no-store`, ETag 제거).
 - `X-Frame-Options: DENY`(다른 사이트에 끼워 넣기 금지), `Referrer-Policy: no-referrer`, HTTPS에서는 HSTS.
@@ -196,7 +197,7 @@ npm run dev
 로컬 `wrangler dev`(workerd)와 Chrome 가상 인증기(CDP WebAuthn)로 데스크톱·모바일 시나리오 30개 항목을 확인했다.
 
 - 로그인 전 `/` → `/login`, API 401. 틀린 설정 코드 거부, 설정 후 재설정 거부, 기본 계정 38개 생성
-- 복구 코드 10개 표시, 보관 확인 전 시작 불가. 세션 쿠키 속성, 앱 HTML의 CSP nonce·DENY·no-store
+- 복구 코드 10개 표시, 보관 확인 전 시작 불가. 세션 쿠키 속성(만료 시각 없음), 30분 유휴·12시간 최대 만료, 앱 HTML의 CSP nonce·DENY·no-store
 - 다른 출처 POST 403. 로그아웃 → 패스키 로그인
 - 10분 지난 세션에서 패스키 추가 시 재확인 후 추가. 이름 변경, 삭제, 마지막 패스키 삭제 거부
 - 모바일: 복구 코드 로그인(소문자·공백 입력), 사용한 코드 재사용 거부, 새 패스키 등록, 복구 코드 재발급 후 예전 코드 무효

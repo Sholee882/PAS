@@ -4,23 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>로그인 · 나의 재무 ERP</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>PAaS</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#151312,#efebe6);--mute:light-dark(#6b655e,#a39c94);--line:light-dark(#d9d4cd,#36312d);--acc:light-dark(#c8371e,#ef6a4f);--soft:light-dark(#f2efeb,#2a2622);--side:#151312}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
-.art{background:var(--side);color:#efebe6;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
-.brand{font-size:20px;letter-spacing:-.01em}.brand b{font-weight:800}
-.art h1{font-size:clamp(34px,4vw,52px);line-height:1.1;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
-.art h1 em{font-style:normal;color:#ef6a4f}
-.art p{color:#a39c94;max-width:30em;margin:0}
-.ledger{font:13px/1.9 ui-monospace,"SFMono-Regular",Menlo,monospace;color:#6b655e;border-top:1px solid #36312d;padding-top:16px}
-.ledger span{color:#cfc9c2}
-main{display:grid;place-items:center;padding:32px 20px}
-.card{width:100%;max-width:420px;background:var(--panel);border-radius:16px;padding:32px 28px;box-shadow:0 1px 0 var(--line)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;display:grid;place-items:center;padding:32px 20px}
+.wrap{width:100%;max-width:400px}
+header{text-align:center;margin:0 0 28px}
+header h1{margin:0;font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1}
+header p{margin:10px 0 0;color:var(--mute);font-size:15px}
+.card{width:100%;background:var(--panel);border-radius:16px;padding:32px 28px;box-shadow:0 1px 0 var(--line)}
 .card h2{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
 .sub{color:var(--mute);margin:0 0 22px;font-size:15px}
 label{display:block;font-size:14px;font-weight:600;margin:0 0 14px}
@@ -37,32 +36,29 @@ input:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--a
 .row{display:flex;gap:8px;margin-bottom:14px}.row .btn{padding:10px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}.chk input{width:auto;margin:3px 0 0}
 [hidden]{display:none!important}
-@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.art{padding:24px 22px 26px;gap:18px}.art h1{font-size:30px;margin-bottom:8px}.ledger{display:none}main{align-items:start;padding:20px 16px 40px}.card{padding:26px 20px}}
+@media(max-width:760px){body{place-items:start center;padding:64px 16px 40px}.card{padding:26px 20px}}
+#v-login .link{display:block;margin:18px auto 0}
+#v-login .err:empty{display:none}
 </style>
 </head>
 <body>
-<aside class="art">
- <div class="brand">나의 <b>재무</b> ERP</div>
- <div><h1>내 장부는<br><em>나만</em> 열어요.</h1><p>비밀번호 대신 이 기기의 지문·얼굴·화면 잠금으로 로그인해요. 서버에는 비밀번호도 생체 정보도 남지 않아요.</p></div>
- <div class="ledger" aria-hidden="true"><span>(차)</span> 보안 &nbsp;&nbsp;&nbsp; 패스키<br><span>(대)</span> 비밀번호 &nbsp;&nbsp; 없음</div>
-</aside>
+<div class="wrap">
+<header><h1>PAaS</h1><p>개인용 재무관리 ERP</p></header>
 <main>
  <section class="card" aria-live="polite">
   <div id="v-load"><h2>확인하는 중…</h2></div>
 
-  <div id="v-nosupport" hidden><h2>패스키를 쓸 수 없어요</h2><p class="sub">이 브라우저는 패스키를 지원하지 않아요. 최신 Safari, Chrome, Edge, Samsung 인터넷에서 열어 주세요.</p>
+  <div id="v-nosupport" hidden><h2>패스키를 쓸 수 없어요</h2><p class="sub">이 브라우저는 패스키를 지원하지 않아요.</p>
    <button class="link" type="button" data-go="recover">복구 코드로 로그인</button></div>
 
   <div id="v-login" hidden>
-   <h2>로그인</h2><p class="sub">등록한 패스키로 로그인해요.</p>
    <button class="btn pri" id="loginBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9" r="4"/><path d="M2 21c0-3.3 2.7-6 6-6 1.2 0 2.3.3 3.2.9M15 13.5a3 3 0 1 1 3.5 2.95V21l-1.5-1-1.5 1v-4.55A3 3 0 0 1 15 13.5Z"/></svg>패스키로 로그인</button>
    <p class="err" id="loginErr" role="alert"></p>
-   <p class="note">휴대폰에 있는 패스키로 PC에서 로그인하려면, 버튼을 누른 뒤 "다른 기기 사용"을 골라 QR 코드를 휴대폰으로 찍으세요.</p>
-   <button class="link" type="button" data-go="recover">패스키를 쓸 수 없나요? 복구 코드로 로그인</button>
+   <button class="link" type="button" data-go="recover">복구 코드로 로그인</button>
   </div>
 
   <form id="v-recover" hidden>
-   <h2>복구 코드로 로그인</h2><p class="sub">처음 설정할 때 받은 12자리 복구 코드 중 하나를 넣어 주세요. 한 번 쓴 코드는 다시 쓸 수 없어요.</p>
+   <h2>복구 코드로 로그인</h2>
    <label>복구 코드<input id="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required></label>
    <button class="btn pri" id="recBtn">로그인</button>
    <p class="err" id="recErr" role="alert"></p>
@@ -70,17 +66,17 @@ input:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--a
   </form>
 
   <form id="v-setup" hidden>
-   <h2>처음 설정</h2><p class="sub">장부 주인을 등록해요. 이 기기에 패스키를 만들고, 이후에는 그 패스키로만 로그인할 수 있어요.</p>
-   <label>이름<input id="name" maxlength="30" autocomplete="name" placeholder="예: 홍길동" required></label>
-   <label>설정 코드<input id="token" type="password" autocomplete="off" spellcheck="false" required><span class="note" style="display:block;margin-top:6px">배포할 때 <code>wrangler secret put SETUP_TOKEN</code>으로 정한 값이에요.</span></label>
+   <h2>처음 설정</h2>
+   <label>이름<input id="name" maxlength="30" autocomplete="name" required></label>
+   <label>설정 코드<input id="token" type="password" autocomplete="off" spellcheck="false" required></label>
    <button class="btn pri" id="setupBtn">패스키 만들기</button>
    <p class="err" id="setupErr" role="alert"></p>
   </form>
 
-  <div id="v-nosetup" hidden><h2>설정이 필요해요</h2><p class="sub">아직 등록된 사용자가 없고, 서버에 설정 코드(SETUP_TOKEN)도 없어요. 배포 안내(docs/deploy.md)를 따라 설정 코드를 넣은 뒤 다시 열어 주세요.</p></div>
+  <div id="v-nosetup" hidden><h2>설정이 필요해요</h2><p class="sub">서버에 SETUP_TOKEN이 없어요.</p></div>
 
   <div id="v-codes" hidden>
-   <h2>복구 코드</h2><p class="sub">패스키가 있는 기기를 모두 잃어버렸을 때 쓰는 일회용 코드예요. <b>지금 한 번만</b> 보여 드려요. 종이에 적거나 비밀번호 관리 앱에 보관하세요.</p>
+   <h2>복구 코드</h2><p class="sub">지금 한 번만 표시돼요.</p>
    <ol class="codes" id="codes"></ol>
    <div class="row"><button class="btn" type="button" id="copyCodes">복사</button><button class="btn" type="button" id="saveCodes">파일로 저장</button></div>
    <label class="chk"><input type="checkbox" id="kept"> 안전한 곳에 보관했어요</label>
@@ -89,11 +85,12 @@ input:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--a
 
   <div id="v-recovered" hidden>
    <h2>복구 코드로 로그인했어요</h2><p class="sub" id="recLeft"></p>
-   <p class="sub">잃어버린 기기의 패스키는 <b>계정과목·관리 → 보안</b>에서 지우고, 지금 쓰는 기기에 새 패스키를 등록해 주세요.</p>
+   
    <a class="btn pri" href="/#manage">보안 설정으로 가기</a>
   </div>
  </section>
 </main>
+</div>
 <script type="module" src="/login.js"></script>
 </body>
 </html>

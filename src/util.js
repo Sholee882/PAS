@@ -47,8 +47,9 @@ export function getCookie(req, name) {
 }
 
 // __Host- 접두어 쿠키: Secure, Path=/, Domain 없음이 브라우저에서 강제된다
+// maxAgeSec를 주지 않으면 세션 쿠키: 브라우저(앱)를 닫으면 지워진다
 export function setCookie(name, value, maxAgeSec) {
-  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAgeSec}`;
+  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict` + (maxAgeSec == null ? '' : `; Max-Age=${maxAgeSec}`);
 }
 
 export const clientIp = (req) => req.headers.get('cf-connecting-ip') || '';

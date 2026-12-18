@@ -235,9 +235,18 @@ details.grp .gb{padding:0 0 8px}
 .err{color:var(--acc);font-size:var(--fs-sm);font-weight:600;min-height:1em}
 .je{min-width:780px}
 .je td{padding:5px 4px;border-bottom:0}
-.je input,.je select{min-height:var(--h-sm);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 8px;background:var(--panel);font-size:var(--fs-md);width:100%}
+.je input,.je select{min-height:var(--h);border:1px solid var(--line);border-radius:var(--r-md);padding:0 10px;background:var(--panel);font-size:var(--fs-md);width:100%}
 .je input.n{text-align:right}
-.je .x{width:var(--h-sm);height:var(--h-sm);border:0;background:none;cursor:pointer;color:var(--mute);font-size:var(--fs-lg);border-radius:var(--r-sm)}
+.je .x{width:var(--h);height:var(--h);border:0;background:none;cursor:pointer;color:var(--mute);font-size:var(--fs-lg);border-radius:var(--r-sm)}
+/* 입력칸 높이 통일: 브라우저 기본 모양(사파리·아이폰의 선택 목록·날짜 칸은 높이 지정을 무시한다)을 끄고 높이를 고정한다.
+   선택 목록의 화살표는 CSS로 그린다. */
+.f input:not([type=checkbox]):not([type=file]),.f select,.je input,.je select,.filters input,.filters select,select.sel{height:var(--h);line-height:1.25;-webkit-appearance:none;appearance:none}
+.f select,.je select,.filters select,select.sel{padding-right:32px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.f .amt-in{height:56px}
+input[type=date]{display:flex;align-items:center}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-datetime-edit{padding:0}
+input[type=date]::-webkit-calendar-picker-indicator{margin:0 0 0 auto}
 .je tfoot td{font-weight:700;padding-top:10px;border-top:2px solid var(--ink)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:var(--r-md);display:flex;align-items:center;gap:12px;z-index:50;font-size:var(--fs-sm);max-width:calc(100vw - 32px)}
 @media(min-width:901px){.toast{bottom:28px}}
@@ -982,7 +991,7 @@ function jeForm(e,fromSimple){const isNew=!e?.id||!S.je.has(e.id);
  <form class="f" id="jf"><div class="two"><label>일자<input type="date" id="jd" value="${esc(e?.date||defDate())}"></label><label>적요<input id="jm" maxlength="80" value="${esc(e?.memo||'')}" placeholder="예: 카드대금 정정, 급여 원천징수"></label></div>
  ${tagField('jtg',e?.tags)}
  ${fromSimple&&!isNew?'<p class="note" style="margin:0">여기서 저장하면 직접 전표로 바뀌어, 이후에는 전표 편집으로 열려요.</p>':''}
- <div class="scroll"><table class="je"><thead><tr><th style="width:26%">계정과목</th><th class="r">차변</th><th class="r">대변</th><th>관리센터</th><th>거래처</th><th>적요</th><th></th></tr></thead><tbody id="jr"></tbody><tfoot><tr><td>합계 <span id="jdiff"></span></td><td class="r" id="jtd"></td><td class="r" id="jtc"></td><td colspan="4"><button type="button" class="btn sm" id="jadd">+ 행 추가</button></td></tr></tfoot></table></div>
+ <div class="scroll"><table class="je"><thead><tr><th style="width:24%">계정과목</th><th class="r" style="width:13%">차변</th><th class="r" style="width:13%">대변</th><th style="width:15%">관리센터</th><th style="width:14%">거래처</th><th>적요</th><th style="width:52px"></th></tr></thead><tbody id="jr"></tbody><tfoot><tr><td>합계 <span id="jdiff"></span></td><td class="r" id="jtd"></td><td class="r" id="jtc"></td><td colspan="4"><button type="button" class="btn sm" id="jadd">+ 행 추가</button></td></tr></tfoot></table></div>
  <div class="err" id="jerr"></div>
  <div class="acts">${!isNew?'<button type="button" class="btn danger" id="jdel">삭제</button><button type="button" class="btn ghost sp" id="jrev">역분개</button>':'<span class="sp"></span>'}<button type="button" class="btn ghost" id="jcx">취소</button><button class="btn pri">저장</button></div></form>`,true);
  const tot=()=>{let d=0,c=0;for(const r of rows){if(r.dc==='D')d+=r.amt||0;else c+=r.amt||0}$('#jtd').textContent=n0(d);$('#jtc').textContent=n0(c);$('#jdiff').innerHTML=d===c&&d?'<span class="ok-t">대차 일치</span>':`<span class="bad-t">차이 ${n0(Math.abs(d-c))}</span>`};

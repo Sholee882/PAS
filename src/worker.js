@@ -16,7 +16,7 @@ export default {
     try {
       if (path.startsWith('/auth/')) {
         res = await handleAuth(req, env, url);
-      } else if (PUBLIC.has(path) || path === '/login.html') {
+      } else if (PUBLIC.has(path) || path === '/login.html' || /^\/fonts\/(p\/)?[\w-]+(\.[\w-]+)*\.(woff2|css|txt)$/.test(path)) {
         if (path === '/login' || path === '/login.html') {
           if (await getSession(req, env)) return secure(redirect('/'), url);
         }
@@ -77,8 +77,8 @@ function secure(res, url) {
   h.set('content-security-policy', [
     "default-src 'self'",
     `script-src 'nonce-${nonce}' 'strict-dynamic'`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data:",
     "connect-src 'self'",
     "object-src 'none'",

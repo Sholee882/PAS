@@ -23,7 +23,7 @@
 | `src/api.js` | 장부 API: 전표·계정·관리센터·예산·월마감·동기화·가져오기 (D1) |
 | `src/auth.js` | 패스키 등록·인증, 세션, 복구 코드, 시도 제한 |
 | `wrangler.jsonc` | Workers·D1·Cron 설정 |
-| `db/migrations/` | D1 스키마 (`0001_initial.sql` 장부, `0002_auth.sql` 로그인, `0003_data_api.sql` 동기화·마감 보강) |
+| `db/migrations/` | D1 스키마 (`0001_initial.sql` 장부, `0002_auth.sql` 로그인, `0003_data_api.sql` 동기화·마감 보강, `0004_account_icon.sql` 계정 아이콘) |
 | `db/seed.sql` | 신규 사용자 기본 계정과목·관리센터 |
 | `db/queries.sql` | 보고서 쿼리 (시산표, 손익, 관리손익, 원장, 거래처 잔액, 일별 현금흐름)와 월마감 쿼리 |
 | `docs/cloudflare-storage-design.md` | Cloudflare(Workers + D1 + R2) 이전 설계 |

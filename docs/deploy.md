@@ -24,7 +24,7 @@ Cloudflare에 올린 앱은 패스키로 로그인한 뒤 열리고, 장부는 D
    npx wrangler d1 create pas
    ```
 
-3. 테이블을 만든다 (`db/migrations/`의 0001 장부, 0002 로그인, 0003 장부 API 보강).
+3. 테이블을 만든다 (`db/migrations/`의 0001 장부, 0002 로그인, 0003 장부 API 보강, 0004 계정 아이콘).
 
    ```bash
    npm run db:migrate:remote
@@ -142,7 +142,7 @@ npm run dev
 - `X-Frame-Options: DENY`(다른 사이트에 끼워 넣기 금지), `Referrer-Policy: no-referrer`, HTTPS에서는 HSTS.
 - Worker 로그에는 오류 종류만 남기고 요청 본문·전표 내용은 남기지 않는다.
 
-남은 외부 요청은 Google Fonts(글꼴) 하나다. 접속 IP가 Google에 전달되는 것도 피하려면 글꼴 파일을 `public/`에 넣고 CSP의 `fonts.googleapis.com`, `fonts.gstatic.com`을 지운다.
+외부 요청은 없다. 글꼴(Pretendard, SIL OFL 1.1)은 `public/fonts/`에 함께 올려 쓰고, CSP도 `'self'`의 글꼴·스타일만 허용한다. 글꼴 파일은 로그인 화면에서도 쓰므로 로그인 없이 받을 수 있다.
 
 ### 무료 플랜 사용량
 

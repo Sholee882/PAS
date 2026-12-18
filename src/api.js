@@ -90,14 +90,14 @@ const INSERT_LINES = `INSERT INTO journal_lines
 
 // ?1 user_id, ?2 now, ?3 [계정] JSON (DB 열 이름). 기존 계정의 분류(cls)와 시스템 여부는 바꾸지 않는다.
 const UPSERT_ACCOUNTS = `INSERT INTO accounts
-  (user_id, code, name, cls, is_pay, is_party, default_cc, closed, note, updated_at)
+  (user_id, code, name, cls, is_pay, is_party, default_cc, closed, note, icon, updated_at)
   SELECT ?1, json_extract(value, '$.code'), json_extract(value, '$.name'), json_extract(value, '$.cls'),
          json_extract(value, '$.is_pay'), json_extract(value, '$.is_party'), json_extract(value, '$.default_cc'),
-         json_extract(value, '$.closed'), json_extract(value, '$.note'), ?2
+         json_extract(value, '$.closed'), json_extract(value, '$.note'), json_extract(value, '$.icon'), ?2
   FROM json_each(?3) WHERE true
   ON CONFLICT (user_id, code) DO UPDATE SET
     name = excluded.name, is_pay = excluded.is_pay, is_party = excluded.is_party, default_cc = excluded.default_cc,
-    closed = excluded.closed, note = excluded.note, updated_at = excluded.updated_at`;
+    closed = excluded.closed, note = excluded.note, icon = excluded.icon, updated_at = excluded.updated_at`;
 
 const UPSERT_CCS = `INSERT INTO cost_centers (user_id, code, name, type, closed, note, updated_at)
   SELECT ?1, json_extract(value, '$.code'), json_extract(value, '$.name'), json_extract(value, '$.type'),
@@ -106,13 +106,13 @@ const UPSERT_CCS = `INSERT INTO cost_centers (user_id, code, name, type, closed,
   ON CONFLICT (user_id, code) DO UPDATE SET
     name = excluded.name, closed = excluded.closed, note = excluded.note, updated_at = excluded.updated_at`;
 
-const ACCOUNT_COLS = `code, name, cls, is_pay, is_party, default_cc, is_system, closed, note`;
+const ACCOUNT_COLS = `code, name, cls, is_pay, is_party, default_cc, is_system, closed, note, icon`;
 const CC_COLS = `code, name, type, is_system, closed, note`;
 const CLOSE_COLS = `period, line_count, entry_count, debit_total, credit_total, closed_at`;
 
 const accountOut = (r) => ({
   code: r.code, name: r.name, cls: r.cls, pay: !!r.is_pay, party: !!r.is_party, closed: !!r.closed, note: r.note,
-  sys: !!r.is_system, ...(r.cls === 'R' || r.cls === 'X' ? { dcc: r.default_cc || '' } : {}),
+  sys: !!r.is_system, icon: r.icon || '', ...(r.cls === 'R' || r.cls === 'X' ? { dcc: r.default_cc || '' } : {}),
 });
 const ccOut = (r) => ({ code: r.code, name: r.name, type: r.type, closed: !!r.closed, note: r.note, sys: !!r.is_system });
 const closeOut = (r) => ({
@@ -196,9 +196,11 @@ function normAccount(b, code, prevCls) {
   const bl = cls === 'A' || cls === 'L', rx = cls === 'R' || cls === 'X';
   const dcc = rx && b.dcc ? String(b.dcc) : '';
   if (dcc && !CODE.test(dcc)) throw bad('기본 관리센터 코드가 올바르지 않아요.');
+  const icon = b.icon == null ? '' : String(b.icon);
+  if (!/^[a-z0-9-]{0,24}$/.test(icon)) throw bad('아이콘 이름이 올바르지 않아요.');
   return {
     code, name, cls, is_pay: bool(bl && b.pay), is_party: bool(bl && b.party), default_cc: dcc || null,
-    closed: bool(b.closed), note: text(b.note, 80, '메모'),
+    closed: bool(b.closed), note: text(b.note, 80, '메모'), icon,
   };
 }
 

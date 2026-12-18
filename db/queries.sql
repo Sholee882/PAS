@@ -42,14 +42,33 @@ WHERE l.user_id = ?1 AND l.entry_date BETWEEN ?2 AND ?3 AND a.cls IN ('R','X')
 GROUP BY l.cc, c.name, c.type, a.cls, a.code, a.name
 ORDER BY c.type DESC, l.cc, a.cls, a.code;
 
--- name: ledger  (총계정원장, ?4 = 계정코드, ?2 ~ ?3) — 전기이월은 ?2 이전 합계로 별도 조회
-SELECT l.entry_date, e.entry_no, l.line_no, l.dc, l.amount, l.party, l.cc,
+-- name: ledger  (총계정원장, ?2 ~ ?3, ?4 = 계정코드, ?5 = 관리센터코드)
+--   ?4 '' = 모든 계정, ?5 '' = 모든 관리센터, ?5 '-' = 관리센터 미지정(수익·비용 행)
+--   둘 다 주면 두 조건을 모두 만족하는 행(교집합). 묶음 코드(XY0)는 세부(XY1~XY9)까지 포함한다.
+--   당월은 ?2 = 그달 1일, 연 누계는 ?2 = 그해 1월 1일. 전기이월은 아래 ledger_opening으로 따로 구한다.
+SELECT l.entry_date, e.entry_no, l.line_no, l.account, l.dc, l.amount, l.party, l.cc,
        COALESCE(NULLIF(l.descr,''), e.memo) AS descr,
        (SELECT group_concat(DISTINCT o.account) FROM journal_lines o
          WHERE o.entry_id = l.entry_id AND o.dc <> l.dc) AS counter_accounts
 FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id
-WHERE l.user_id = ?1 AND l.account = ?4 AND l.entry_date BETWEEN ?2 AND ?3
+JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account
+WHERE l.user_id = ?1 AND l.entry_date BETWEEN ?2 AND ?3
+  AND (?4 = '' OR l.account = ?4 OR (substr(?4, 3, 1) = '0' AND l.account GLOB substr(?4, 1, 2) || '[1-9]'))
+  AND (?5 = ''
+       OR (?5 = '-' AND COALESCE(l.cc, '') = '' AND a.cls IN ('R','X'))
+       OR l.cc = ?5 OR (substr(?5, 3, 1) = '0' AND l.cc GLOB substr(?5, 1, 2) || '[1-9]'))
 ORDER BY l.entry_date, e.entry_no, l.line_no;
+
+-- name: ledger_opening  (총계정원장 전기이월, 같은 ?4·?5 조건으로 ?2 이전 합계. ?6 = 수익·비용이면 그해 1월 1일, 아니면 '')
+SELECT COALESCE(SUM(CASE l.dc WHEN 'D' THEN l.amount ELSE 0 END), 0) AS debit,
+       COALESCE(SUM(CASE l.dc WHEN 'C' THEN l.amount ELSE 0 END), 0) AS credit
+FROM journal_lines l
+JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account
+WHERE l.user_id = ?1 AND l.entry_date < ?2 AND l.entry_date >= ?6
+  AND (l.account = ?4 OR (substr(?4, 3, 1) = '0' AND l.account GLOB substr(?4, 1, 2) || '[1-9]'))
+  AND (?5 = ''
+       OR (?5 = '-' AND COALESCE(l.cc, '') = '' AND a.cls IN ('R','X'))
+       OR l.cc = ?5 OR (substr(?5, 3, 1) = '0' AND l.cc GLOB substr(?5, 1, 2) || '[1-9]'));
 
 -- name: party_balances  (거래처별 미수금·미지급 잔액, 0이 아닌 것만)
 SELECT l.account, a.name, l.party,

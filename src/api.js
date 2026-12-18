@@ -26,6 +26,12 @@ const MAX_LINES = 200;
 const IMPORT_MAX = 300;             // 가져오기 한 번에 받는 전표 수
 
 const CODE = /^[0-9A-Za-z_-]{1,12}$/;
+// 계정·관리센터 코드: 세 자리 숫자. 첫째 자리 = 분류(계정 1 자산 2 부채 3 자본 4 수익 5 비용 / 센터 1 성과 2 원가),
+// XY0 = 계정·센터, XYZ(Z≠0) = XY0의 세부. 세부를 만들려면 XY0이 먼저 있어야 한다.
+const CODE3 = /^[1-9][0-9][0-9]$/;
+const FIRST = { A: '1', L: '2', Q: '3', R: '4', X: '5', P: '1', C: '2' };
+const parentOf = (c) => (CODE3.test(c) && c[2] !== '0' ? c.slice(0, 2) + '0' : '');
+const kidsGlob = (c) => c.slice(0, 2) + '[1-9]';
 const ID = /^[0-9A-Za-z_-]{1,40}$/;
 const NO = /^[0-9A-Za-z_-]{1,20}$/;
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -188,9 +194,11 @@ function normEntry(b, id) {
 const entryOut = (e) => ({ ...e, f: e.f == null ? null : JSON.parse(e.f) });
 
 function normAccount(b, code, prevCls) {
-  if (!CODE.test(String(code || ''))) throw bad('계정코드는 숫자·영문 12자까지 적을 수 있어요.');
+  if (!CODE.test(String(code || ''))) throw bad('계정코드는 세 자리 숫자로 적어 주세요.');
   const cls = prevCls || String(b.cls || '');
   if (!'ALQRX'.includes(cls) || cls.length !== 1) throw bad('계정 분류가 올바르지 않아요.');
+  if (!prevCls && !CODE3.test(code)) throw bad('계정코드는 세 자리 숫자로 적어 주세요.');
+  if (!prevCls && code[0] !== FIRST[cls]) throw bad(`이 분류의 계정코드는 ${FIRST[cls]}로 시작해요.`);
   const name = text(b.name, 30, '계정과목명').trim();
   if (!name) throw bad('계정과목명을 적어 주세요.');
   const bl = cls === 'A' || cls === 'L', rx = cls === 'R' || cls === 'X';
@@ -205,12 +213,23 @@ function normAccount(b, code, prevCls) {
 }
 
 function normCc(b, code, prevType) {
-  if (!CODE.test(String(code || ''))) throw bad('센터코드는 숫자·영문 12자까지 적을 수 있어요.');
+  if (!CODE.test(String(code || ''))) throw bad('센터코드는 세 자리 숫자로 적어 주세요.');
   const type = prevType || String(b.type || '');
   if (type !== 'C' && type !== 'P') throw bad('관리센터 유형이 올바르지 않아요.');
+  if (!prevType && !CODE3.test(code)) throw bad('센터코드는 세 자리 숫자로 적어 주세요.');
+  if (!prevType && code[0] !== FIRST[type]) throw bad(`${type === 'P' ? '성과센터' : '원가센터'} 코드는 ${FIRST[type]}로 시작해요.`);
   const name = text(b.name, 30, '센터명').trim();
   if (!name) throw bad('센터명을 적어 주세요.');
   return { code, name, type, closed: bool(b.closed), note: text(b.note, 80, '메모') };
+}
+
+// 새로 만드는 세부 코드(XYZ)의 상위(XY0)가 있는지 확인한다. extra = 같은 요청으로 함께 만드는 코드
+async function checkParents(env, uid, table, codes, extra = new Set()) {
+  const need = [...new Set(codes.map(parentOf).filter((p) => p && !extra.has(p)))];
+  if (!need.length) return;
+  const r = await env.DB.prepare(`SELECT value AS code FROM json_each(?2) WHERE value NOT IN (SELECT code FROM ${table} WHERE user_id = ?1)`)
+    .bind(uid, JSON.stringify(need)).all();
+  if (r.results.length) throw bad(`상위 코드 ${r.results[0].code}이(가) 먼저 있어야 해요.`);
 }
 
 // 전표들이 가리키는 계정·관리센터가 모두 있는지 확인한다
@@ -375,6 +394,7 @@ async function deleteEntry(env, uid, id) {
 async function putAccount(env, uid, code, body) {
   const prev = await env.DB.prepare(`SELECT cls FROM accounts WHERE user_id = ? AND code = ?`).bind(uid, code).first();
   const a = normAccount(body || {}, code, prev?.cls);
+  if (!prev) await checkParents(env, uid, 'accounts', [code]);
   const t = Date.now();
   await env.DB.batch([
     env.DB.prepare(UPSERT_ACCOUNTS).bind(uid, t, JSON.stringify([a])),
@@ -386,11 +406,13 @@ async function putAccount(env, uid, code, body) {
 }
 
 async function deleteAccount(env, uid, code) {
-  const [aR, useR] = await env.DB.batch([
+  const [aR, useR, kidR] = await env.DB.batch([
     env.DB.prepare(`SELECT is_system FROM accounts WHERE user_id = ? AND code = ?`).bind(uid, code),
     env.DB.prepare(`SELECT 1 AS x FROM journal_lines WHERE user_id = ? AND account = ? LIMIT 1`).bind(uid, code),
+    env.DB.prepare(`SELECT 1 AS x FROM accounts WHERE user_id = ? AND code GLOB ? LIMIT 1`).bind(uid, kidsGlob(code)),
   ]);
   const a = aR.results[0];
+  if (a && code[2] === '0' && kidR.results.length) throw conflict('세부계정이 있는 계정은 삭제할 수 없어요.');
   if (!a) return json({ ok: true, deleted: false });
   if (a.is_system) throw conflict('기본 계정은 삭제할 수 없어요. 사용 중지를 켜 주세요.');
   if (useR.results.length) throw conflict('전표에 쓰인 계정은 삭제할 수 없어요. 사용 중지를 켜 주세요.');
@@ -409,6 +431,7 @@ async function deleteAccount(env, uid, code) {
 async function putCc(env, uid, code, body) {
   const prev = await env.DB.prepare(`SELECT type FROM cost_centers WHERE user_id = ? AND code = ?`).bind(uid, code).first();
   const c = normCc(body || {}, code, prev?.type);
+  if (!prev) await checkParents(env, uid, 'cost_centers', [code]);
   const t = Date.now();
   await env.DB.batch([
     env.DB.prepare(UPSERT_CCS).bind(uid, t, JSON.stringify([c])),
@@ -420,11 +443,13 @@ async function putCc(env, uid, code, body) {
 }
 
 async function deleteCc(env, uid, code) {
-  const [cR, useR] = await env.DB.batch([
+  const [cR, useR, kidR] = await env.DB.batch([
     env.DB.prepare(`SELECT is_system FROM cost_centers WHERE user_id = ? AND code = ?`).bind(uid, code),
     env.DB.prepare(`SELECT 1 AS x FROM journal_lines WHERE user_id = ? AND cc = ? LIMIT 1`).bind(uid, code),
+    env.DB.prepare(`SELECT 1 AS x FROM cost_centers WHERE user_id = ? AND code GLOB ? LIMIT 1`).bind(uid, kidsGlob(code)),
   ]);
   const c = cR.results[0];
+  if (c && code[2] === '0' && kidR.results.length) throw conflict('세부 센터가 있는 센터는 삭제할 수 없어요.');
   if (!c) return json({ ok: true, deleted: false });
   if (c.is_system) throw conflict('기본 관리센터는 삭제할 수 없어요. 사용 중지를 켜 주세요.');
   if (useR.results.length) throw conflict('전표에 쓰인 센터는 삭제할 수 없어요. 사용 중지를 켜 주세요.');
@@ -547,6 +572,8 @@ async function importData(env, uid, body) {
     const cls = new Map(pa.results.map((r) => [r.code, r.cls])), typ = new Map(pc.results.map((r) => [r.code, r.type]));
     const A = coa.map((a) => normAccount(a || {}, str(a && a.code), cls.get(str(a && a.code))));
     const C = cc.map((c) => normCc(c || {}, str(c && c.code), typ.get(str(c && c.code))));
+    await checkParents(env, uid, 'accounts', A.filter((a) => !cls.has(a.code)).map((a) => a.code), new Set(A.map((a) => a.code)));
+    await checkParents(env, uid, 'cost_centers', C.filter((c) => !typ.has(c.code)).map((c) => c.code), new Set(C.map((c) => c.code)));
     await DB.batch([
       DB.prepare(UPSERT_CCS).bind(uid, t, JSON.stringify(C)),
       DB.prepare(UPSERT_ACCOUNTS).bind(uid, t, JSON.stringify(A)),

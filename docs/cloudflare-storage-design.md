@@ -112,55 +112,33 @@ D1 무료 등급은 "훑어본 행" 기준으로 하루 500만 행을 읽을 수
 
 ## API (Worker)
 
-| 메서드 · 경로 | 내용 |
-|---|---|
-| `GET /api/bootstrap` | 계정, 센터, 예산, 마감 이력, **마지막 마감월 스냅샷**, **미마감 전표**(`open_entries`)를 한 번에 받는다. 첫 로그인이면 `seed.sql`을 실행한다. |
-| `GET /api/entries?from&to` | 기간의 전표 헤더와 행. 마감된 과거 기간 원장·분개장을 볼 때만 쓴다. |
-| `GET /api/snapshots?from&to` | 기간의 월별 마감 잔액 (12개월 추이, 연누계) |
-| `POST /api/periods/:ym/close` | 월마감. `close_period` + `close_period_balances` + `audit_log`를 한 batch로. |
-| `DELETE /api/periods/:ym` | 마감 취소 (가장 늦은 달만) |
-| `POST /api/entries/:id/reverse` | 역분개 전표 생성 (`kind='rev'`, `reverses_id`, 미마감 기간 날짜) |
-| `PUT /api/entries/:id` | 전표 생성·수정. 대차 검사, 마감 검사(트리거와 이중), `version` 검사를 거치고 `audit_log`를 기록한다. |
-| `DELETE /api/entries/:id?version=` | 삭제. 행은 CASCADE로 함께 지워진다. |
-| `PUT /api/accounts/:code`, `PUT /api/cost-centers/:code`, `PUT /api/budgets` | 기준정보 |
-| `GET /api/reports/{trial-balance,income-statement,management-pl,ledger,parties,cash-flow}` | `queries.sql`의 각 쿼리 |
-| `GET /api/export.csv?from&to` | `v_raw` 뷰를 CSV로 내보낸다. |
-| `POST /api/import` | CSV 또는 JSON 전표를 가져온다. 모두 검증한 뒤 batch로 저장한다. |
+구현은 `src/api.js`, 엔드포인트와 서버 검사 규칙은 [`deploy.md`](deploy.md)의 "장부 API"에 정리했다. 처음 설계에서 달라진 점:
 
-전표 저장 예:
-
-```js
-const stmts = [
-  env.DB.prepare(`INSERT INTO journal_entries (id,user_id,entry_date,entry_no,kind,memo,input_json,created_at,updated_at)
-                  VALUES (?,?,?,?,?,?,?,?,?)`).bind(id, uid, date, no, kind, memo, json, now, now),
-  ...lines.map((l, i) => env.DB.prepare(`INSERT INTO journal_lines
-      (entry_id,line_no,user_id,entry_date,account,dc,amount,cc,party,descr) VALUES (?,?,?,?,?,?,?,?,?,?)`)
-      .bind(id, i + 1, uid, date, l.acc, l.dc, l.amt, l.cc || null, l.party, l.desc)),
-  env.DB.prepare(`INSERT INTO audit_log (user_id,entity,entity_id,action,after_json,at) VALUES (?,?,?,?,?,?)`)
-      .bind(uid, 'entry', id, 'create', JSON.stringify(body), now),
-];
-await env.DB.batch(stmts);   // 하나의 트랜잭션: 하나라도 실패하면 전부 취소
-```
-
-수정할 때는 헤더 UPDATE(version 조건 포함), 기존 행 DELETE, 새 행 INSERT, `audit_log`를 같은 batch에 넣는다.
+- 앱을 열 때 받는 것은 아직 **전체 전표**다(`/api/bootstrap`이 월별 건수를 주고, 앱이 `/api/entries`로 나눠 받는다). 스냅샷만 받는 방식은 데이터가 많이 쌓인 뒤 바꾼다.
+- 역분개는 별도 엔드포인트 없이 `PUT /api/entries/:id`에 `kind='rev'`, `rev=원전표ID`로 보낸다. 서버가 연결 규칙을 검사한다.
+- 실시간 구독 대신 `/api/changes?since=`로 바뀐 것만 받는다. 지운 행은 `deleted_rows`(0003)에 90일 남긴다.
+- 낙관적 동시성(`version` 검사)은 쓰지 않는다. 사용자 한 명이 쓰는 장부라 나중에 저장한 쪽이 남는다.
+- 보고서 API(`/api/reports/*`)와 CSV 내보내기 API는 만들지 않았다. 보고서와 CSV는 지금처럼 브라우저에서 만든다.
 
 ## 화면(index.html) 쪽 변경
 
-저장소 접근이 `put()`, `del()`, `onSnapshot` 세 곳에 모여 있어서 바꿀 범위가 작다.
+저장소 접근이 `put()`, `del()` 두 함수와 시작 코드에 모여 있어서, 모드별로 갈라지는 곳은 그 세 곳뿐이다.
 
-지금 앱에도 월마감과 역분개가 들어가 있다(회계 장부 → 월마감 탭, 전표 조회·수정 창의 역분개 버튼). 규칙은 D1 트리거와 같다: 마감은 한 달씩 순서대로, 마감월까지의 전표는 추가·수정·삭제 불가(`saveJe`와 각 입력 창에서 검사), 마감 취소는 가장 최근 달부터. 역분개된 원 전표와 역분개 전표는 수정 창 대신 조회 창으로 열리고, 역분개 전표를 지우면 원 전표가 다시 유효해진다. D1로 옮기면 같은 규칙을 서버가 한 번 더 강제한다.
+| 모드 | 조건 | 저장 |
+|---|---|---|
+| Claude 아티팩트 | `window.claude.use` 있음 | 아티팩트 `db` (실시간 구독) |
+| Cloudflare | http(s)이고 `window.claude` 없음, `/api/bootstrap` 응답 | 장부 API (D1) |
+| 미리 보기 | 그 밖 (`file://` 등) | 메모리 |
 
-- `claude.use('db')` 대신 `fetch('/api/…')`를 쓰는 어댑터로 바꾼다. 화면 상태(`S.je`, `S.coa`, `S.cc`)는 그대로 둔다.
-- 실시간 구독 대신 다음 시점에 다시 불러온다: 저장 직후, 다른 기기에서 돌아와 창에 포커스가 갈 때, 월을 바꿀 때.
-- 앱을 열 때 전체 전표 대신 **마감 잔액 + 미마감 전표**만 받는다. 연 단위 이상 마감을 유지하면 받는 양이 1년 치(약 2MB)를 넘지 않는다. 마감된 기간의 분개장·원장은 그 화면을 열 때 기간을 지정해 따로 받는다.
-- 브라우저 집계는 지금처럼 하되, 계정 잔액은 "스냅샷 누계 + 미마감 분개"로 계산한다. 현재 `index.html`은 이미 월 × 계정 합계 캐시(`ix()`)로 집계하므로, 마감월 버킷을 스냅샷 값으로 채우는 방식으로 바꿀 수 있다.
-- 기본 계정·센터 상수(`SYS`, `CCS`, `DCC`)는 서버의 `seed.sql`로 옮겨 한 곳에서만 관리한다.
+- 화면 상태(`S.je`, `S.coaDb`, `S.ccDb`, `S.closeDb`, `S.set`)와 집계 코드는 그대로다. API 응답을 같은 형태로 넣는다.
+- 저장은 서버 응답을 받은 뒤 화면에 반영한다. 서버가 번호를 새로 붙이면 그 번호로 보인다.
+- 월마감 문서도 서버가 계산한 값(전표 수, 행 수, 차변·대변 합계, 마감 시각)으로 채운다.
 
 ## 이전(마이그레이션)
 
-1. 지금 아티팩트에 **JSON 전체 내보내기**를 추가한다(전표, 수정한 계정·센터, 예산). 지금 있는 CSV 내보내기는 전표 행만 담고 있어서, 사용자가 만든 계정·센터 정의는 빠진다.
-2. D1에 사용자를 만들고 `seed.sql`을 실행한다.
-3. `POST /api/import`로 JSON을 넣는다. 처리 순서는 계정 → 센터 → 전표 순이고, `id`와 `entry_no`는 그대로 유지한다. 넣은 뒤 `v_unbalanced`와 시산표 합계가 원래 앱과 같은지 확인한다.
+1. 아티팩트 앱의 **JSON 백업 받기**로 파일을 받는다(`format: "pas-ledger"`, 계정과목 전체, 관리센터 전체, 전표, 예산, 마감 월).
+2. Cloudflare 앱에 로그인하면 최초 설정 때 `seed.sql`이 이미 들어가 있다.
+3. **JSON 가져오기**가 계정 → 센터 → 전표(원전표 먼저, 역분개 나중) → 예산 → 마감 순으로 넣는다. 전표 `id`는 그대로, `entry_no`는 겹칠 때만 새로 붙인다. 마감은 서버가 다시 계산하므로 차변·대변 합계가 원래 앱과 같은지 월마감 화면에서 확인할 수 있다.
 
 ## 백업과 복구
 

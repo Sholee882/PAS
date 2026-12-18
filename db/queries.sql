@@ -89,8 +89,9 @@ FROM journal_entries WHERE user_id = ?1 AND entry_no LIKE ?4 || '-%';
 
 -- name: close_period  (?2 = 'YYYY-MM', ?3 = 현재 시각) — 아래 close_period_balances와 같은 batch로 이 순서대로 실행
 -- 트리거가 직전 달 마감 여부를, CHECK가 그 달 대차 일치를 검사한다. 실패하면 batch 전체가 취소된다.
-INSERT INTO period_closes (user_id, period, line_count, debit_total, credit_total, closed_at)
+INSERT INTO period_closes (user_id, period, line_count, entry_count, debit_total, credit_total, closed_at)
 SELECT ?1, ?2, COUNT(*),
+       (SELECT COUNT(*) FROM journal_entries WHERE user_id = ?1 AND entry_date BETWEEN ?2 || '-01' AND ?2 || '-31'),
        COALESCE(SUM(CASE dc WHEN 'D' THEN amount END), 0),
        COALESCE(SUM(CASE dc WHEN 'C' THEN amount END), 0), ?3
 FROM journal_lines WHERE user_id = ?1 AND entry_date BETWEEN ?2 || '-01' AND ?2 || '-31';

@@ -163,6 +163,7 @@ details.party .in{padding:0 4px 12px;font-size:14px}
 .f input,.f select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px;color:var(--ink);width:100%}
 .f .amt-in{font-size:26px;font-weight:800;min-height:58px}
 .f .hint{font-size:13px;color:var(--mute);font-weight:500}
+.ver{grid-column:span 12;text-align:center;color:var(--mute);font-size:12px;margin:8px 0 4px;font-variant-numeric:tabular-nums}
 .alloc{display:grid;gap:6px}.alloc[hidden]{display:none}.alloc label{display:grid;grid-template-columns:minmax(0,1fr) 9em;align-items:center;gap:8px;font-size:14px}.alloc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alloc input{text-align:right}
 .f label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;font-weight:500}
 .f label.chk input{width:22px;min-height:22px;flex:none}
@@ -207,7 +208,7 @@ details.party .in{padding:0 4px 12px;font-size:14px}
   <a href="#entries" data-v="entries"><svg><use href="#i-tx"/></svg>거래 내역</a>
   <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>현금흐름</a>
   <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>회계 장부</a>
-  <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>계정과목·관리</a>
+  <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>설정</a>
   <div class="nw">순자산<b id="sideNw">0원</b></div>
   <div class="who" id="who" hidden><span id="whoName"></span><button type="button" data-act="logout">로그아웃</button></div>
  </aside>
@@ -268,7 +269,7 @@ details.party .in{padding:0 4px 12px;font-size:14px}
  <a href="#entries" data-v="entries"><svg><use href="#i-tx"/></svg>거래</a>
  <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>현금흐름</a>
  <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>장부</a>
- <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>관리</a>
+ <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>설정</a>
 </nav>
 <button class="fab" id="fab" aria-label="거래 추가">+</button>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -305,7 +306,8 @@ const SYS=[['101','현금','A','p'],['102','보통예금','A','p'],['103','정�
 const SYSM=new Map(SYS.map(([code,name,cls,f=''])=>[code,{code,name,cls,pay:f.includes('p'),party:f.includes('r'),sys:true,closed:false,note:''}]));
 const KIND={exp:['지출','지'],inc:['수입','수'],xfer:['이체','이'],split:['1/n 정산','N'],settle:['정산 입금','정'],manual:['직접 전표','전'],open:['기초잔액','기'],val:['평가','평'],rev:['역분개','역']};
 const SIMPLE=['exp','inc','xfer','split','settle'];
-const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'현금흐름',books:'회계 장부',manage:'계정과목·관리'};
+const VERSION='0.0.1';
+const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'현금흐름',books:'회계 장부',manage:'설정'};
 
 const CCT={P:'성과센터',C:'원가센터'};
 const CCS=[['P10','본업','P'],['P20','부업','P'],['P30','재테크','P'],['C10','생활','C'],['C20','주거','C'],['C30','차량','C'],['C40','여가·여행','C'],['C50','자기계발','C'],['C60','가족·경조','C'],['C90','공통','C']];
@@ -608,7 +610,7 @@ function rManage(){const g=agg(null,null);const bud=cfg().budgets;
    <table style="font-size:14px"><tbody>${[...S.cc.values()].map(c=>`<tr class="click" data-cc="${esc(c.code)}" tabindex="0" style="${c.closed?'opacity:.5':''}"><td class="code">${esc(c.code)}</td><td><b>${esc(c.name)}</b>${c.closed?'<span class="tag">사용중지</span>':''}</td><td class="r"><span class="tag">${CCT[c.type]}</span></td></tr>`).join('')}</tbody></table></div>
   <div class="card"><div class="ch"><h2>데이터 <small>전표 ${S.je.size}건</small></h2></div>
    <div class="acts"><button class="btn" data-act="exportJson">JSON 백업 받기</button><button class="btn" data-act="importJson">JSON 가져오기</button></div></div>
- </div>${secHtml()}${visitHtml()}`}
+ </div>${secHtml()}${visitHtml()}<p class="ver">PAaS v${VERSION}</p>`}
 
 /* ---------- 시트 ---------- */
 let busy=false;
@@ -677,7 +679,7 @@ function txForm(e,preset={}){
  $('#toJe').onclick=()=>{const f=read();jeForm({id:e?.id,date:$('#dt').value,memo:f.memo||f.vendor||f.party,lines:build(k,f).map(l=>({...l,amt:l.amt||0})),kind:e?.kind||'manual',no:e?.no,ts:e?.ts},true)};
  async function save(keep){const f=read(),err=$('#err'),date=$('#dt').value;
   if(!(f.amt>0)){err.textContent='금액을 입력해 주세요.';amt.focus();return}if(!date){err.textContent='날짜를 골라 주세요.';return}if(isLocked(date)){err.textContent=lockMsg();return}
-  if(!f.pay){err.textContent='결제수단(입금 계정)을 골라 주세요. 계정과목·관리에서 결제수단을 추가할 수 있어요.';return}
+  if(!f.pay){err.textContent='결제수단(입금 계정)을 골라 주세요. 설정에서 결제수단을 추가할 수 있어요.';return}
   if(k==='xfer'&&(!f.to||f.to===f.pay)){err.textContent='받는 계정을 다른 계정으로 골라 주세요.';return}
   if(k==='split'&&!f.people.length){err.textContent='함께한 사람을 한 명 이상 적어 주세요.';return}
   if(k==='split'&&isCustom(f)){const{sum}=custShares(f.amt,f);if(f.each.some(v=>!(v>0))){err.textContent='사람마다 분담 금액을 적어 주세요.';return}if(sum>f.amt||(!f.me&&sum!==f.amt)){err.textContent=f.me?`분담 금액 합계(${n0(sum)}원)가 총 결제 금액보다 커요.`:`분담 금액 합계(${n0(sum)}원)가 총 결제 금액(${n0(f.amt)}원)과 같아야 해요.`;return}}

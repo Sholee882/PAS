@@ -329,13 +329,13 @@ details.grp .gb{padding:0 0 8px}
 
   <section class="view" id="v-books" hidden>
    <div class="subnav" id="bnav">
+    <button class="chip" data-b="fs">재무제표</button>
+    <button class="chip" data-b="mgmt">관리손익</button>
     <button class="chip" data-b="journal">분개장</button>
     <button class="chip" data-b="ledger">총계정원장</button>
     <button class="chip" data-b="tb">합계잔액시산표</button>
-    <button class="chip" data-b="fs">재무제표</button>
-    <button class="chip" data-b="mgmt">관리손익</button>
-    <button class="chip" data-b="raw">Raw 데이터</button>
     <button class="chip" data-b="close">월마감</button>
+    <button class="chip" data-b="raw">Raw 데이터</button>
    </div>
    <div id="books"></div>
   </section>
@@ -393,7 +393,7 @@ const CCT={P:'성과센터',C:'원가센터'};
 const CCS=[['P10','본업','P'],['P20','부업','P'],['P30','재테크','P'],['C10','생활','C'],['C20','주거','C'],['C30','차량','C'],['C40','여가·여행','C'],['C50','자기계발','C'],['C60','가족·경조','C'],['C90','공통','C']];
 const CCSM=new Map(CCS.map(([code,name,type])=>[code,{code,name,type,sys:true,closed:false,note:''}]));
 const DCC={'401':'P10','402':'P10','403':'P20','404':'P30','405':'P30','517':'P30','503':'C20','506':'C30','510':'C50','511':'C40','512':'C40','513':'C60'};
-const S={base:null,closeDb:new Map(),ccDb:new Map(),cc:new Map(),fc:'',cper:'m',coaDb:new Map(),coa:new Map(),je:new Map(),set:null,setReady:false,m:today().slice(0,7),view:'dashboard',book:ls.get('book','journal'),lacc:ls.get('lacc','102'),ft:'all',q:'',fa:'',ro:false,ready:{coa:0,je:0,set:0,cc:0,close:0},old:null};
+const S={base:null,closeDb:new Map(),ccDb:new Map(),cc:new Map(),fc:'',cper:'m',coaDb:new Map(),coa:new Map(),je:new Map(),set:null,setReady:false,m:today().slice(0,7),view:'dashboard',book:ls.get('book','fs'),lacc:ls.get('lacc','102'),ft:'all',q:'',fa:'',ro:false,ready:{coa:0,je:0,set:0,cc:0,close:0},old:null};
 /* 월마감: close/{YYYY-MM} 문서가 있는 가장 늦은 달의 말일까지 잠긴다 */
 const lockYm=()=>{let m='';for(const k of S.closeDb.keys())if(k>m)m=k;return m};
 const isLocked=d=>{const l=lockYm();return !!(d&&l&&String(d).slice(0,7)<=l)};

@@ -66,6 +66,24 @@ main{padding:24px clamp(16px,3vw,40px) 120px;max-width:1240px;width:100%}
 .hero .row b{font-size:var(--fs-lg);display:block}
 .up{color:var(--inc)}.down{color:var(--acc)}
 .hero .up{color:#7fd3db}.hero .down{color:#ff8f78}
+/* 자금관리 현금성자산: 합계를 누르면 계정별 잔액이 펼쳐진다 */
+.cashd>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:16px;border-radius:var(--r-sm)}
+.cashd>summary::-webkit-details-marker{display:none}
+.cashd>summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.cashd>summary .big{margin:6px 0 4px}
+.cashd .cmore{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-sm);font-weight:600;opacity:.8;white-space:nowrap}
+.cashd .cmore::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.cashd[open] .cmore::after{transform:translateY(2px) rotate(-135deg)}
+.cashd .cmore .c,.cashd[open] .cmore .o{display:none}.cashd[open] .cmore .c{display:inline}
+.cashl{margin-top:12px;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}
+.cashl .cr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:var(--h);padding:8px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);background:none;color:inherit;font-size:var(--fs-md);text-align:left}
+.cashl button.cr{cursor:pointer}.cashl button.cr:hover>span{text-decoration:underline}
+.cashl .cr:last-child{border-bottom:0}
+.cashl .cr.gh{font-weight:700}
+.cashl .cr.k{padding-left:16px;font-size:var(--fs-sm);min-height:40px}
+.cashl .cr>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cashl .cr>b{flex:none}.cashl .cr>b.z{opacity:.55;font-weight:600}
+.cashl .note{color:inherit;opacity:.8;margin:12px 0 0}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r-lg);overflow:hidden;grid-column:span 12}
 .kpis div{background:var(--panel);padding:16px}
 .kpis span{font-size:var(--fs-sm);color:var(--mute);display:block}
@@ -421,7 +439,7 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem('erp.'+k))??d}catc
 const CLS={A:['자산','D'],L:['부채','C'],Q:['자본','C'],R:['수익','C'],X:['비용','D']};
 // 코드 체계: 네 자리 숫자 XYZZ. 첫째 자리 X = 분류(1 자산 2 부채 3 자본 4 수익 5 비용), XY00 = 계정, XYZZ(ZZ = 01~99) = XY00의 세부계정.
 // 세부계정이 하나라도 있는 XY00은 묶음(합계용)이 되어 전표에는 세부계정만 쓴다.
-const SYS=[['1100','현금','A','p'],['1200','보통예금','A','p'],['1300','정기예금·적금','A',''],['1400','투자자산','A',''],['1500','미수금','A','r'],['1600','가지급금·선급금','A','r'],['1700','보증금','A',''],['1800','부동산','A',''],['1900','기타자산','A',''],
+const SYS=[['1100','현금','A','p'],['1200','보통예금','A','p'],['1300','정기예금·적금','A',''],['1400','투자자산','A',''],['1500','미수금','A','r'],['1600','선급금·선불','A','r'],['1700','보증금','A',''],['1800','부동산','A',''],['1900','기타자산','A',''],
 ['2100','신용카드','L','p'],['2200','미지급비용','L','r'],['2300','차입금','L',''],['2400','예수금·선수금','L','r'],
 ['3100','기초순자산','Q',''],
 ['4100','급여','R',''],['4200','상여','R',''],['4300','사업·부수입','R',''],['4400','이자·배당수익','R',''],['4500','평가이익','R',''],['4600','기타수익','R',''],
@@ -438,7 +456,7 @@ const CCT={P:'성과센터',C:'원가센터'};
 const CCS=[['1100','본업','P'],['1200','부업','P'],['1300','재테크','P'],['2100','생활','C'],['2200','주거','C'],['2300','차량','C'],['2400','여가·여행','C'],['2500','자기계발','C'],['2600','가족·경조','C'],['2900','공통','C']];
 const CCSM=new Map(CCS.map(([code,name,type])=>[code,{code,name,type,sys:true,closed:false,note:''}]));
 const DCC={'4100':'1100','4200':'1100','4300':'1200','4400':'1300','4500':'1300','5803':'1300','5201':'2200','5302':'2300','5502':'2500','5601':'2400','5602':'2400','5701':'2600'};
-const S={base:null,closeDb:new Map(),ccDb:new Map(),cc:new Map(),fc:'',cper:'m',coaDb:new Map(),coa:new Map(),je:new Map(),set:null,setReady:false,m:today().slice(0,7),view:'dashboard',book:(b=>b==='mgmt'?'fs':b)(ls.get('book','fs')),bud:ls.get('bud','acc'),tag:'',lacc:ls.get('lacc','1200'),ft:'all',q:'',fa:'',lcc:ls.get('lcc',''),lper:'m',grp:new Set(),ccGrp:new Set(),ro:false,ready:{coa:0,je:0,set:0,cc:0,close:0},old:null};
+const S={base:null,closeDb:new Map(),ccDb:new Map(),cc:new Map(),fc:'',cper:'m',coaDb:new Map(),coa:new Map(),je:new Map(),set:null,setReady:false,m:today().slice(0,7),view:'dashboard',book:(b=>b==='mgmt'?'fs':b)(ls.get('book','fs')),bud:ls.get('bud','acc'),cashOpen:ls.get('cashOpen',false),tag:'',lacc:ls.get('lacc','1200'),ft:'all',q:'',fa:'',lcc:ls.get('lcc',''),lper:'m',grp:new Set(),ccGrp:new Set(),ro:false,ready:{coa:0,je:0,set:0,cc:0,close:0},old:null};
 /* 월마감: close/{YYYY-MM} 문서가 있는 가장 늦은 달의 말일까지 잠긴다 */
 const lockYm=()=>{let m='';for(const k of S.closeDb.keys())if(k>m)m=k;return m};
 const isLocked=d=>{const l=lockYm();return !!(d&&l&&String(d).slice(0,7)<=l)};
@@ -680,20 +698,28 @@ function rSettle(){const pb=partyBal();const ga=agg(null,null);
  const A=grp('A'),Lb=grp('L');
  const pays=accs(a=>a.cls==='L'&&a.pay&&post(a)).map(a=>[a,nbal(a.code,ga[a.code])]);const payT=pays.reduce((s,x)=>s+x[1],0);
  const oth=accs(a=>a.cls==='L'&&!a.pay&&!a.party).map(a=>[a,nbal(a.code,ga[a.code])]).filter(x=>x[1]);
- const cash=accs(a=>a.cls==='A'&&a.pay&&post(a)).map(a=>[a,nbal(a.code,ga[a.code])]).filter(([a,v])=>v||!a.closed);const cashT=cash.reduce((t,x)=>t+x[1],0);
+ const{html:cashH,n:cashN,tot:cashT}=cashList(ga);
  const flow=[['현금성자산',cashT,''],['미수금 회수',A.tot,'up'],['미지급금 결제',-payT,'down'],...(Lb.tot?[['미지급비용 등 지급',-Lb.tot,'down']]:[])];const after=cashT+A.tot-payT-Lb.tot;
  $('#settle').innerHTML=`
- <div class="card hero s8"><div class="lbl">현금성자산</div><div class="big">${won(cashT)}</div><div class="row">${cash.length?(cash.some(x=>x[1])?cash.filter(x=>x[1]):cash).map(([a,v])=>`<div>${esc(a.name)}<b class="${v<0?'down':''}">${won(v)}</b></div>`).join(''):'<div>결제수단으로 표시한 자산 계정이 없어요</div>'}</div></div>
+ <div class="card hero s8"><div class="lbl">현금성자산</div><details class="cashd" ${S.cashOpen?'open':''}><summary><span class="big">${won(cashT)}</span><span class="cmore"><span class="o">${cashN?`계정 ${cashN}개 보기`:'상세 보기'}</span><span class="c">접기</span></span></summary><div class="cashl">${cashH||'<p class="note">결제수단으로 표시한 자산 계정이 없어요. 설정 → 계정과목에서 은행 계좌·선불금 계정을 만들고 결제수단을 켜 주세요.</p>'}</div></details></div>
  <div class="card s4"><h2>정산 후 예상 현금</h2><div class="bars">${flow.map(([t,v,c])=>`<div class="bar"><span>${t}</span><b class="${c||''}">${v>0&&c?'+':v<0?'−':''}${n0(Math.abs(v))}원</b></div>`).join('')}<div class="bar" style="border-top:2px solid var(--ink);padding-top:8px"><span><b>예상 현금</b></span><b style="font-size:var(--fs-xl)" class="${after<0?'down':''}">${won(after)}</b></div></div></div>
- <div class="card s6"><h2>미수금 <small>거래처별 ${A.n}건 · ${won(A.tot)}</small></h2>${A.html||'<div class="empty">미수금 없음</div>'}<div class="acts"><button class="btn" data-act="split">+ 1/n 정산 입력</button></div></div>
+ <div class="card s6"><h2>미수금 <small>거래처별 ${A.n}건 · ${won(A.tot)}</small></h2>${A.html||'<div class="empty">미수금 없음</div>'}</div>
  <div class="card s6"><h2>미지급금 <small>카드 ${won(payT)}</small></h2>${pays.length?pays.map(([a,v])=>`<div class="prow"><span class="dot xfer">${ico(icoName(a.code))}</span><div class="pn"><b>${esc(a.name)}</b><span>${esc(a.code)}${a.note?' · '+esc(a.note):''}</span></div><b class="num">${won(v)}</b>${v>0?`<button class="btn sm pri" data-cardpay="${esc(a.code)}">대금 납부</button>`:'<span></span>'}</div>`).join(''):'<div class="empty">카드 계정이 없어요.</div>'}
   ${Lb.html?`<h2 style="margin-top:24px">미지급비용 등 <small>거래처별 · ${won(Lb.tot)}</small></h2>${Lb.html}`:''}
   ${oth.length?`<h2 style="margin-top:24px">기타 부채</h2><table><tbody>${oth.map(([a,v])=>`<tr class="click" data-led="${esc(a.code)}"><td>${esc(a.name)}</td><td class="r"><b>${won(v)}</b></td></tr>`).join('')}</tbody></table>`:''}</div>${cfHtml()}`}
 
+/* 현금성자산 = 결제수단으로 표시한 자산 계정. 묶음(예: 1200 보통예금, 1600 선급금·선불)은 결제수단인 세부계정과
+   묶음에 직접 기록한 금액을 모아 소계를 보여 준다. 사용 중지한 계정은 잔액이 있을 때만 */
+function cashList(ga){const xs=accs(a=>a.cls==='A'&&a.pay).map(a=>({a,v:nbal(a.code,ga[a.code]),g:isGrp(a.code)})).filter(x=>x.g?x.v:(x.v||!x.a.closed));
+ const gs=new Map();for(const x of xs){const k=isKid(x.a.code,S.coa)?pcode(x.a.code):x.a.code;let g=gs.get(k);if(!g)gs.set(k,g={a:acct(k),t:0,ks:[]});g.t+=x.v;if(x.a.code===k&&!x.g)g.leaf=x;else g.ks.push(x)}
+ const row=(a,name,v,cl,link=true)=>`<${link?'button type="button"':'div'} class="cr${cl}"${link?` data-led="${esc(a.code)}"`:''}><span>${esc(name)}</span><b class="${v<0?'down':v?'':'z'}">${won(v)}</b></${link?'button':'div'}>`;
+ const html=[...gs.values()].map(g=>g.leaf?row(g.leaf.a,g.leaf.a.name,g.leaf.v,''):row(g.a,g.a.name,g.t,' gh',!!g.a.pay)+g.ks.map(x=>row(x.a,x.g?x.a.name+' (직접)':x.a.name,x.v,' k')).join('')).join('');
+ return{html,n:xs.length,tot:xs.reduce((t,x)=>t+x.v,0)}}
+
 /* 거래처 내역은 펼칠 때 그린다 (거래가 쌓여도 현금흐름 화면이 가볍게 유지되도록) */
 function pkRows(div){const[acc,...pp]=div.dataset.pk.split('|'),party=pp.join('|');const o=partyBal().find(o=>o.acc===acc&&o.party===party);if(!o){div.innerHTML='';return}
  const cls=acct(acc)?.cls;div.innerHTML=`<table class="led" style="min-width:480px"><thead><tr><th>일자</th><th>적요</th><th class="r">발생</th><th class="r">${cls==='A'?'회수':'지급'}</th></tr></thead><tbody>${o.rows.slice().sort((a,b)=>jeSort(a.e,b.e)).map(({e,l})=>{const inc=(l.dc==='D')===(cls==='A');return `<tr class="click" data-je="${esc(e.id)}"><td>${esc(e.date)}</td><td>${esc(l.desc||e.memo||'')}</td><td class="r">${inc?n0(l.amt):''}</td><td class="r">${inc?'':n0(l.amt)}</td></tr>`}).join('')}</tbody></table>`}
-$('#settle').addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('details.pk')&&d.open){const div=d.querySelector(':scope>[data-pk]');if(div)pkRows(div)}},true);
+$('#settle').addEventListener('toggle',ev=>{const d=ev.target;if(d.matches&&d.matches('details.cashd')){S.cashOpen=d.open;ls.set('cashOpen',d.open);return}if(d.matches&&d.matches('details.pk')&&d.open){const div=d.querySelector(':scope>[data-pk]');if(div)pkRows(div)}},true);
 
 function cfHtml(){const cs=new Set(accs(a=>a.cls==='A'&&a.pay).map(a=>a.code));const ms=S.m+'-01',me=mEnd(S.m);
  const pg=agg(null,mEnd(addM(S.m,-1)));let bal=[...cs].reduce((t,c)=>t+nbal(c,pg[c]),0);
@@ -1021,7 +1047,7 @@ function accForm(a){const isNew=!a;const d=a||{code:'',name:'',cls:'A',pay:true,
  ${isNew?`<label>상위 계정<select id="apar"></select><span class="note" style="margin:4px 0 0">상위 계정을 고르면 그 아래 세부계정(예: 1200 → 1201, 최대 99개)이 돼요. 세부계정이 생기면 상위 계정은 합계용 묶음이 되어 입력 목록에서 빠져요.</span></label>`:''}
  <label>계정과목명<input id="aname" value="${esc(d.name)}" maxlength="30" required autofocus placeholder="예: 국민은행 보통예금, 신한카드"></label>
  <fieldset class="icp"><legend>아이콘</legend><div class="icg" id="aicg">${['',...Object.keys(ICO_LABEL)].map(n=>`<button type="button" data-ic="${n}" aria-pressed="${n===(icoOk(d.icon)?d.icon:'')}" title="${n?esc(ICO_LABEL[n]):'자동'}">${ico(n||(d.code?icoAuto(d.code):ICO_DEFAULT))}<span>${n?esc(ICO_LABEL[n]):'자동'}</span></button>`).join('')}</div></fieldset>
- <div data-al class="f" style="gap:8px"><label class="chk"><input type="checkbox" id="apay" ${d.pay?'checked':''}> 결제수단으로 사용 (간편 입력 목록에 표시)</label><label class="chk"><input type="checkbox" id="aparty" ${d.party?'checked':''}> 거래처별 잔액 관리 (미수금·미지급 정산)</label></div>
+ <div data-al class="f" style="gap:8px"><label class="chk"><input type="checkbox" id="apay" ${d.pay?'checked':''}> 결제수단으로 사용 (간편 입력 목록에 표시)</label><label class="chk"><input type="checkbox" id="aparty" ${d.party?'checked':''}> 거래처별 잔액 관리 (미수금·미지급 정산)</label><p class="note" id="apn" style="margin:0" hidden>결제수단인 자산 계정은 자금관리의 현금성자산에 들어가요. 은행 계좌는 1200 보통예금 아래, 카카오페이 머니·PayPal·포인트 같은 선불금은 1600 선급금·선불 아래 세부계정으로 만들어 주세요.</p></div>
  ${isNew?`<div data-al class="two"><label>기초잔액<input id="aob" inputmode="numeric" placeholder="0"></label><label>기준일<input type="date" id="aod" value="${today()}"></label></div>`:''}
  ${!isNew&&d.cls==='A'?`<div class="pv f" style="gap:8px"><div class="h">시가 평가 · 현재 장부가액 ${n0(b)}원</div><div class="two"><label>평가금액<input id="amv" inputmode="numeric" placeholder="비워 두면 반영 안 함"></label><label>평가일<input type="date" id="amd" value="${today()}"></label></div></div>`:''}
  <div data-rx class="f"><label>기본 관리센터<select id="adcc">${optCc(ccOf(d))}</select></label></div>
@@ -1032,7 +1058,7 @@ function accForm(a){const isNew=!a;const d=a||{code:'',name:'',cls:'A',pay:true,
  ['#aob','#amv'].forEach(s=>$(s)&&amtBlur($(s)));
  let icSel=icoOk(d.icon)?d.icon:'';
  $('#aicg').onclick=ev=>{const b=ev.target.closest('[data-ic]');if(!b)return;icSel=b.dataset.ic;$$('#aicg [data-ic]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
- const sync=()=>{const c=$('#acl').value;$$('#af [data-al]').forEach(x=>x.hidden=!(c==='A'||c==='L'));$('#af [data-rx]').hidden=!(c==='X'||c==='R');
+ const sync=()=>{const c=$('#acl').value;$$('#af [data-al]').forEach(x=>x.hidden=!(c==='A'||c==='L'));$('#apn').hidden=c!=='A';$('#af [data-rx]').hidden=!(c==='X'||c==='R');
   if(isNew){const pv=$('#apar').value,po=parentOpts(S.coa,FIRST[c],'계정');if($('#apar').dataset.o!==po){$('#apar').innerHTML=po;$('#apar').dataset.o=po;$('#apar').value=pv&&pv[0]===FIRST[c]?pv:''}
    const par=acct($('#apar').value);if(!$('#acode').dataset.t)$('#acode').value=nextCode(S.coa,FIRST[c],par?.code);
    $('#apay').checked=par?!!par.pay:c==='A'||c==='L';$('#aparty').checked=!!par?.party;if(par&&(c==='R'||c==='X'))$('#adcc').value=ccOf(par);autoIc()}};
@@ -1302,7 +1328,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const m=t.closest('[data-m]');if(m){S.m=m.dataset.m;render();return}
  const cp=t.closest('[data-cardpay]');if(cp){const c=cp.dataset.cardpay;txForm(null,{k:'xfer',amt:nbal(c,agg(null,null)[c]),to:c,pay:mainBank()||'1200',memo:aName(c)+' 대금 납부'});return}
  const cs=t.closest('[data-csv]');if(cs){const es=jeList().filter(e=>cs.dataset.csv==='all'||e.date?.slice(0,7)===S.m).sort(jeSort),s=csv(es);const show=()=>{const ta=$('#csv');ta.hidden=false;ta.value=s;ta.select();toast('자동 복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요.')};try{navigator.clipboard.writeText(s).then(()=>toast(`${rawRows(es).length}행을 복사했어요`),show)}catch{show()}return}
- const act=t.closest('[data-act]');if(act){({pkAdd:pkAdd,codes:codesNew,logout:logout,logoutAll:logoutAll,newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,bud:()=>budForm('acc'),ccbud:()=>budForm('cc'),tagnew:()=>tagBudForm(''),tagbud:()=>tagBudForm(S.tag),tagback:()=>{S.tag='';render()},tx:()=>txForm(),split:()=>txForm(null,{k:'split'}),import:importForm,exportJson:exportForm,importJson:importJsonForm,migrate})[act.dataset.act]?.();return}
+ const act=t.closest('[data-act]');if(act){({pkAdd:pkAdd,codes:codesNew,logout:logout,logoutAll:logoutAll,newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,bud:()=>budForm('acc'),ccbud:()=>budForm('cc'),tagnew:()=>tagBudForm(''),tagbud:()=>tagBudForm(S.tag),tagback:()=>{S.tag='';render()},tx:()=>txForm(),import:importForm,exportJson:exportForm,importJson:importJsonForm,migrate})[act.dataset.act]?.();return}
  const bk=t.closest('[data-book]');if(bk){S.book=bk.dataset.book;ls.set('book',S.book);if(S.view==='books'){ev.preventDefault();rBooks()}}
  const bn=t.closest('#bnav .chip');if(bn){S.book=bn.dataset.b;ls.set('book',S.book);rBooks()}
  const bd=t.closest('[data-bud]');if(bd){S.bud=bd.dataset.bud;ls.set('bud',S.bud);S.tag='';if(S.view==='budget'){ev.preventDefault();render()}}

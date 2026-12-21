@@ -217,7 +217,7 @@ LEFT JOIN accounts a ON a.user_id = ?1 AND a.code = l.account
 GROUP BY t.tag
 ORDER BY last_date DESC;
 
--- name: cc_budget_tree  (?2 ~ ?3 = 기간, ?4 = 개월 수(당월 1, 연 누계 12). 앱의 예산통제 → 관리센터와 같은 계산.
+-- name: cc_budget_tree  (?2 ~ ?3 = 기간, ?4 = 개월 수(당월 1, 연 누계 12). 앱의 예산통제 → 비용중심점과 같은 계산.
 --   센터마다 자기 몫의 예산·실적을 두고, 상위 센터(XY00) = 세부 센터 + 미분류(상위에 바로 기록한 몫).
 --   예산은 기간에 맞춰 바꾼다: 월 예산 × 개월 수, 연 예산 ÷ 12 × 개월 수)
 WITH own AS (

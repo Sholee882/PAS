@@ -254,7 +254,7 @@ function normCc(b, code, prevType) {
   const type = prevType || String(b.type || '');
   if (type !== 'C' && type !== 'P') throw bad('관리센터 유형이 올바르지 않아요.');
   if (!prevType && !CODE4.test(code)) throw bad('센터코드는 네 자리 숫자로 적어 주세요.');
-  if (!prevType && code[0] !== FIRST[type]) throw bad(`${type === 'P' ? '성과센터' : '원가센터'} 코드는 ${FIRST[type]}로 시작해요.`);
+  if (!prevType && code[0] !== FIRST[type]) throw bad(`${type === 'P' ? '책임중심점' : '비용중심점'} 코드는 ${FIRST[type]}로 시작해요.`);
   const name = text(b.name, 30, '센터명').trim();
   if (!name) throw bad('센터명을 적어 주세요.');
   return { code, name, type, closed: bool(b.closed), note: text(b.note, 80, '메모') };

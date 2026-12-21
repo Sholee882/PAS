@@ -17,6 +17,7 @@ DELETE FROM journal_entries;
 DELETE FROM budgets;
 DELETE FROM cc_budgets;
 DELETE FROM tag_budgets;
+DELETE FROM tag_plans;
 DELETE FROM accounts;
 DELETE FROM cost_centers;
 DELETE FROM deleted_rows;

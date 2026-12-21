@@ -201,7 +201,7 @@ GROUP BY src.account, a.name, src.party
 HAVING balance <> 0
 ORDER BY balance DESC;
 
--- name: project_summary  (프로젝트 태그별 기간·전표 수·수익·비용. 앱의 예산통제 → 프로젝트와 같은 계산)
+-- name: project_summary  (프로젝트 태그별 기간·전표 수·수익·비용. 태그 하나씩만 — 하위까지 합치려면 project_rollup)
 WITH t AS (
   SELECT e.id, e.entry_date, j.value AS tag
   FROM journal_entries e, json_each(e.tags) j
@@ -216,6 +216,43 @@ JOIN journal_lines l ON l.entry_id = t.id
 LEFT JOIN accounts a ON a.user_id = ?1 AND a.code = l.account
 GROUP BY t.tag
 ORDER BY last_date DESC;
+
+-- name: cc_budget_tree  (?2 ~ ?3 = 기간, ?4 = 개월 수(당월 1, 연 누계 12). 앱의 예산통제 → 관리센터와 같은 계산.
+--   센터마다 자기 몫의 예산·실적을 두고, 상위 센터(XY00) = 세부 센터 + 미분류(상위에 바로 기록한 몫).
+--   예산은 기간에 맞춰 바꾼다: 월 예산 × 개월 수, 연 예산 ÷ 12 × 개월 수)
+WITH own AS (
+  SELECT c.code,
+         CASE WHEN c.code LIKE '__00' THEN c.code ELSE substr(c.code, 1, 2) || '00' END AS top,
+         COALESCE((SELECT CASE b.per WHEN 'y' THEN b.amount / 12.0 ELSE b.amount END * ?4
+                   FROM cc_budgets b WHERE b.user_id = ?1 AND b.cc = c.code), 0) AS budget,
+         COALESCE((SELECT SUM(CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END)
+                   FROM journal_lines l
+                   JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account AND a.cls = 'X'
+                   WHERE l.user_id = ?1 AND l.cc = c.code AND l.entry_date BETWEEN ?2 AND ?3), 0) AS actual
+  FROM cost_centers c
+  WHERE c.user_id = ?1
+)
+SELECT top,
+       ROUND(SUM(budget)) AS budget,
+       SUM(actual) AS actual,
+       ROUND(SUM(CASE WHEN code = top THEN budget ELSE 0 END)) AS unclassified_budget,
+       SUM(CASE WHEN code = top THEN actual ELSE 0 END) AS unclassified_actual
+FROM own
+GROUP BY top
+HAVING SUM(budget) <> 0 OR SUM(actual) <> 0
+ORDER BY top;
+
+-- name: project_rollup  (?2 = 태그. 하위 프로젝트(?2/…)까지 합친 비용과 총예산. 총예산 = 자기(미분류) + 하위 예산)
+SELECT ?2 AS tag,
+       (SELECT COUNT(DISTINCT e.id) FROM journal_entries e, json_each(e.tags) j
+         WHERE e.user_id = ?1 AND (j.value = ?2 OR substr(j.value, 1, length(?2) + 1) = ?2 || '/')) AS entries,
+       (SELECT SUM(CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END)
+          FROM journal_lines l
+          JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account AND a.cls = 'X'
+         WHERE l.entry_id IN (SELECT e.id FROM journal_entries e, json_each(e.tags) j
+                               WHERE e.user_id = ?1 AND (j.value = ?2 OR substr(j.value, 1, length(?2) + 1) = ?2 || '/'))) AS expense,
+       (SELECT SUM(amount) FROM tag_budgets WHERE user_id = ?1 AND (tag = ?2 OR substr(tag, 1, length(?2) + 1) = ?2 || '/')) AS budget,
+       (SELECT start_date || ' ~ ' || end_date FROM tag_plans WHERE user_id = ?1 AND tag = ?2) AS plan;
 
 -- name: project_by_account  (?2 = 태그. 프로젝트 비용을 계정별로)
 SELECT l.account, a.name, SUM(CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END) AS expense

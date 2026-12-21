@@ -23,9 +23,10 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
        ├─ journal_entries (전표 헤더) PK id, UNIQUE (user_id, entry_no)
        │    └─ journal_lines (전표 행) PK (entry_id, line_no)
        │          FK → accounts, cost_centers
-       ├─ budgets (계정별 월 예산)    PK (user_id, account)
-       ├─ cc_budgets (관리센터별 월 예산) PK (user_id, cc)
+       ├─ budgets (계정별 월 예산, 지금 화면은 쓰지 않음) PK (user_id, account)
+       ├─ cc_budgets (관리센터별 예산, per = 'm' 월 · 'y' 연) PK (user_id, cc)
        ├─ tag_budgets (프로젝트 총예산) PK (user_id, tag)
+       ├─ tag_plans (프로젝트 일정: 시작·끝 날짜) PK (user_id, tag)
        ├─ period_closes (월마감 이력)   PK (user_id, period)
        │    └─ period_balances (마감 잔액) PK (user_id, period, account, cc, party)
        └─ audit_log (변경 이력)
@@ -43,7 +44,8 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
 | 코드에 박힌 기본 계정·센터 | 가입할 때 `seed.sql`로 사용자별 생성 |
 | `cc/{code}` | `cost_centers` |
 | `meta/settings.budgets` / `.ccBudgets` / `.tagBudgets` | `budgets` / `cc_budgets` / `tag_budgets` |
-| `je.tags` (프로젝트 태그, `#` 없이) | `journal_entries.tags` (JSON 배열) |
+| `meta/settings.ccPer` (`{코드: 'y'}`, 연 예산만) / `.tagPlans` (`{태그: [시작, 끝]}`) | `cc_budgets.per` / `tag_plans` |
+| `je.tags` (프로젝트 태그, `#` 없이, 하위는 `여행/제주`) | `journal_entries.tags` (JSON 배열) |
 | `close/{YYYY-MM}` 문서 (마감월, 행 수, 차변·대변 합계, 계정별 당월 발생액) | `period_closes` 1행. `period_balances`는 옮길 때 `close_period_balances`를 첫 달부터 다시 실행해 만든다. |
 | `je.kind='rev'`, `je.rev` (원 전표 id) | `kind='rev'`, `reverses_id` |
 

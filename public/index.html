@@ -277,14 +277,27 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0 0 0 auto}
 .bwrap>.col{gap:16px}.bwrap>.card{grid-column:auto}
 @media(max-width:1100px){.bwrap{grid-template-columns:minmax(0,1fr)}.btree{display:none}}
 .btree{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:16px 10px}.btree h2{padding:0 8px;margin-bottom:8px}.btree .note{padding:0 8px}
-.trw{display:flex;align-items:center;border-radius:var(--r-sm);padding-left:calc(var(--d)*14px)}
-.trw.cur{background:var(--soft)}
 .tcar{flex:none;width:28px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:6px}
 span.tcar{cursor:default}
 .tcar .chev{width:16px;height:16px;transform:rotate(-90deg)}.tcar[aria-expanded=true] .chev{transform:none}
-.tn{flex:1;min-width:0;min-height:44px;border:0;background:none;padding:6px 8px 6px 2px;text-align:left;cursor:pointer;display:grid;gap:5px;border-radius:var(--r-sm)}
-.tn .tl{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-sm)}.tn .tl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tn .tl b{font-weight:600;color:var(--mute);flex:none}
-.trw.cur .tn .tl span{font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.exhd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 0 8px;margin-bottom:8px}.btree .exhd h2{margin:0;padding:0}
+.exbt{display:flex;gap:2px}.exbb{width:32px;height:32px;border:0;background:none;border-radius:6px;display:grid;place-items:center;cursor:pointer;color:var(--mute)}.exbb:hover{background:var(--soft);color:var(--ink)}
+.exbb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ext,.ext ul{list-style:none;margin:0;padding:0}.ext ul{margin-left:10px;padding-left:4px;border-left:1px solid var(--line)}
+.ext li:focus-visible{outline:none}.ext li:focus-visible>.exr{outline:2px solid var(--acc);outline-offset:-2px}
+.exr{display:flex;align-items:center;height:32px;border-radius:6px;padding-right:6px}.exr:hover{background:var(--soft)}.exr.cur{background:light-dark(#ebe6df,#37322d)}
+.exc{flex:none;width:22px;height:32px;display:grid;place-items:center;cursor:pointer;color:var(--mute);border-radius:6px}.exc:empty{cursor:default}.exc:not(:empty):hover{color:var(--ink)}
+.exc .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;transform:rotate(-90deg);transition:transform .12s}li[aria-expanded=true]>.exr .chev{transform:none}
+.exn{flex:1;display:flex;align-items:center;gap:7px;height:100%;cursor:pointer;min-width:0}
+.exi{flex:none;width:17px;height:17px;fill:none;stroke:var(--mute);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.exr.cur .exi{stroke:var(--ink)}
+.exl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm)}.exr.cur .exl{font-weight:700}.exr.dim .exl{color:var(--mute)}
+.exm{flex:none;width:30px}.exm .bl{height:4px;border-radius:2px}.exm .bl .bz,.exm .bl i{border-radius:2px}.exm .bl s{top:-2px;bottom:-2px}
+.exv{flex:none;min-width:36px;text-align:right;font-size:var(--fs-xs);font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}.exv.over{color:light-dark(#9f2a14,#ff9c86)}.exv.fast{color:light-dark(#7a4a00,#f3c56b)}
+.bsum,.pjd{scroll-margin-top:16px}
+@media(min-width:1101px){.pjw .pjd>.s7,.pjw .pjd>.s5{grid-column:span 12}.pjw .s7 .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pjw .pjt{min-width:600px}.pjw .pjt th:nth-child(2),.pjw .pjt td:nth-child(2),.pjw .pjt th:nth-child(3),.pjw .pjt td:nth-child(3){display:none}.pjw .pjt .pjn em.mo{display:block}.pjw .pjt th:nth-child(1){width:34%!important}.pjw .pjt th:nth-child(4){width:18%!important}.pjw .pjt th:nth-child(5){width:14%!important}.pjw .pjt th:nth-child(6){width:34%!important}.pjw .tlh span{font-size:var(--fs-xs)}}.pjt em.mo span{white-space:nowrap}
+.bwrap>.col{container-type:inline-size}@container (max-width:620px){.bwrap .kpis.bk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bl{position:relative;display:block;height:6px;border-radius:3px;background:var(--soft)}
 .bl .bz{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:light-dark(#e2ddd6,#3a3531)}
 .bl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ink)}
@@ -1022,11 +1035,38 @@ const bTop=k=>k==='*'||k==='-'?'':k.endsWith('~')?k.slice(0,-1):pcode(k)&&S.cc.h
 function rBudget(){if(!['cc','mgmt','tag'].includes(S.bud))S.bud='cc';$$('#unav .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.u===S.bud));
  $('#budg').innerHTML=S.bud==='mgmt'?mgmtHtml():S.bud==='tag'?pjHtml():ccBudHtml()}
 
-function bTree(c){const y=S.cper==='y',p=bPer().pace,anc=bAnc(S.bs),out=[];
- const add=(k,d)=>{const ks=k==='*'||isCcGrp(k)?bKids(k,c):[],open=k==='*'||S.bopen.has(k)||anc.includes(k),b=bBud(k,y),a=bSum(c,k),cur=S.bs===k;
-  out.push(`<div class="trw${cur?' cur':''}" style="--d:${d}">${ks.length&&k!=='*'?`<button type="button" class="tcar" data-bop="${esc(k)}" aria-expanded="${open}" aria-label="${esc(bName(k))} 하위 ${open?'접기':'펼치기'}">${CHEV}</button>`:'<span class="tcar"></span>'}<button type="button" class="tn" data-bsc="${esc(k)}"${cur?' aria-current="true"':''}><span class="tl"><span>${esc(bName(k))}</span><b>${b?pct(a,b):short(a)}</b></span>${bBul(b,a,p)}</button></div>`);
-  if(open)for(const x of ks)add(x,d+1)};
- add('*',0);return out.join('')}
+// 탐색기 트리: 폴더처럼 계층마다 펼치고 접는다. w = 'b' 비용중심점, 'p' 프로젝트
+const XIC={fc:'<path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2h7.4a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+ fo:'<path d="M3.5 16.5v-9a2 2 0 0 1 2-2h3.6l2 2h6.4a2 2 0 0 1 2 2v1.5"/><path d="M3.6 17.6 6 12.2a1.6 1.6 0 0 1 1.5-1h12.6a1 1 0 0 1 .9 1.4l-2.3 5.2a2 2 0 0 1-1.8 1.2H5.4a2 2 0 0 1-1.8-1.4z"/>',
+ lf:'<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/>',un:'<path d="M4 13.5h4.5l1.5 2h4l1.5-2H20"/><path d="M4 13.5 6.5 6h11l2.5 7.5V19H4z"/>',
+ no:'<circle cx="12" cy="12" r="7.5" stroke-dasharray="2.6 2.6"/>',rt:'<path d="m12 4 8 4-8 4-8-4z"/><path d="m4 12 8 4 8-4"/><path d="m4 16 8 4 8-4"/>',
+ tg:'<path d="M9.5 4 7.5 20M16.5 4l-2 16M5 9h15M4 15h15"/>',ea:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',ca:'<path d="m7 20 5-5 5 5M7 4l5 5 5-5"/>'};
+const xIco=(i,c='exi')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${XIC[i]}</svg>`;
+// nd(k) → {name, kids, open, ic, b, a, p, st, dim}. 고른 항목만 tabindex 0(로빙 포커스)
+function xTree(w,label,roots,nd,cur){let n=0;const sel=w==='b'?'bsc':'tag',op=w==='b'?'bop':'pjop';
+ const it=(k,lv)=>{const o=nd(k),id=`x${w}${n++}`,ks=o.kids.length,on=k===cur,hot=o.st==='over'?'over':o.st==='fast'||o.st==='near'?'fast':'',sr=[hot?BST[o.st]:'',o.dim?'완료':''].filter(Boolean).join(', ');
+  return `<li role="treeitem" data-xk="${esc(k)}" aria-level="${lv}" aria-labelledby="${id}"${ks?` aria-expanded="${!!o.open}"`:''}${on?' aria-selected="true"':''} tabindex="${on?0:-1}"><div class="exr${on?' cur':''}${o.dim?' dim':''}">${ks?`<span class="exc" data-${op}="${esc(k)}">${CHEV}</span>`:'<span class="exc"></span>'}<span class="exn" id="${id}" data-${sel}="${esc(k)}">${xIco(o.ic==='rt'?'rt':ks?(o.open?'fo':'fc'):o.ic)}<span class="exl">${esc(o.name)}</span><span class="exm">${bBul(o.b,o.a,o.p)}</span><b class="exv${hot?' '+hot:''}">${o.b?pct(o.a,o.b):o.a?short(o.a):'–'}${sr?`<span class="vh">, ${sr}</span>`:''}</b></span></div>${ks&&o.open?`<ul role="group">${o.kids.map(x=>it(x,lv+1)).join('')}</ul>`:''}</li>`};
+ const h=roots.map(k=>it(k,1)).join('');
+ return `<ul role="tree" class="ext" data-xt="${w}" aria-label="${esc(label)}">${h.includes('tabindex="0"')?h:h.replace('tabindex="-1"','tabindex="0"')}</ul>`}
+const xHead=(t,w)=>`<div class="exhd"><h2>${t}</h2><span class="exbt"><button type="button" class="exbb" data-xall="${w}1" aria-label="${t} 모두 펼치기" title="모두 펼치기">${xIco('ea','')}</button><button type="button" class="exbb" data-xall="${w}0" aria-label="${t} 모두 접기" title="모두 접기">${xIco('ca','')}</button></span></div>`;
+// 펼침 상태: bopen에 든 센터는 펼침, '*'가 들어 있으면 전체를 접음. 고른 범위의 상위는 늘 펼친다
+const bOpen=k=>(k==='*'?!S.bopen.has('*'):S.bopen.has(k))||bAnc(S.bs||'*').includes(k);
+const pjOpen=t=>S.pjopen.has(t)||!!S.tag&&S.tag.startsWith(t+'/');
+function bSel(k){S.bs=k;for(const a of bAnc(k))a==='*'?S.bopen.delete('*'):S.bopen.add(a);ls.set('bs',k);ls.set('bopen',[...S.bopen])}
+function pjSel(t){S.tag=t;for(let p=tagPar(t);p;p=tagPar(p))S.pjopen.add(p);ls.set('pjopen',[...S.pjopen])}
+// 보이는 상태를 뒤집는다. 고른 항목의 상위를 접으면 그 상위를 고른다
+function xTog(w,k){if(w==='b'){const o=bOpen(k);if(k==='*')o?S.bopen.add(k):S.bopen.delete(k);else o?S.bopen.delete(k):S.bopen.add(k);ls.set('bopen',[...S.bopen]);if(o&&bAnc(S.bs).includes(k))bSel(k)}
+ else{const o=pjOpen(k);o?S.pjopen.delete(k):S.pjopen.add(k);ls.set('pjopen',[...S.pjopen]);if(o&&S.tag.startsWith(k+'/'))S.tag=k}}
+function xAll(w,on){if(w==='b'){S.bopen.clear();if(on)for(const k of S.cc.keys())if(isCcGrp(k))S.bopen.add(k);ls.set('bopen',[...S.bopen])}
+ else{S.pjopen.clear();if(on)for(const[t,o]of pjData())if(o.kids.length)S.pjopen.add(t);ls.set('pjopen',[...S.pjopen])}}
+const xFocus=(w,k)=>{const tr=$(`.ext[data-xt="${w}"]`),n=tr&&[...tr.querySelectorAll('[role=treeitem]')].find(x=>x.dataset.xk===k);if(!n)return;tr.querySelectorAll('[tabindex="0"]').forEach(x=>x.tabIndex=-1);n.tabIndex=0;n.focus({preventScroll:true})};
+const xRe=t=>{const i=t.closest('.ext [role=treeitem]');if(i)xFocus(i.closest('.ext').dataset.xt,i.dataset.xk)};
+// 데스크톱에서 오른쪽 첫 카드가 화면 위로 지나갔으면 보이게 올린다
+const xTop=q=>{const e=$('#v-budget '+q);if(e&&e.getBoundingClientRect().top<0)e.scrollIntoView({block:'start'})};
+const WIDE=matchMedia('(min-width:1101px)');WIDE.addEventListener('change',()=>{if(S.view==='budget'&&S.bud==='tag')render()});
+function bTree(c){const y=S.cper==='y',p=bPer().pace;
+ return xTree('b','비용중심점 범위',['*'],k=>{const b=bBud(k,y),a=bSum(c,k);return{name:bName(k),kids:k==='*'||isCcGrp(k)?bKids(k,c):[],open:bOpen(k),ic:k==='*'?'rt':k==='-'?'no':k.endsWith('~')?'un':'lf',b,a,p,st:bSt(b,a,p)}},S.bs||'*')}
+function pjTree(N,roots){return xTree('p','프로젝트',roots,t=>{const o=N.get(t),pg=pjProg(o);return{name:tagLeaf(t),kids:o.kids,open:pjOpen(t),ic:'tg',b:o.B,a:o.X,p:0,st:pjSt(o,pg),dim:pg.s==='done'}},S.tag)}
 
 function ccBudHtml(){const P=bPer(),y=P.y,p=P.pace,{c,ca}=ccAgg(P.from,P.to,S.bproj);
  let k=S.bs||'*';if(k!=='*'&&k!=='-'&&!(k.endsWith('~')?S.cc.has(k.slice(0,-1)):S.cc.has(k)||c[k]))k=S.bs='*';
@@ -1051,7 +1091,7 @@ function ccBudHtml(){const P=bPer(),y=P.y,p=P.pace,{c,ca}=ccAgg(P.from,P.to,S.bp
   ${(b&&p>0&&p<1)||pj?`<p class="note bcap">${b&&p>0&&p<1?'예상 = 지금까지 실적 + 남은 기간 예산. ':''}${pj?(S.bproj?`프로젝트 비용 ${won(pj)} 포함.`:`프로젝트 비용 ${won(pj)}은 빼고 봤어요.`):''}</p>`:''}</div>`;
  return `<div class="bctl"><span class="chips" role="group" aria-label="기간"><button class="chip" data-cper="m" aria-pressed="${!y}">당월</button><button class="chip" data-cper="y" aria-pressed="${y}">연 누계</button></span>
   <button type="button" class="sw" role="switch" aria-checked="${S.bproj}" data-bproj><i aria-hidden="true"></i>프로젝트 비용 포함</button></div>
- <div class="bwrap"><section class="card btree" aria-label="관리센터 범위"><h2>범위 <small>${p>0&&p<1?`세로선 = 기간 경과 ${Math.round(p*100)}%`:esc(P.label)}</small></h2>${bTree(c)}<p class="note">상위 = 하위 센터 + 미분류(상위 센터에 바로 기록한 비용). 이름을 누르면 오른쪽이 그 범위로 바뀌어요.</p></section>
+ <div class="bwrap"><section class="card btree" aria-label="비용중심점 탐색">${xHead('범위','b')}${bTree(c)}<p class="note">상위 = 하위 센터 + 미분류(상위 센터에 바로 기록한 비용)${p>0&&p<1?`. 막대의 세로선은 기간 경과 ${Math.round(p*100)}%`:''}.</p></section>
  <div class="col">${sum}${bComp(k,c,kids,y,p)}${bAcc(k,ca,kids,P)}${bTrend(k,P)}</div></div>`}
 
 function bComp(k,c,kids,y,p){if(!kids.length)return '';let ci=0;
@@ -1132,8 +1172,8 @@ const pjPace=o=>{const pl=o.span,td=today();if(!pl)return 0;return td<pl[0]?0:td
 const tperIn=d=>S.tper==='all'||(S.tper==='y'?d.slice(0,4)===S.m.slice(0,4)&&d.slice(0,7)<=S.m:d.slice(0,7)===S.m);
 const tperLabel=()=>S.tper==='all'?'전체 기간':S.tper==='y'?`${S.m.slice(0,4)}년 1~${Number(S.m.slice(5))}월`:mLabel(S.m);
 // 기간 축: 월 경계로 맞추고 최소 3개월
-function pjAxis(lo,hi){lo=lo.slice(0,7)+'-01';hi=mEnd(hi.slice(0,7));if(dDiff(lo,hi)<89)hi=mEnd(addM(lo.slice(0,7),2));const span=dDiff(lo,hi)+1,L=d=>Math.max(0,Math.min(100,dDiff(lo,d)/span*100)),W=(a,b)=>Math.max(.6,(dDiff(a,b)+1)/span*100);
- const ms=[];for(let ym=lo.slice(0,7);ym<=hi.slice(0,7);ym=addM(ym,1))ms.push(ym);const every=Math.ceil(ms.length/8);
+function pjAxis(lo,hi,n=8){lo=lo.slice(0,7)+'-01';hi=mEnd(hi.slice(0,7));if(dDiff(lo,hi)<89)hi=mEnd(addM(lo.slice(0,7),2));const span=dDiff(lo,hi)+1,L=d=>Math.max(0,Math.min(100,dDiff(lo,d)/span*100)),W=(a,b)=>Math.max(.6,(dDiff(a,b)+1)/span*100);
+ const ms=[];for(let ym=lo.slice(0,7);ym<=hi.slice(0,7);ym=addM(ym,1))ms.push(ym);const every=Math.ceil(ms.length/n);
  return{lo,hi,L,W,ticks:ms.map((ym,i)=>({ym,x:L(ym+'-01'),lab:i%every?'':(i&&ym.slice(5)!=='01'?Number(ym.slice(5))+'월':ym.slice(2,4)+'.'+Number(ym.slice(5))+'월')}))}}
 const f2=x=>x.toFixed(2)+'%';
 
@@ -1144,15 +1184,16 @@ function pjHtml(){const N=pjData(),roots=ix().pjRoots,td=today();
  const anc=[];for(let p=tagPar(S.tag);p;p=tagPar(p))anc.push(p);
  const vis=[];const walk=(t,d)=>{vis.push([t,d]);const o=N.get(t);if(o.kids.length&&(S.pjopen.has(t)||anc.includes(t)))for(const k of o.kids)walk(k,d+1)};roots.forEach(t=>walk(t,0));
  let lo=td,hi=td;for(const[t]of vis){const o=N.get(t);for(const d of[o.first,o.last,o.span?.[0],o.span?.[1]])if(d){if(d<lo)lo=d;if(d>hi)hi=d}}
- const A=pjAxis(lo,hi),tdx=f2(A.L(td));
- const row=([t,d])=>{const o=N.get(t),pg=pjProg(o),st=pjSt(o,pg),open=S.pjopen.has(t)||anc.includes(t),sel=S.tag===t;
+ const A=pjAxis(lo,hi,WIDE.matches?5:8),tdx=f2(A.L(td));
+ const row=([t,d])=>{const o=N.get(t),pg=pjProg(o),st=pjSt(o,pg),open=pjOpen(t),sel=S.tag===t;
   const dates=o.kids.length?[]:[...new Set(o.es.map(e=>e.date))].slice(0,60);
-  return `<tr class="click${sel?' pjsel':''}" data-tag="${esc(t)}" tabindex="0"${sel?' aria-current="true"':''}><td><span class="pjn" style="--d:${d}">${o.kids.length?`<button type="button" class="tcar" data-pjop="${esc(t)}" aria-expanded="${open}" aria-label="#${esc(t)} 하위 ${open?'접기':'펼치기'}">${CHEV}</button>`:'<span class="tcar"></span>'}<span><b>${esc(d?tagLeaf(t):'#'+t)}</b><em>${o.n?`전표 ${o.n}건`:'전표 없음'}${o.kids.length?` · 하위 ${o.kids.length}개`:''}</em><em class="mo">${n0(o.X)}${o.B?' / '+n0(o.B):''}원</em></span></span></td>
+  return `<tr class="click${sel?' pjsel':''}" data-tag="${esc(t)}" tabindex="0"${sel?' aria-current="true"':''}><td><span class="pjn" style="--d:${d}">${o.kids.length?`<button type="button" class="tcar" data-pjop="${esc(t)}" aria-expanded="${open}" aria-label="#${esc(t)} 하위 ${open?'접기':'펼치기'}">${CHEV}</button>`:'<span class="tcar"></span>'}<span><b>${esc(d?tagLeaf(t):'#'+t)}</b><em>${o.n?`전표 ${o.n}건`:'전표 없음'}${o.kids.length?` · 하위 ${o.kids.length}개`:''}</em><em class="mo"><span>${n0(o.X)}${o.B?' /':'원'}</span>${o.B?` <span>${n0(o.B)}원</span>`:''}</em></span></span></td>
   <td class="r">${o.B?n0(o.B):'–'}</td><td class="r">${n0(o.X)}</td><td><span class="mbx">${bBul(o.B,o.X,0)}<b>${pct(o.X,o.B)}</b></span>${st&&st!=='ok'?`<div class="stl">${stChip(st)}</div>`:''}</td><td><span class="pg ${pg.s}">${esc(pg.t)}</span></td>
   <td class="tlx"><div class="tlc">${A.ticks.map(k=>`<s style="left:${f2(k.x)}"></s>`).join('')}${o.span?`<span class="tpl" style="left:${f2(A.L(o.span[0]))};width:${f2(A.W(o.span[0],o.span[1]))}" title="${esc('일정 '+md(o.span[0])+'~'+md(o.span[1]))}"></span>`:''}${o.n?`<span class="tsp${o.kids.length?' g':''}" style="left:${f2(A.L(o.first))};width:${f2(A.W(o.first,o.last))}"></span>`:''}${dates.map(x=>`<i style="left:${f2(A.L(x))}"></i>`).join('')}<u style="left:${tdx}"></u></div></td></tr>`};
- const board=`<div class="card"><h2>프로젝트 보드 <small>예산·지출은 전체 기간 · 눌러서 자세히</small></h2><div class="scroll"><table class="led pjt"><thead><tr><th style="width:23%">프로젝트</th><th class="r" style="width:10%">예산</th><th class="r" style="width:10%">지출</th><th style="width:15%">집행률</th><th style="width:11%">진행</th><th class="tlx" style="width:31%"><div class="tlh">${A.ticks.filter(k=>k.lab).map(k=>`<span style="left:${f2(k.x)}">${k.lab}</span>`).join('')}</div></th></tr></thead><tbody>${vis.map(row).join('')}</tbody></table></div>
+ const board=`<div class="card pjb"><h2>프로젝트 보드 <small>예산·지출은 전체 기간 · 눌러서 자세히</small></h2><div class="scroll"><table class="led pjt"><thead><tr><th style="width:23%">프로젝트</th><th class="r" style="width:10%">예산</th><th class="r" style="width:10%">지출</th><th style="width:15%">집행률</th><th style="width:11%">진행</th><th class="tlx" style="width:31%"><div class="tlh">${A.ticks.filter(k=>k.lab).map(k=>`<span style="left:${f2(k.x)}">${k.lab}</span>`).join('')}</div></th></tr></thead><tbody>${vis.map(row).join('')}</tbody></table></div>
   <div class="legend"><span><i class="lpl"></i>계획한 일정</span><span><i class="ltsp"></i>첫 지출 ~ 마지막 지출</span><span><i class="ldot"></i>지출한 날</span><span><i class="lp" style="background:var(--acc)"></i>오늘</span></div></div>`;
- return ctl+board+(S.tag?pjDetail(N,S.tag):'')}
+ const tree=`<section class="card btree" aria-label="프로젝트 탐색">${xHead('프로젝트','p')}${pjTree(N,roots)}<p class="note">여행/제주처럼 / 로 나누면 하위 프로젝트가 돼요. 상위 = 하위 + 미분류.</p></section>`,det=S.tag?pjDetail(N,S.tag):'';
+ return ctl+`<div class="bwrap pjw">${tree}<div class="col">${WIDE.matches?det+board:board+det}</div></div>`}
 
 function pjDetail(N,t){const o=N.get(t),pg=pjProg(o),st=pjSt(o,pg),pp=pjPace(o),rem=o.B-o.X,td=today();
  const anc=[];for(let p=tagPar(t);p;p=tagPar(p))anc.unshift(p);const par=tagPar(t),sib=par?N.get(par).kids:ix().pjRoots;
@@ -1447,7 +1488,7 @@ function tagBudForm(t0){const cf=cfg(),N=pjData(),o=t0?N.get(t0):null,kb=o?o.B-o
  <div class="acts">${t0&&(cf.tagBudgets[t0]||cf.tagPlans[t0])?'<button type="button" class="btn danger" id="tbdel">예산·일정 지우기</button>':''}<span class="sp"></span><button type="button" class="btn ghost" id="tbcx">취소</button><button class="btn pri">저장</button></div></form>`);
  amtBlur($('#tba'));$('#tbcx').onclick=close;
  const put=guard(async(t,v,p)=>{const nb={...cf.tagBudgets},np={...cf.tagPlans};if(v)nb[t]=v;else delete nb[t];if(p)np[t]=p;else delete np[t];
-  if(await saveCfg({tagBudgets:nb,tagPlans:np})){close();toast(v||p?`#${t} 저장했어요`:`#${t} 예산·일정을 지웠어요`);S.tag=t;S.bud='tag';render()}});
+  if(await saveCfg({tagBudgets:nb,tagPlans:np})){close();toast(v||p?`#${t} 저장했어요`:`#${t} 예산·일정을 지웠어요`);pjSel(t);S.bud='tag';render()}});
  if($('#tbdel'))$('#tbdel').onclick=()=>put(t0,0,null);
  $('#tbf').onsubmit=ev=>{ev.preventDefault();const err=$('#tberr');let t=t0;
   if(!t){const raw=$('#tbt').value,ts=tagSplit(raw);if(ts.length!==1||tagErr(raw)){err.textContent='태그를 하나만, 공백 없이 30자까지 적어 주세요. 계층은 여행/오사카처럼 / 로 나눠요.';return}t=ts[0]}
@@ -1661,13 +1702,14 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const pr=t.closest('[data-pkren]');if(pr){pkRen(pr.dataset.pkren);return}
  const cl=t.closest('[data-close]');if(cl){closeForm(cl.dataset.close);return}
  const ro=t.closest('[data-reopen]');if(ro){reopenForm(ro.dataset.reopen);return}
- const pjo=t.closest('[data-pjop]');if(pjo){const k=pjo.dataset.pjop;S.pjopen.has(k)?S.pjopen.delete(k):S.pjopen.add(k);ls.set('pjopen',[...S.pjopen]);if(!S.pjopen.has(k)&&S.tag.startsWith(k+'/'))S.tag=k;render();return}
- const bsc=t.closest('[data-bsc]');if(bsc){S.bs=bsc.dataset.bsc;ls.set('bs',S.bs);render();if(innerWidth<=1100)$('#v-budget').scrollIntoView({block:'start'});return}
- const bop=t.closest('[data-bop]');if(bop){const k=bop.dataset.bop;S.bopen.has(k)?S.bopen.delete(k):S.bopen.add(k);ls.set('bopen',[...S.bopen]);if(!S.bopen.has(k)&&bAnc(S.bs).includes(k)){S.bs=k;ls.set('bs',k)}render();return}
+ const pjo=t.closest('[data-pjop]');if(pjo){xTog('p',pjo.dataset.pjop);render();xRe(t);return}
+ const xa=t.closest('[data-xall]');if(xa){const v=xa.dataset.xall;xAll(v[0],v[1]==='1');render();$(`[data-xall="${v}"]`)?.focus();return}
+ const bsc=t.closest('[data-bsc]');if(bsc){bSel(bsc.dataset.bsc);render();if(!WIDE.matches)$('#v-budget').scrollIntoView({block:'start'});else{xTop('.bsum');xRe(t)}return}
+ const bop=t.closest('[data-bop]');if(bop){xTog('b',bop.dataset.bop);render();xRe(t);return}
  const bvw=t.closest('[data-bview]');if(bvw){S.bview=bvw.dataset.bview;ls.set('bview',S.bview);render();return}
  const bpj=t.closest('[data-bproj]');if(bpj){S.bproj=!S.bproj;ls.set('bproj',S.bproj);render();return}
  const tpr=t.closest('[data-tper]');if(tpr){S.tper=tpr.dataset.tper;render();return}
- const tgo=t.closest('[data-tag]');if(tgo){S.tag=tgo.dataset.tag;S.bud='tag';ls.set('bud','tag');if(!$('#ov').hidden)close();if(S.view!=='budget')location.hash='budget';else{const inD=!!tgo.closest('.pjd');render();if(!inD)window.scrollTo(0,0)}return}
+ const tgo=t.closest('[data-tag]');if(tgo){pjSel(tgo.dataset.tag);S.bud='tag';ls.set('bud','tag');if(!$('#ov').hidden)close();if(S.view!=='budget')location.hash='budget';else{const inD=!!tgo.closest('.pjd');render();if(WIDE.matches){xTop('.pjd');xRe(t)}else if(!inD)window.scrollTo(0,0)}return}
  const cg=t.closest('[data-ccgo]');if(cg){S.fc=cg.dataset.ccgo;S.ft='all';$$('#ft .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t==='all'));location.hash='entries';return}
  const ccr=t.closest('[data-cc]');if(ccr){const c=S.cc.get(ccr.dataset.cc);if(c)ccForm(c);return}
  const cp_=t.closest('[data-cper]');if(cp_){S.cper=cp_.dataset.cper;render();return}
@@ -1680,7 +1722,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const act=t.closest('[data-act]');if(act){({pkAdd:pkAdd,codes:codesNew,logout:logout,logoutAll:logoutAll,newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,ccbud:()=>budForm(bTop(S.bs)),tagnew:()=>tagBudForm(''),tagbud:()=>tagBudForm(S.tag),tx:()=>txForm(),import:importForm,exportJson:exportForm,importJson:importJsonForm,migrate})[act.dataset.act]?.();return}
  const bk=t.closest('[data-book]');if(bk){S.book=bk.dataset.book;ls.set('book',S.book);if(S.view==='books'){ev.preventDefault();rBooks()}}
  const bn=t.closest('#bnav .chip');if(bn){S.book=bn.dataset.b;ls.set('book',S.book);rBooks()}
- const bd=t.closest('[data-bud]');if(bd){S.bud=bd.dataset.bud;ls.set('bud',S.bud);if(bd.dataset.bsc!==undefined){S.bs=bd.dataset.bsc;ls.set('bs',S.bs)}if(S.view==='budget'){ev.preventDefault();render()}}
+ const bd=t.closest('[data-bud]');if(bd){S.bud=bd.dataset.bud;ls.set('bud',S.bud);if(bd.dataset.bsc!==undefined)bSel(bd.dataset.bsc);if(S.view==='budget'){ev.preventDefault();render()}}
  const un=t.closest('#unav .chip');if(un){S.bud=un.dataset.u;ls.set('bud',S.bud);render()}
 });
 document.addEventListener('keydown',ev=>{const m=ev.target.closest?.('.cmenu');
@@ -1690,6 +1732,15 @@ document.addEventListener('keydown',ev=>{const m=ev.target.closest?.('.cmenu');
   else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();ddClose(m,true)}else if(ev.key==='Tab')ddClose(m);return}
  if(ev.target.matches?.('[data-cdd]')&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();ddOpen(ev.target)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const r=ev.target.closest?.('tr[data-acc],tr[data-cc],tr[data-bsc],tr[data-tag],.arow,.jc,.pjr');if(r&&r===ev.target)r.click()}});
+// 탐색기 키보드: ↑↓ 이동, → 펼치기·첫 하위, ← 접기·상위, Home/End, Enter·Space 고르기
+document.addEventListener('keydown',ev=>{const li=ev.target.closest?.('.ext [role=treeitem]');if(!li||li!==ev.target||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+ const tr=li.closest('.ext'),w=tr.dataset.xt,k=li.dataset.xk,ex=li.getAttribute('aria-expanded'),all=[...tr.querySelectorAll('[role=treeitem]')],i=all.indexOf(li);
+ const go=x=>{if(!x)return;li.tabIndex=-1;x.tabIndex=0;x.focus()},tog=()=>{xTog(w,k);render();xFocus(w,k)};
+ switch(ev.key){case'ArrowDown':go(all[i+1]);break;case'ArrowUp':go(all[i-1]);break;case'Home':go(all[0]);break;case'End':go(all[all.length-1]);break;
+  case'ArrowRight':if(ex==='false')tog();else if(ex==='true')go(li.querySelector('[role=group]>[role=treeitem]'));break;
+  case'ArrowLeft':if(ex==='true')tog();else go(li.parentElement.closest('[role=treeitem]'));break;
+  case'Enter':case' ':li.querySelector('.exn').click();break;default:return}
+ ev.preventDefault()});
 $('#mPrev').onclick=()=>{S.m=addM(S.m,-1);render()};$('#mNext').onclick=()=>{S.m=addM(S.m,1);render()};
 $('#addTop').onclick=()=>txForm();$('#fab').onclick=()=>txForm();$('#addJe').onclick=()=>jeForm();$('#addJe2').onclick=()=>jeForm();
 $('#q').oninput=ev=>{S.q=ev.target.value;rTx()};

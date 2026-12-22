@@ -27,6 +27,7 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
        ├─ cc_budgets (관리센터별 예산, per = 'm' 월 · 'y' 연) PK (user_id, cc)
        ├─ tag_budgets (프로젝트 총예산) PK (user_id, tag)
        ├─ tag_plans (프로젝트 일정: 시작·끝 날짜) PK (user_id, tag)
+       ├─ cc_assign (비용중심점 → 책임중심점 배정, owner NULL = 배정 안 함) PK (user_id, cc)
        ├─ period_closes (월마감 이력)   PK (user_id, period)
        │    └─ period_balances (마감 잔액) PK (user_id, period, account, cc, party)
        └─ audit_log (변경 이력)
@@ -45,6 +46,7 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
 | `cc/{code}` | `cost_centers` |
 | `meta/settings.budgets` / `.ccBudgets` / `.tagBudgets` | `budgets` / `cc_budgets` / `tag_budgets` |
 | `meta/settings.ccPer` (`{코드: 'y'}`, 연 예산만) / `.tagPlans` (`{태그: [시작, 끝]}`) | `cc_budgets.per` / `tag_plans` |
+| `meta/settings.ccAssign` (`{비용중심점: 책임중심점 \| '-'}`, 하위는 없으면 상위를 따름) | `cc_assign` (`'-'` ↔ `owner` NULL) |
 | `je.tags` (프로젝트 태그, `#` 없이, 하위는 `여행/제주`) | `journal_entries.tags` (JSON 배열) |
 | `close/{YYYY-MM}` 문서 (마감월, 행 수, 차변·대변 합계, 계정별 당월 발생액) | `period_closes` 1행. `period_balances`는 옮길 때 `close_period_balances`를 첫 달부터 다시 실행해 만든다. |
 | `je.kind='rev'`, `je.rev` (원 전표 id) | `kind='rev'`, `reverses_id` |
@@ -107,7 +109,7 @@ await env.DB.batch([
 |---|---|
 | `open_entries` | 마지막 마감 이후 전표만 (앱 시작 시) |
 | `trial_balance_snap` | 기준일 직전 마감월의 스냅샷 + 그 이후 분개 |
-| `pl_by_month` | 마감월은 스냅샷 발생액, 미마감월은 분개. 손익계산서(월·연누계), 관리손익, 12개월 추이를 모두 여기서 합산한다. |
+| `pl_by_month` | 마감월은 스냅샷 발생액, 미마감월은 분개. 손익계산서(월·연누계), 성과평가(관리센터 손익), 12개월 추이를 모두 여기서 합산한다. |
 | `net_worth_by_month` | 마감월 월말 자산·부채 (순자산 추이) |
 | `party_balances_snap` | 마지막 마감 잔액 + 이후 분개로 거래처별 미수금·미지급 잔액 |
 

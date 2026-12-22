@@ -266,7 +266,7 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0 0 0 auto}
 .welcome{background:var(--panel);border-radius:var(--r-lg);padding:24px var(--pad);grid-column:span 12}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.6}}}
 @media(max-width:600px){table{font-size:var(--fs-sm)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-/* 예산통제 */
+/* 예산 및 평가 */
 .s5{grid-column:span 5}.s7{grid-column:span 7}.s7 .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1100px){.s5,.s7{grid-column:span 12}}
 .bctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px}.bctl .sp{flex:1}
 .sw{display:inline-flex;align-items:center;gap:10px;min-height:var(--h-sm);padding:0 14px 0 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;font-weight:600;font-size:var(--fs-sm)}
@@ -295,6 +295,37 @@ span.tcar{cursor:default}
 .exm{flex:none;width:30px}.exm .bl{height:4px;border-radius:2px}.exm .bl .bz,.exm .bl i{border-radius:2px}.exm .bl s{top:-2px;bottom:-2px}
 .exv{flex:none;min-width:36px;text-align:right;font-size:var(--fs-xs);font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}.exv.over{color:light-dark(#9f2a14,#ff9c86)}.exv.fast{color:light-dark(#7a4a00,#f3c56b)}
 .bsum,.pjd{scroll-margin-top:16px}
+.bhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:-8px 0 4px}.bhd .crumb{margin:0 0 0 -6px}
+.xlk{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:4px 6px;margin-right:-6px;border-radius:6px;min-height:32px;cursor:pointer;color:var(--ink);font-weight:600;font-size:var(--fs-sm)}.xlk:hover{background:var(--soft)}
+.xlk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.exbd{flex:none;display:inline-block;font-size:11px;font-weight:700;line-height:1.6;color:light-dark(#0b5a62,#7fd3db);background:var(--inc-t);border-radius:999px;padding:0 7px;vertical-align:1px}
+.exv.pos,td.up,b.up{color:light-dark(#0b5a62,#7fd3db)}
+.exi.pc,.exr.cur .exi.pc{stroke:light-dark(#0b5a62,#7fd3db)}
+.pfb{margin-top:2px}.pfb>.note{margin:0 0 6px}
+.sgb i.pfx,.legend i.pfx{background:light-dark(#b9b2a9,#5a534c)}.sgb i.pfn,.legend i.pfn{background:var(--inc)}
+.brg{display:grid;gap:2px}
+.brr{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.6fr) minmax(96px,auto);align-items:center;gap:14px;width:100%;min-height:48px;padding:6px 8px;border:0;background:none;border-radius:8px;text-align:left;cursor:pointer;color:inherit;font:inherit}
+button.brr:hover{background:var(--soft)}div.brr{cursor:default}
+.brr.tot{border-top:1px solid var(--line);border-radius:0 0 8px 8px}.brr.fin{border-top:2px solid var(--ink);border-radius:0;margin-top:4px}
+.brr .bn{display:flex;flex-direction:column;min-width:0}.brr .bn b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brr.tot .bn b,.brr.fin .bn b{font-weight:700}
+.brr .bn em{font-style:normal;font-size:var(--fs-xs);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brr>b{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.brt{position:relative;height:14px}.brt i{position:absolute;top:0;bottom:0;border-radius:3px;min-width:2px}.brt i.up{background:var(--inc)}.brt i.dn{background:var(--acc)}.brt i.tt{background:var(--ink)}
+.brt s{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--mute)}
+@media(max-width:600px){.brr{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.brt{grid-column:1/-1;grid-row:2}}
+.pft{min-width:620px}.pft td:last-child{white-space:nowrap}.pfa{min-width:300px}.bt td:first-child,.pft td:first-child{word-break:keep-all}
+@media(max-width:600px){.pft{min-width:0}.pft th:nth-child(2),.pft td:nth-child(2),.pft th:nth-child(3),.pft td:nth-child(3){display:none}.pft td:last-child{white-space:normal}.pft td,.pft th{padding-inline:5px}}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.kpis.k3{grid-template-columns:minmax(0,1fr)}.kpis.k3>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px;padding:10px 14px}.kpis.k3 b{margin:0}.kpis.k3 em{grid-column:1/-1;margin-top:2px}}
+@media(min-width:601px){.bwrap .kpis.bk b{font-size:clamp(var(--fs-md),2.8cqi,var(--fs-xl))}}
+.ahd{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-xs);color:var(--mute);font-weight:700;padding:0 10px}
+.alist{display:grid;gap:2px;max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:var(--r-md);padding:4px}
+.f label.asr{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:var(--r-sm);cursor:pointer;color:var(--ink);font-weight:400;font-size:var(--fs-md)}
+.f label.asr:hover{background:var(--soft)}.f label.asr.kid{padding-left:38px}
+.f .asr input{width:20px;min-height:20px;height:20px;flex:none;margin:0;accent-color:var(--ink)}
+.asr .an{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.asr .an b{font-weight:600}
+.asr .aa{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.asr .aa em{font-style:normal;font-size:var(--fs-xs);color:var(--mute)}
 @media(min-width:1101px){.pjw .pjd>.s7,.pjw .pjd>.s5{grid-column:span 12}.pjw .s7 .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
  .pjw .pjt{min-width:600px}.pjw .pjt th:nth-child(2),.pjw .pjt td:nth-child(2),.pjw .pjt th:nth-child(3),.pjw .pjt td:nth-child(3){display:none}.pjw .pjt .pjn em.mo{display:block}.pjw .pjt th:nth-child(1){width:34%!important}.pjw .pjt th:nth-child(4){width:18%!important}.pjw .pjt th:nth-child(5){width:14%!important}.pjw .pjt th:nth-child(6){width:34%!important}.pjw .tlh span{font-size:var(--fs-xs)}}.pjt em.mo span{white-space:nowrap}
 .bwrap>.col{container-type:inline-size}@container (max-width:620px){.bwrap .kpis.bk{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -459,7 +490,7 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
   <a href="#dashboard" data-v="dashboard"><svg><use href="#i-dash"/></svg>대시보드</a>
   <a href="#entries" data-v="entries"><svg><use href="#i-tx"/></svg>거래 내역</a>
   <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>자금관리</a>
-  <a href="#budget" data-v="budget"><svg><use href="#i-bud"/></svg>예산통제</a>
+  <a href="#budget" data-v="budget"><svg><use href="#i-bud"/></svg>예산 및 평가</a>
   <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>회계관리</a>
   <a href="#manage" data-v="manage"><svg><use href="#i-man"/></svg>설정</a>
   <div class="nw">순자산<b id="sideNw">0원</b></div>
@@ -502,9 +533,9 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
 
   <section class="view" id="v-budget" hidden>
    <div class="subnav" id="unav">
-    <button class="chip" data-u="cc">비용중심점</button>
+    <button class="chip" data-u="cc">예산</button>
+    <button class="chip" data-u="mgmt">성과평가</button>
     <button class="chip" data-u="tag">프로젝트 분석</button>
-    <button class="chip" data-u="mgmt">책임중심점</button>
    </div>
    <div id="budg"></div>
   </section>
@@ -572,7 +603,7 @@ const SYSM=new Map(SYS.map(([code,name,cls,f=''])=>[code,{code,name,cls,pay:f.in
 const KIND={exp:['지출','지'],inc:['수입','수'],xfer:['이체','이'],split:['1/n 정산','N'],settle:['정산 입금','정'],manual:['직접 전표','전'],open:['기초잔액','기'],val:['평가','평'],rev:['역분개','역']};
 const SIMPLE=['exp','inc','xfer','split','settle'];
 const VERSION='0.1.0';
-const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'자금관리',budget:'예산통제',books:'회계관리',manage:'설정'};
+const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'자금관리',budget:'예산 및 평가',books:'회계관리',manage:'설정'};
 
 const CCT={P:'책임중심점',C:'비용중심점'};
 const CCS=[['1100','본업','P'],['1200','부업','P'],['1300','재테크','P'],['2100','생활','C'],['2200','주거','C'],['2300','차량','C'],['2400','여가·여행','C'],['2500','자기계발','C'],['2600','가족·경조','C'],['2900','공통','C']];
@@ -583,7 +614,8 @@ const S={base:null,closeDb:new Map(),ccDb:new Map(),cc:new Map(),fc:'',cper:'m',
 const lockYm=()=>{let m='';for(const k of S.closeDb.keys())if(k>m)m=k;return m};
 const isLocked=d=>{const l=lockYm();return !!(d&&l&&String(d).slice(0,7)<=l)};
 const lockMsg=()=>`${mLabel(lockYm())}까지 마감됐어요. 그 이전 날짜로는 전표를 추가·수정·삭제할 수 없어요.`;
-const cfg=()=>{const s=S.set||{};return{budgets:s.budgets||{},ccBudgets:s.ccBudgets||{},ccPer:s.ccPer||{},tagBudgets:s.tagBudgets||{},tagPlans:s.tagPlans||{},migrated:!!s.migrated}};
+const NOA=Object.freeze({});
+const cfg=()=>{const s=S.set||{};return{budgets:s.budgets||{},ccBudgets:s.ccBudgets||{},ccPer:s.ccPer||{},tagBudgets:s.tagBudgets||{},tagPlans:s.tagPlans||{},ccAssign:s.ccAssign||NOA,migrated:!!s.migrated}};
 /* ---------- 코드 수준 ----------
    네 자리 XYZZ. 첫째 자리 = 분류(계정: 1 자산 2 부채 3 자본 4 수익 5 비용 / 관리센터: 1 책임중심점 2 비용중심점),
    XY00 = 계정·센터, XYZZ(ZZ = 01~99) = XY00의 세부. 세부가 있는 XY00은 묶음: 입력에는 세부만 쓰고 보고서는 묶음 합계를 보여 준다. */
@@ -703,7 +735,7 @@ async function rPut(col,id,data){try{
   if(col==='coa')return(await api('/api/accounts/'+enc(id),'PUT',data)).account;
   if(col==='cc')return(await api('/api/cost-centers/'+enc(id),'PUT',data)).cc;
   if(col==='close')return(await api('/api/closes/'+enc(id),'POST',{})).close;
-  return(await api('/api/settings','PUT',{budgets:data.budgets||{},ccBudgets:data.ccBudgets||{},ccPer:data.ccPer||{},tagBudgets:data.tagBudgets||{},tagPlans:data.tagPlans||{}})).settings}
+  return(await api('/api/settings','PUT',{budgets:data.budgets||{},ccBudgets:data.ccBudgets||{},ccPer:data.ccPer||{},tagBudgets:data.tagBudgets||{},tagPlans:data.tagPlans||{},ccAssign:data.ccAssign||{}})).settings}
  catch(e){if(e.status===409)setTimeout(()=>sync(true),300);throw e}}
 async function rDel(col,id){try{await api(col==='close'?'/api/closes/'+enc(id):'/api/'+RP[col]+'/'+enc(id),'DELETE')}catch(e){if(e.status===409)setTimeout(()=>sync(true),300);throw e}}
 async function rLoad(){const b=await api('/api/bootstrap');
@@ -760,7 +792,7 @@ function rDash(){const el=$('#dash');
  const pg=sums(addM(S.m,-1)+'-01',mEnd(addM(S.m,-1))).g;const ga=agg(null,null);
  const rcv=partyBal().filter(o=>acct(o.acc).cls==='A'&&o.bal>0);const rcvT=rcv.reduce((s,o)=>s+o.bal,0);
  const cards=accs(a=>a.cls==='L'&&a.pay).map(a=>[a,nbal(a.code,ga[a.code])]).filter(x=>x[1]);const cardT=cards.reduce((s,x)=>s+x[1],0);
- const cA=ccAgg(ms,me,S.bproj).c,bB=bBud('*',false),bU=bSum(cA,'*'),bp=mElapsed(S.m),bal_=bKids('*',cA).flatMap(k=>[k,...bKids(k,cA)]).map(k=>({k,b:bBud(k,false),a:bSum(cA,k)})).filter(o=>o.b&&o.a>o.b);
+ const cA=ccAgg(ms,me,S.bproj).c,bB=bBud('*',false),bU=bSum(cA,'*'),bp=mElapsed(S.m),bal_=[...mTree().all].filter(k=>k!=='*'&&k[0]!=='@').map(k=>({k,b:bBud(k,false),a:bSum(cA,k)})).filter(o=>o.b&&o.a>o.b);
  const mo=Number(S.m.slice(5));const head=cur.R||cur.X?(ni>=0?`${mo}월 당기순이익 ${won(ni)}`:`${mo}월 ${won(-ni)} 적자`):`${mLabel(S.m)} 손익 기록이 없어요`;
  const ccA={};for(const e of inMonth(S.m)){for(const l of e.lines||[]){const a=acct(l.acc);if(a?.cls==='X'){const k=l.cc?bTop(l.cc):'';ccA[k]=(ccA[k]||0)+(l.dc==='D'?1:-1)*l.amt}}}
  const ccx=Object.entries(ccA).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),ccm=ccx[0]?.[1]||1;
@@ -775,8 +807,8 @@ function rDash(){const el=$('#dash');
  <div class="card s8"><h2>${esc(head)} <small>최근 12개월 수익·비용</small></h2><div class="cols">${mm.map(x=>`<button data-m="${x.ym}" aria-pressed="${x.ym===S.m}" title="${mLabel(x.ym)} 수익 ${won(x.r)} · 비용 ${won(x.x)}" aria-label="${mLabel(x.ym)} 수익 ${won(x.r)} 비용 ${won(x.x)}"><i class="i" style="height:${x.r/mx*100}%"></i><i class="e" style="height:${x.x/mx*100}%"></i></button>`).join('')}</div><div class="xl">${mm.map(x=>`<span>${Number(x.ym.slice(5))}월</span>`).join('')}</div><div class="legend"><span><i style="background:var(--inc)"></i>수익</span><span><i style="background:var(--acc)"></i>비용</span></div></div>
  <div class="card s4"><h2>순자산 추이 <small>월말 기준</small></h2><svg class="nwc" id="nwc" role="img" aria-label="순자산 추이"></svg></div>
  <div class="card s6"><h2>비용 계정 <small>${esc(mLabel(S.m))}</small></h2><div class="bars cut">${cats.length?cats.slice(0,9).map(([a,v])=>{const pv=nbal(a.code,pg[a.code]);return `<div class="bar"><span>${esc(a.name)} <em>${cur.X?Math.round(v/cur.X*100):0}%</em></span><b>${won(v)}</b><div class="t"><i style="width:${v/cm*100}%"></i></div><em>${pv?`전월 ${short(pv)}`:'전월 없음'}</em></div>`}).join(''):'<div class="empty">이번 달 비용이 없어요.</div>'}</div>${((n)=>n>5?`<button type="button" class="btn sm ghost more" data-more data-t="나머지 ${n-5}개 더 보기">나머지 ${n-5}개 더 보기</button>`:'')(Math.min(cats.length,9))}</div>
- <div class="card s6"><h2>관리센터별 비용 <small>${esc(mLabel(S.m))} · <a href="#budget" data-bud="mgmt">책임중심점</a></small></h2><div class="bars cut">${ccx.length?ccx.slice(0,8).map(([k,v])=>`<div class="bar"><span>${esc(ccName(k))} <em>${cur.X?Math.round(v/cur.X*100):0}%</em></span><b>${won(v)}</b><div class="t"><i style="width:${v/ccm*100}%;background:var(--ink)"></i></div></div>`).join(''):'<div class="empty">이번 달 비용이 없어요.</div>'}</div>${((n)=>n>5?`<button type="button" class="btn sm ghost more" data-more data-t="나머지 ${n-5}개 더 보기">나머지 ${n-5}개 더 보기</button>`:'')(Math.min(ccx.length,8))}</div>
- <div class="card"><h2>예산 <small><a href="#budget" data-bud="cc" data-bsc="*">예산통제</a></small></h2>${bB?`<div class="bar"><span>예산 사용 <em>관리센터 월 예산${S.bproj?'':' · 프로젝트 제외'}</em></span><b>${won(bU)} / ${won(bB)}</b><div style="grid-column:1/-1">${bBul(bB,bU,bp)}</div><em>${bU<=bB?won(bB-bU)+' 남음':won(bU-bB)+' 초과'}${bp>0&&bp<1?` · 오늘까지 적정 ${Math.round(bp*100)}%`:''}</em></div>${bal_.length?`<div class="als">${bal_.slice(0,4).map(o=>`<a class="st over al" href="#budget" data-bud="cc" data-bsc="${esc(o.k)}">${esc(bFull(o.k))} 초과 ${pct(o.a,o.b)}</a>`).join('')}</div>`:''}`:'<div class="empty">예산통제에서 관리센터별 예산을 정할 수 있어요.</div>'}
+ <div class="card s6"><h2>관리센터별 비용 <small>${esc(mLabel(S.m))} · <a href="#budget" data-bud="mgmt">성과평가</a></small></h2><div class="bars cut">${ccx.length?ccx.slice(0,8).map(([k,v])=>`<div class="bar"><span>${esc(ccName(k))} <em>${cur.X?Math.round(v/cur.X*100):0}%</em></span><b>${won(v)}</b><div class="t"><i style="width:${v/ccm*100}%;background:var(--ink)"></i></div></div>`).join(''):'<div class="empty">이번 달 비용이 없어요.</div>'}</div>${((n)=>n>5?`<button type="button" class="btn sm ghost more" data-more data-t="나머지 ${n-5}개 더 보기">나머지 ${n-5}개 더 보기</button>`:'')(Math.min(ccx.length,8))}</div>
+ <div class="card"><h2>예산 <small><a href="#budget" data-bud="cc" data-bsc="*">예산 및 평가</a></small></h2>${bB?`<div class="bar"><span>예산 사용 <em>관리센터 월 예산${S.bproj?'':' · 프로젝트 제외'}</em></span><b>${won(bU)} / ${won(bB)}</b><div style="grid-column:1/-1">${bBul(bB,bU,bp)}</div><em>${bU<=bB?won(bB-bU)+' 남음':won(bU-bB)+' 초과'}${bp>0&&bp<1?` · 오늘까지 적정 ${Math.round(bp*100)}%`:''}</em></div>${bal_.length?`<div class="als">${bal_.slice(0,4).map(o=>`<a class="st over al" href="#budget" data-bud="cc" data-bsc="${esc(o.k)}">${esc(bFull(o.k))} 초과 ${pct(o.a,o.b)}</a>`).join('')}</div>`:''}`:'<div class="empty">예산 및 평가 → 예산에서 관리센터별 예산을 정할 수 있어요.</div>'}
   <h2 style="margin-top:24px">최근 거래 <small><a href="#entries">전체 보기</a></small></h2>${rec.map(txRow).join('')}</div>`;
  S.series=ser;drawNw()}
 
@@ -861,9 +893,10 @@ function cfHtml(){const cs=new Set(accs(a=>a.cls==='A'&&a.pay).map(a=>a.code));c
 // 조회용 목록: 묶음도 고를 수 있고(세부 포함), 세부는 들여 쓴다
 const nb2='\u00a0\u00a0\u00a0';
 const optAccQ=(sel,all='모든 계정')=>`<option value="">${all}</option>`+['A','L','Q','R','X'].map(cl=>`<optgroup label="${CLS[cl][0]}">${accs(a=>a.cls===cl).map(a=>`<option value="${esc(a.code)}" ${a.code===sel?'selected':''}>${isKid(a.code,S.coa)?nb2:''}${esc(a.code)} ${esc(a.name)}${isGrp(a.code)?' (합계)':''}</option>`).join('')}</optgroup>`).join('');
-const optCcQ=(sel,all='모든 관리센터')=>`<option value="">${all}</option><option value="-" ${sel==='-'?'selected':''}>미지정</option>`+['P','C'].map(t=>`<optgroup label="${CCT[t]}">${[...S.cc.values()].filter(c=>c.type===t).map(c=>`<option value="${esc(c.code)}" ${c.code===sel?'selected':''}>${isKid(c.code,S.cc)?nb2:''}${esc(c.code)} ${esc(c.name)}${isCcGrp(c.code)?' (합계)':''}</option>${isCcGrp(c.code)?`<option value="${esc(c.code)}~" ${c.code+'~'===sel?'selected':''}>${nb2}${esc(c.code)} ${esc(c.name)} (미분류)</option>`:''}`).join('')}</optgroup>`).join('');
-// 관리센터 조건: '' 전부, '-' 수익·비용 행 중 관리센터 미지정, 그 밖에는 그 센터(묶음이면 세부 포함)
-const ccHit=(l,cc)=>{if(!cc)return true;if(cc==='-'){const a=acct(l.acc);return !!a&&(a.cls==='R'||a.cls==='X')&&!l.cc}return cc.endsWith('~')?l.cc===cc.slice(0,-1):under(l.cc||'',cc)};
+const optCcQ=(sel,all='모든 관리센터')=>`<option value="">${all}</option><option value="-" ${sel==='-'?'selected':''}>미지정</option>`+optAsgQ(sel)+['P','C'].map(t=>`<optgroup label="${CCT[t]}">${[...S.cc.values()].filter(c=>c.type===t).map(c=>`<option value="${esc(c.code)}" ${c.code===sel?'selected':''}>${isKid(c.code,S.cc)?nb2:''}${esc(c.code)} ${esc(c.name)}${isCcGrp(c.code)?' (합계)':''}</option>${isCcGrp(c.code)?`<option value="${esc(c.code)}~" ${c.code+'~'===sel?'selected':''}>${nb2}${esc(c.code)} ${esc(c.name)} (미분류)</option>`:''}`).join('')}</optgroup>`).join('');
+// 관리센터 조건: '' 전부, '-' 수익·비용 행 중 관리센터 미지정, '@열쇠' 예산 및 평가 트리의 범위(배정 포함, 수익·비용 행만),
+// 그 밖에는 그 센터(묶음이면 세부 포함, 'XY00~'은 묶음에 바로 기록한 몫)
+const ccHit=(l,cc)=>{if(!cc)return true;if(cc==='-'||cc[0]==='@'){const a=acct(l.acc);return !!a&&(a.cls==='R'||a.cls==='X')&&(cc==='-'?!l.cc:bIn(l.cc||'',cc.slice(1)))}return cc.endsWith('~')?l.cc===cc.slice(0,-1):under(l.cc||'',cc)};
 const optAcc=sel=>['A','L','Q','R','X'].map(cl=>`<optgroup label="${CLS[cl][0]}">${accs(a=>a.cls===cl&&post(a)&&(!a.closed||a.code===sel)).map(a=>`<option value="${esc(a.code)}" ${a.code===sel?'selected':''}>${esc(a.code)} ${esc(a.name)}</option>`).join('')}</optgroup>`).join('');
 /* ---------- 프로젝트 태그 ----------
    여행·이사처럼 잠깐 생겼다 끝나는 일을 전표에 '#이사', '#여행/제주'처럼 단다('/'로 나누면 하위 프로젝트). 저장은 '#' 없이 배열(tags)로.
@@ -918,9 +951,9 @@ function rBooks(){if(S.book==='mgmt')S.book='fs';$$('#bnav .chip').forEach(c=>c.
   // 휴대폰: 표 대신 전표별 카드 (날짜·번호 머리 + 계정 줄)
   const cards=es.map(e=>`<div class="jc click" data-je="${esc(e.id)}" tabindex="0"><div class="jh"><b>${esc((e.date||'').slice(5))}</b><span class="code">${esc(e.no||'')}</span><span class="jm">${esc(e.memo||'')}${tagChips(e.tags)}</span></div>${(e.lines||[]).map(l=>`<div class="jl ${l.dc}"><span class="dc ${l.dc}">${l.dc}</span><span class="jn">${esc(aName(l.acc))} <span class="code">${esc(l.acc)}</span>${l.party&&l.party!==e.memo?` <span class="tag">${esc(l.party)}</span>`:''}</span><span class="num">${n0(l.amt)}</span></div>`).join('')}</div>`).join('');
   el.innerHTML=`<div class="card"><h2>분개장 <small>${esc(mLabel(S.m))} · 전표 ${es.length}건</small></h2>${es.length?`<div class="jcs">${cards}<div class="jt">합계 ${D===C?'<span class="ok-t">대차 일치</span>':'<span class="bad-t">대차 불일치</span>'}<span class="num">차변 ${n0(D)} · 대변 ${n0(C)}</span></div></div><div class="scroll jtb"><table class="led"><thead><tr><th>일자</th><th>전표번호</th><th>계정과목</th><th class="r">차변</th><th class="r">대변</th><th>거래처</th><th>적요</th></tr></thead><tbody>${rows}<tr class="tot"><td colspan="3">합계 ${D===C?'<span class="ok-t">대차 일치</span>':'<span class="bad-t">대차 불일치</span>'}</td><td class="r">${n0(D)}</td><td class="r">${n0(C)}</td><td colspan="2"></td></tr></tbody></table></div>`:'<div class="empty">이 달의 전표가 없어요.</div>'}</div>`}
- else if(S.book==='ledger'){if(S.lacc&&!acct(S.lacc))S.lacc='1200';if(S.lcc&&S.lcc!=='-'&&!S.cc.has(S.lcc.replace('~','')))S.lcc='';
+ else if(S.book==='ledger'){if(S.lacc&&!acct(S.lacc))S.lacc='1200';if(S.lcc&&S.lcc!=='-'&&!(S.lcc[0]==='@'?S.lcc==='@@P'||S.lcc==='@@C'||S.cc.has(S.lcc.slice(1)):S.cc.has(S.lcc.replace('~',''))))S.lcc='';
   const A=S.lacc,Cc=S.lcc,yr=S.lper==='y',from=yr?S.m.slice(0,4)+'-01-01':ms,q=ledQ(A,Cc,from,me);
-  const dn=A?isDn(A):true,nb=(d,c)=>dn?d-c:c-d,showAcc=!A||isGrp(A),showCc=(!Cc||(isCcGrp(Cc)&&!Cc.endsWith('~')))&&(!A||'RX'.includes(acct(A)?.cls||''));let bal=nb(q.pd,q.pc),D=0,C=0;
+  const dn=A?isDn(A):true,nb=(d,c)=>dn?d-c:c-d,showAcc=!A||isGrp(A),showCc=(!Cc||Cc[0]==='@'||(isCcGrp(Cc)&&!Cc.endsWith('~')))&&(!A||'RX'.includes(acct(A)?.cls||''));let bal=nb(q.pd,q.pc),D=0,C=0;
   const rows=q.rows.map(({e,l})=>{const v=+l.amt||0;if(l.dc==='D')D+=v;else C+=v;bal+=l.dc==='D'?(dn?v:-v):(dn?-v:v);
    const other=[...new Set((e.lines||[]).filter(x=>x.dc!==l.dc).map(x=>aName(x.acc)))];
    return `<tr class="click" data-je="${esc(e.id)}"><td>${esc(e.date)}</td>${showAcc?`<td>${esc(aName(l.acc))} <span class="code">${esc(l.acc)}</span></td>`:''}<td>${esc(l.desc||e.memo||'')}${l.party?` <span class="tag">${esc(l.party)}</span>`:''}</td>${A?`<td>${esc(other.length>1?'제좌':other[0]||'')}</td>`:''}${showCc?`<td>${l.cc?esc(ccName(l.cc)):''}</td>`:''}<td class="r">${l.dc==='D'?n0(v):''}</td><td class="r">${l.dc==='C'?n0(v):''}</td>${A?`<td class="r"><b>${n0(bal)}</b></td>`:''}</tr>`}).join('');
@@ -961,29 +994,9 @@ function rBooks(){if(S.book==='mgmt')S.book='fs';$$('#bnav .chip').forEach(c=>c.
    ${rows.length?`<div class="scroll"><table class="led" style="min-width:1040px"><thead><tr><th>일자</th><th>전표번호</th><th>행</th><th>계정코드</th><th>계정과목</th><th class="c">차대</th><th class="r">금액</th><th>관리센터</th><th>거래처</th><th>적요</th><th>유형</th><th>태그</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" data-je="${esc(r.id)}"><td>${esc(r.date)}</td><td class="code">${esc(r.no)}</td><td class="code">${r.ln}</td><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="c"><span class="dc ${r.dc==='D'?'D':'C'}">${esc(r.dc)}</span></td><td class="r">${n0(r.amt)}</td><td>${r.cc?esc(r.cc)+' '+esc(r.ccn):''}</td><td>${esc(r.party)}</td><td>${esc(r.desc)}</td><td class="code">${esc(r.kind)}</td><td>${esc(r.tags)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">이 달의 데이터가 없어요.</div>'}
    </div>`}}
 
-/* 책임중심점(관리손익): 관리센터별 수익·비용 (예산통제 메뉴) */
-function mgmtHtml(){const ms=S.m+'-01';const from=S.cper==='y'?S.m.slice(0,4)+'-01-01':ms;const cm={};let TR=0,TX=0,un=0;
-  for(const e of inRange(from.slice(0,7),S.m)){for(const l of e.lines||[]){const a=acct(l.acc);if(!a||(a.cls!=='R'&&a.cls!=='X'))continue;const v=(a.cls==='R'?(l.dc==='C'?1:-1):(l.dc==='D'?1:-1))*l.amt;const k=l.cc||'';const o=cm[k]||(cm[k]={r:0,x:0,acc:{}});if(a.cls==='R'){o.r+=v;TR+=v}else{o.x+=v;TX+=v}o.acc[l.acc]=(o.acc[l.acc]||0)+v;if(!l.cc)un++}}
-  const X=ix(),lk=lockYm();if(!X.fix||X.fix[0]!==lk)X.fix=[lk,jeList().filter(e=>!isLocked(e.date)&&(e.lines||[]).some(l=>{const a=acct(l.acc);return a&&(a.cls==='R'||a.cls==='X')&&!l.cc&&ccOf(a)})).length];const fix=X.fix[1];
-  const row=(code,o,kid)=>{const c=S.cc.get(code);const accRows=Object.entries(o.acc).sort((a,b)=>b[1]-a[1]).map(([ac,v])=>`<tr class="${kid?'sub2':'sub'} click" data-led="${esc(ac)}" data-lcc="${esc(code||'-')}"><td>${esc(aName(ac))} <span class="code">${esc(ac)}</span></td><td></td><td class="r">${acct(ac)?.cls==='R'?n0(v):''}</td><td class="r">${acct(ac)?.cls==='X'?n0(v):''}</td><td></td></tr>`).join('');
-   return `<tr class="grp click${kid?' kid':''}" data-ccgo="${esc(code||'-')}"><td>${code?esc(code)+' '+esc(c?.name||'(미등록)'):'미지정'}</td><td>${c?CCT[c.type]:''}</td><td class="r">${n0(o.r)}</td><td class="r">${n0(o.x)}</td><td class="r ${o.r-o.x<0?'down':''}">${n0(o.r-o.x)}</td></tr>${accRows}`};
-  const order=[...S.cc.keys()].filter(k=>cm[k]);
-  const sumOf=gk=>{const t={r:0,x:0,acc:{}};for(const k in cm)if(k&&under(k,gk)){t.r+=cm[k].r;t.x+=cm[k].x}return t};
-  const rows=[...S.cc.keys()].map(k=>{if(isCcGrp(k)){const t=sumOf(k);if(!t.r&&!t.x)return '';const c=S.cc.get(k);
-    return `<tr class="grp gsum click" data-ccgo="${esc(k)}"><td>${esc(k)} ${esc(c.name)} <span class="code">합계</span></td><td>${CCT[c.type]}</td><td class="r">${n0(t.r)}</td><td class="r">${n0(t.x)}</td><td class="r ${t.r-t.x<0?'down':''}">${n0(t.r-t.x)}</td></tr>`+(cm[k]?row(k,{...cm[k]},true).replace(esc(c.name),esc(c.name)+' (미분류)'):'')}
-   return cm[k]?row(k,cm[k],isKid(k,S.cc)):''}).join('')+(cm['']?row('',cm['']):'')+Object.keys(cm).filter(k=>k&&!S.cc.has(k)).map(k=>row(k,cm[k])).join('');
-  const mx=Math.max(1,...Object.values(cm).map(o=>Math.max(o.r,o.x)));
-  const bars=[...order,...(cm['']?['']:[])].map(k=>{const o=cm[k];return `<div class="bar"><span>${esc(ccName(k))}${isCcGrp(k)?' (미분류)':''}</span><b class="${o.r-o.x<0?'down':''}">${sgn(o.r-o.x)}</b><div class="t" style="display:flex;gap:2px;background:none"><i style="width:${o.r/mx*50}%;background:var(--inc)"></i><i style="width:${o.x/mx*50}%"></i></div><em>수익 ${short(o.r)} · 비용 ${short(o.x)}</em></div>`}).join('');
-  return `<div class="grid"><div class="card s8"><h2><span>책임중심점 손익 <small>관리센터별 · ${S.cper==='y'?S.m.slice(0,4)+'년 1월~'+Number(S.m.slice(5))+'월 누계':esc(mLabel(S.m))}</small></span><span class="chips"><button class="chip" data-cper="m" aria-pressed="${S.cper==='m'}">당월</button><button class="chip" data-cper="y" aria-pressed="${S.cper==='y'}">연 누계</button></span></h2>
-   ${rows?`<div class="scroll"><table class="led" style="min-width:560px"><thead><tr><th>관리센터 · 계정</th><th>유형</th><th class="r">수익</th><th class="r">비용</th><th class="r">손익</th></tr></thead><tbody>${rows}<tr class="tot"><td colspan="2">합계 <span class="code">손익계산서와 일치</span></td><td class="r">${n0(TR)}</td><td class="r">${n0(TX)}</td><td class="r ${TR-TX<0?'down':''}">${n0(TR-TX)}</td></tr></tbody></table></div>`:'<div class="empty">이 기간의 수익·비용이 없어요.</div>'}
-   </div>
-  <div class="card s4"><h2>센터별 손익</h2><div class="bars">${bars||'<div class="empty">데이터 없음</div>'}</div>
-   ${fix?`<div class="pv" style="margin-top:16px"><b>관리센터가 비어 있는 전표 ${fix}건</b><div style="height:10px"></div><button class="btn sm pri" data-act="ccfill">기본 센터로 일괄 지정</button></div>`:''}</div></div>`}
-
-/* ---------- 예산통제 ----------
+/* ---------- 예산 및 평가 ----------
    관리센터 예산은 센터마다 자기 몫만 저장한다(ccBudgets, 단위 ccPer: 'y'면 연 예산, 없으면 월 예산).
-   범위 열쇠: '*' 전체 · 센터 코드 · 'XY00~' 상위 센터의 미분류(상위에 바로 기록한 몫) · '-' 관리센터 미지정.
-   상위 = 하위 합계 + 미분류(예산과 실적 모두), 전체 = 모든 센터 + 미지정.
+   예산 탭과 성과평가 탭은 같은 관리센터 트리(아래 mTree)를 쓰고, 상위 = 하위 합계 + 미분류(예산과 실적 모두).
    당월은 월 예산(연 예산 ÷ 12), 연 누계는 연 예산(월 예산 × 12)과 비교한다. 적정선 = 기간 중 지난 비율,
    예상 = 실적 + 예산 × (1 − 적정선). 상태: 실적이 예산보다 많으면 초과, 적정선보다 10%p 넘게 앞서면 빠름. */
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
@@ -1010,78 +1023,139 @@ function ccAgg(from,to,proj){const X=ix(),key=from+to+proj;X.cca=X.cca||new Map(
  for(const e of inRange(from.slice(0,7),to.slice(0,7))){if(e.date<from||e.date>to||(!proj&&e.tags?.length))continue;
   for(const l of e.lines||[]){if(acct(l.acc)?.cls!=='X')continue;const v=(l.dc==='D'?1:-1)*l.amt,k=l.cc||'';c[k]=(c[k]||0)+v;const o=ca[k]||(ca[k]={});o[l.acc]=(o[l.acc]||0)+v}}
  X.cca.set(key,r={c,ca});return r}
-const bIn=(cc,k)=>k==='*'||(k==='-'?!cc:k.endsWith('~')?cc===k.slice(0,-1):!!cc&&under(cc,k));
+// 기간 수익·비용: 센터별(r 수익, x 비용)·센터×계정(ra, ca). 프로젝트 전표도 모두 넣는다
+function plAgg(from,to){const X=ix(),key=from+to;X.pla=X.pla||new Map();let o=X.pla.get(key);if(o)return o;const r={},x={},ra={},ca={};
+ for(const e of inRange(from.slice(0,7),to.slice(0,7))){if(e.date<from||e.date>to)continue;
+  for(const l of e.lines||[]){const a=acct(l.acc);if(!a||(a.cls!=='R'&&a.cls!=='X'))continue;const k=l.cc||'',R=a.cls==='R',v=(R?(l.dc==='C'?1:-1):(l.dc==='D'?1:-1))*l.amt,m=R?r:x,mm=R?ra:ca;
+   m[k]=(m[k]||0)+v;const q=mm[k]||(mm[k]={});q[l.acc]=(q[l.acc]||0)+v}}
+ X.pla.set(key,o={r,x,ra,ca});return o}
+/* 관리센터 트리 (예산·성과평가 탭이 같이 쓴다)
+   비용중심점을 책임중심점에 배정해(ccAssign {비용중심점: 책임중심점 | '-'}) 한 트리로 본다. 전표는 그대로고 보고서만 묶는다.
+   전체 ─ @P 책임중심점: 책임중심점 계층 + 배정한 비용중심점 + 미분류(책임중심점에 바로 기록한 몫)
+        ├ @C 비용중심점 · 배정 안 함
+        └ -  관리센터 미지정
+   하위 비용중심점은 자기 배정이 없으면 상위를 따르고, 따로 배정하면(다른 책임중심점, 또는 '-' 배정 안 함) 그쪽으로 옮겨 간다.
+   범위 열쇠: '*' · '@P' · '@C' · 센터 코드 · 'X~'(X의 미분류) · '-'. 상위 = 하위 + 미분류.
+   성과평가 전체 = 책임중심점 이익 − 배정 안 한 비용 ± 미지정 = 손익계산서 당기순이익. 배정을 바꿔도 순이익은 그대로다. */
+let AOV=null; // 배정 창의 미리 보기에서만 쓰는 임시 배정
+const asgMap=()=>AOV||cfg().ccAssign;
+const ccTy=x=>S.cc.get(x)?.type||S.cc.get(pcode(x))?.type||CCT_OF[String(x)[0]]||'C';
+const isCode=k=>!!k&&k!=='*'&&k!=='-'&&k[0]!=='@'&&!k.endsWith('~');
+// 비용중심점을 맡은 책임중심점(없으면 ''). 하위는 자기 배정이 없으면 상위를 따른다
+function ccOwner(x){const A=asgMap(),ok=v=>v&&v!=='-'&&S.cc.get(v)?.type==='P'?v:'';if(A[x])return ok(A[x]);const p=pcode(x);return p&&A[p]?ok(A[p]):''}
+// 배정 맵 정리(서버와 같은 규칙): 비용중심점 → 책임중심점 | '-'. 상위와 같은 배정, 상위가 배정되지 않았는데 '-'인 것은 뺀다
+function normAsg(A,ty=x=>S.cc.get(x)?.type){const m={};for(const[k,v]of Object.entries(A||{}))if(v&&ty(k)==='C'&&(v==='-'||ty(v)==='P'))m[k]=v;
+ const out={};for(const k of Object.keys(m).sort()){const p=pcode(k),up=p&&ty(p)==='C'&&m[p]&&m[p]!=='-'?m[p]:'',o=m[k];if(o==='-'?up:o!==up)out[k]=o}return out}
+// 구조(기간과 무관): 센터·배정이 바뀌면 다시 만든다
+let MS=null;
+const mS=()=>{const A=asgMap();return MS&&MS.cc===S.cc&&MS.a===A?MS:MS={cc:S.cc,a:A,par:new Map(),anc:new Map()}};
+function mPar(k){if(!k||k==='*')return '';if(k[0]==='@'||k==='-')return '*';if(k.endsWith('~'))return k.slice(0,-1);
+ const s=mS();let r=s.par.get(k);if(r!==undefined)return r;const p=pcode(k),pk=p&&S.cc.has(p)?p:'';
+ if(ccTy(k)==='P')r=pk||'@P';else{const o=ccOwner(k);r=pk&&ccOwner(pk)===o?pk:o||'@C'}
+ s.par.set(k,r);return r}
+const bAnc=k=>{const s=mS();let a=s.anc.get(k);if(!a){a=[];for(let p=mPar(k);p;p=mPar(p))a.unshift(p);s.anc.set(k,a)}return a};
+const bIn=(cc,k)=>k==='*'||(k==='-'?!cc:k.endsWith('~')?cc===k.slice(0,-1):!!cc&&(cc===k||bAnc(cc).includes(k)));
 const bSum=(m,k)=>{let v=0;for(const x in m)if(bIn(x,k))v+=m[x];return v};
 const bKidCodes=k=>[...S.cc.keys()].filter(x=>pcode(x)===k);
-const bCodes=k=>k==='*'?[...S.cc.keys()]:k==='-'?[]:k.endsWith('~')?[k.slice(0,-1)]:[k,...bKidCodes(k)];
+const bCodes=k=>k==='-'?[]:k.endsWith('~')?[k.slice(0,-1)]:[...S.cc.keys()].filter(x=>bIn(x,k));
 const bBud=(k,y)=>bCodes(k).reduce((t,x)=>t+ownBud(x,y),0);
-const bName=k=>k==='*'?'전체':k==='-'?'관리센터 미지정':k.endsWith('~')?'미분류':ccName(k);
-const bFull=k=>k.endsWith('~')?ccName(k.slice(0,-1))+' 미분류':bName(k);
-const bAnc=k=>k==='*'?[]:k==='-'||!k.endsWith('~')&&!isKid(k,S.cc)?['*']:['*',k.endsWith('~')?k.slice(0,-1):pcode(k)];
-// 하위 범위: 전체 → 최상위 센터 + 미지정, 상위 센터 → 하위 센터 + 미분류. 예산·실적이 없는 사용 중지·책임중심점은 뺀다
-function bKids(k,c){const y=S.cper==='y',live=x=>{const o=S.cc.get(x);return bBud(x,y)||bSum(c,x)||(o&&!o.closed&&o.type==='C')};
- if(k==='*'){const ks=[...S.cc.keys()].filter(x=>!isKid(x,S.cc)&&live(x));for(const x in c)if(x&&c[x]&&!S.cc.has(x)&&!S.cc.has(pcode(x)))ks.push(x);if(c[''])ks.push('-');return ks}
- if(k==='-'||k.endsWith('~')||!isCcGrp(k))return[];
- const ks=bKidCodes(k).filter(live);for(const x in c)if(x!==k&&c[x]&&pcode(x)===k&&!S.cc.has(x))ks.push(x);if(ownBud(k,y)||c[k])ks.push(k+'~');return ks}
+// 상위와 다른 곳에 배정해 옮겨 간 하위 센터는 이름 앞에 상위를 붙인다
+const mDet=k=>{const p=pcode(k);return !!p&&S.cc.has(p)&&mPar(k)!==p};
+// 책임중심점 바로 아래에 배정된 비용중심점
+const mAsg=k=>isCode(k)&&ccTy(k)==='C'&&(p=>isCode(p)&&ccTy(p)==='P')(mPar(k));
+const bName=k=>k==='*'?'전체':k==='@P'?'책임중심점':k==='@C'?'비용중심점 · 배정 안 함':k==='-'?'관리센터 미지정':k.endsWith('~')?'미분류':mDet(k)?ccName(pcode(k))+' · '+ccName(k):ccName(k);
+const bFull=k=>k.endsWith('~')?bName(k.slice(0,-1))+' 미분류':bName(k);
+// 이 기간에 보이는 트리: 사용 중이거나 예산·수익·비용이 있는 센터와 그 위 단계. 하위가 있으면 자기 몫은 미분류(X~)
+function mTree(){const P=bPer(),a=plAgg(P.from,P.to),s=mS(),B=cfg().ccBudgets;
+ if(s.t&&s.t.k===P.from+P.to&&s.t.d===a&&s.t.B===B)return s.t;
+ const K=new Map(),add=(p,k)=>{const l=K.get(p);if(!l)K.set(p,[k]);else if(!l.includes(k))l.push(k)},has=x=>B[x]||a.r[x]||a.x[x];
+ for(const x of new Set([...S.cc.keys(),...Object.keys(a.r),...Object.keys(a.x)])){const o=S.cc.get(x);if(!x||o&&o.closed&&!has(x))continue;for(let k=x,p=mPar(k);p;k=p,p=mPar(p))add(p,k)}
+ if(a.r['']||a.x[''])add('*','-');
+ for(const k of [...K.keys()])if(isCode(k)&&has(k))add(k,k+'~');
+ const ord=k=>k==='-'?9:k.endsWith('~')?8:k==='@P'?0:k==='@C'?1:ccTy(k)==='P'?2:3;
+ for(const l of K.values())l.sort((u,v)=>ord(u)-ord(v)||u.localeCompare(v,'en',{numeric:true}));
+ const all=new Set(['*']);for(const l of K.values())for(const k of l)all.add(k);
+ return s.t={k:P.from+P.to,d:a,B,kids:K,all}}
+const bKids=k=>mTree().kids.get(k)||[];
+// 이 범위를 맡은 책임중심점(자기 포함, 비용중심점이면 배정받은 곳). 없으면 ''
+const pOf=k=>{const c=(k||'').replace(/~$/,'');if(isCode(c)&&ccTy(c)==='P')return c;const a=bAnc(c);for(let i=a.length-1;i>=0;i--)if(isCode(a[i])&&ccTy(a[i])==='P')return a[i];return ''};
+// 원장의 관리센터 조건: 코드 계층으로 같은 범위면 그 코드, 배정으로 묶인 범위면 '@' + 열쇠
+function ledCc(k){if(k==='*')return '';if(k==='-'||k.endsWith('~'))return k;if(k[0]==='@')return '@'+k;
+ const t=[...S.cc.keys()].filter(x=>bIn(x,k));if(t.length===1&&t[0]===k)return isCcGrp(k)?k+'~':k;
+ return t.length===[...S.cc.keys()].filter(x=>under(x,k)).length&&t.every(x=>under(x,k))?k:'@'+k}
+const optAsgQ=sel=>{const ps=[...S.cc.keys()].filter(x=>ccTy(x)==='P'&&ledCc(x)[0]==='@'),o=['@P','@C',...ps].map(k=>'@'+k);if(sel&&sel[0]==='@'&&!o.includes(sel))o.push(sel);
+ return `<optgroup label="예산 및 평가 범위 (배정 포함)">${o.map(v=>{const k=v.slice(1);return `<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(k==='@P'?'책임중심점 전체':k==='@C'?'비용중심점 · 배정 안 함 전체':(isCode(k)?k+' ':'')+bName(k)+' (배정 포함)')}</option>`}).join('')}</optgroup>`};
+// 범위 머리: 경로 + 다른 탭으로 건너가는 링크
+const bHd=(crumb,lk)=>`<div class="bhd">${crumb||'<span></span>'}${lk}</div>`;
+const xLink=(tab,k)=>{const o=tab==='mgmt'?(isCode(k.replace(/~$/,''))&&ccTy(k.replace(/~$/,''))==='C'?pOf(k):'')||k:k,lab=tab==='mgmt'?(o!==k?bName(o)+' 성과평가에서 보기':'성과평가에서 보기'):'예산에서 보기';
+ return `<button type="button" class="xlk" data-bud="${tab}" data-bsc="${esc(o)}">${esc(lab)}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`};
 const bSt=(b,a,p)=>!b?(a>0?'none':''):a>b?'over':p<1&&a/b>p+.1?'fast':'ok';
 const BST={over:'초과',fast:'빠름',ok:'정상',none:'예산 없음',near:'거의 다 씀'};
 const stChip=s=>s?`<span class="st ${s==='near'?'fast':s}">${BST[s]}</span>`:'';
 // 불릿: 회색 칸 = 예산, 검은 막대 = 실적, 빨간 막대 = 넘은 금액, 세로선 = 오늘까지 적정선
 function bBul(b,a,p,big){const sc=Math.max(b,a)||1,f=x=>Math.max(0,Math.min(100,x)).toFixed(2)+'%',bw=b/sc*100;
  return `<span class="bl${big?' big':''}" aria-hidden="true"><span class="bz" style="width:${f(bw)}"></span><i class="${b?'':'nb'}" style="width:${f((b?Math.min(a,b):a)/sc*100)}"></i>${b&&a>b?`<i class="bov" style="left:${f(bw)};width:${f((a-b)/sc*100)}"></i>`:''}${b&&p>0&&p<1?`<s style="left:${f(bw*p)}"></s>`:''}</span>`}
-const bDesc=(k,kids)=>k==='*'?'모든 관리센터 + 미지정':k==='-'?'관리센터를 고르지 않은 비용':k.endsWith('~')?ccName(k.slice(0,-1))+'에 바로 기록한 비용':kids.length?`하위 ${kids.filter(x=>!x.endsWith('~')).length}개 + 미분류`:(CCT[S.cc.get(k)?.type]||'');
-const bTop=k=>k==='*'||k==='-'?'':k.endsWith('~')?k.slice(0,-1):pcode(k)&&S.cc.has(pcode(k))?pcode(k):k;
+function bDesc(k,kids){if(k==='*')return '모든 관리센터 + 미지정';if(k==='@P')return '책임중심점과 배정한 비용중심점';if(k==='@C')return '책임중심점에 배정하지 않은 비용중심점';if(k==='-')return '관리센터를 고르지 않은 비용';
+ if(k.endsWith('~'))return bName(k.slice(0,-1))+'에 바로 기록한 비용';
+ const n=kids.filter(x=>!x.endsWith('~')),as=n.filter(mAsg).length,o=ccTy(k)==='C'?ccOwner(k):'';
+ const pt=[n.length>as?`하위 ${n.length-as}개`:'',as?`배정 ${as}곳`:'',kids.some(x=>x.endsWith('~'))?'미분류':''].filter(Boolean);
+ return (pt.length?pt.join(' + '):CCT[ccTy(k)])+(o?` · ${ccName(o)}에 배정`:'')}
+// 코드 계층의 최상위 센터(예산 편집 창이 여는 곳). 묶음 범위(전체·책임중심점·배정 안 함·미지정)는 ''
+const bTop=k=>{const c=(k||'').replace(/~$/,'');return !isCode(c)?'':pcode(c)&&S.cc.has(pcode(c))?pcode(c):c};
 
 function rBudget(){if(!['cc','mgmt','tag'].includes(S.bud))S.bud='cc';$$('#unav .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.u===S.bud));
- $('#budg').innerHTML=S.bud==='mgmt'?mgmtHtml():S.bud==='tag'?pjHtml():ccBudHtml()}
+ $('#budg').innerHTML=S.bud==='mgmt'?pfHtml():S.bud==='tag'?pjHtml():ccBudHtml()}
 
-// 탐색기 트리: 폴더처럼 계층마다 펼치고 접는다. w = 'b' 비용중심점, 'p' 프로젝트
+// 탐색기 트리: 폴더처럼 계층마다 펼치고 접는다. w = 'b' 관리센터(예산·성과평가), 'p' 프로젝트
 const XIC={fc:'<path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2h7.4a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
  fo:'<path d="M3.5 16.5v-9a2 2 0 0 1 2-2h3.6l2 2h6.4a2 2 0 0 1 2 2v1.5"/><path d="M3.6 17.6 6 12.2a1.6 1.6 0 0 1 1.5-1h12.6a1 1 0 0 1 .9 1.4l-2.3 5.2a2 2 0 0 1-1.8 1.2H5.4a2 2 0 0 1-1.8-1.4z"/>',
  lf:'<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/>',un:'<path d="M4 13.5h4.5l1.5 2h4l1.5-2H20"/><path d="M4 13.5 6.5 6h11l2.5 7.5V19H4z"/>',
  no:'<circle cx="12" cy="12" r="7.5" stroke-dasharray="2.6 2.6"/>',rt:'<path d="m12 4 8 4-8 4-8-4z"/><path d="m4 12 8 4 8-4"/><path d="m4 16 8 4 8-4"/>',
- tg:'<path d="M9.5 4 7.5 20M16.5 4l-2 16M5 9h15M4 15h15"/>',ea:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',ca:'<path d="m7 20 5-5 5 5M7 4l5 5 5-5"/>'};
+ tg:'<path d="M9.5 4 7.5 20M16.5 4l-2 16M5 9h15M4 15h15"/>',pc:'<path d="M3.5 17.5 9.5 11.5 13.5 15.5 20.5 8"/><path d="M15.5 8h5v5"/>',ea:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',ca:'<path d="m7 20 5-5 5 5M7 4l5 5 5-5"/>'};
 const xIco=(i,c='exi')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${XIC[i]}</svg>`;
-// nd(k) → {name, kids, open, ic, b, a, p, st, dim}. 고른 항목만 tabindex 0(로빙 포커스)
+// nd(k) → {name, kids, open, ic, fx(아이콘 고정), b, a, p, st, dim, bd(배지), t·tc(막대 대신 글자 값·색)}. 고른 항목만 tabindex 0(로빙 포커스)
 function xTree(w,label,roots,nd,cur){let n=0;const sel=w==='b'?'bsc':'tag',op=w==='b'?'bop':'pjop';
  const it=(k,lv)=>{const o=nd(k),id=`x${w}${n++}`,ks=o.kids.length,on=k===cur,hot=o.st==='over'?'over':o.st==='fast'||o.st==='near'?'fast':'',sr=[hot?BST[o.st]:'',o.dim?'완료':''].filter(Boolean).join(', ');
-  return `<li role="treeitem" data-xk="${esc(k)}" aria-level="${lv}" aria-labelledby="${id}"${ks?` aria-expanded="${!!o.open}"`:''}${on?' aria-selected="true"':''} tabindex="${on?0:-1}"><div class="exr${on?' cur':''}${o.dim?' dim':''}">${ks?`<span class="exc" data-${op}="${esc(k)}">${CHEV}</span>`:'<span class="exc"></span>'}<span class="exn" id="${id}" data-${sel}="${esc(k)}">${xIco(o.ic==='rt'?'rt':ks?(o.open?'fo':'fc'):o.ic)}<span class="exl">${esc(o.name)}</span><span class="exm">${bBul(o.b,o.a,o.p)}</span><b class="exv${hot?' '+hot:''}">${o.b?pct(o.a,o.b):o.a?short(o.a):'–'}${sr?`<span class="vh">, ${sr}</span>`:''}</b></span></div>${ks&&o.open?`<ul role="group">${o.kids.map(x=>it(x,lv+1)).join('')}</ul>`:''}</li>`};
+  return `<li role="treeitem" data-xk="${esc(k)}" aria-level="${lv}" aria-labelledby="${id}"${ks?` aria-expanded="${!!o.open}"`:''}${on?' aria-selected="true"':''} tabindex="${on?0:-1}"><div class="exr${on?' cur':''}${o.dim?' dim':''}">${ks?`<span class="exc" data-${op}="${esc(k)}">${CHEV}</span>`:'<span class="exc"></span>'}<span class="exn" id="${id}" data-${sel}="${esc(k)}">${o.fx?xIco(o.ic,'exi '+o.ic):xIco(o.ic==='rt'?'rt':ks?(o.open?'fo':'fc'):o.ic)}<span class="exl"${o.name.length>8?` title="${esc(o.name)}"`:''}>${esc(o.name)}</span>${o.bd?`<span class="exbd">${esc(o.bd)}</span>`:''}${o.t===undefined?`<span class="exm">${bBul(o.b,o.a,o.p)}</span>`:''}<b class="exv${hot?' '+hot:''}${o.tc?' '+o.tc:''}">${o.t!==undefined?o.t:o.b?pct(o.a,o.b):o.a?short(o.a):'–'}${sr?`<span class="vh">, ${sr}</span>`:''}</b></span></div>${ks&&o.open?`<ul role="group">${o.kids.map(x=>it(x,lv+1)).join('')}</ul>`:''}</li>`};
  const h=roots.map(k=>it(k,1)).join('');
  return `<ul role="tree" class="ext" data-xt="${w}" aria-label="${esc(label)}">${h.includes('tabindex="0"')?h:h.replace('tabindex="-1"','tabindex="0"')}</ul>`}
-const xHead=(t,w)=>`<div class="exhd"><h2>${t}</h2><span class="exbt"><button type="button" class="exbb" data-xall="${w}1" aria-label="${t} 모두 펼치기" title="모두 펼치기">${xIco('ea','')}</button><button type="button" class="exbb" data-xall="${w}0" aria-label="${t} 모두 접기" title="모두 접기">${xIco('ca','')}</button></span></div>`;
-// 펼침 상태: bopen에 든 센터는 펼침, '*'가 들어 있으면 전체를 접음. 고른 범위의 상위는 늘 펼친다
-const bOpen=k=>(k==='*'?!S.bopen.has('*'):S.bopen.has(k))||bAnc(S.bs||'*').includes(k);
+const xHead=(t,w,sub)=>`<div class="exhd"><h2>${t}${sub?` <small>${sub}</small>`:''}</h2><span class="exbt"><button type="button" class="exbb" data-xall="${w}1" aria-label="${t} 모두 펼치기" title="모두 펼치기">${xIco('ea','')}</button><button type="button" class="exbb" data-xall="${w}0" aria-label="${t} 모두 접기" title="모두 접기">${xIco('ca','')}</button></span></div>`;
+// 펼침 상태: bopen에 든 센터는 펼침. 전체·책임중심점·배정 안 함(XINV)은 거꾸로 들어 있으면 접음. 고른 범위의 상위는 늘 펼친다
+const XINV=new Set(['*','@P','@C']);
+const bOpen=k=>(XINV.has(k)?!S.bopen.has(k):S.bopen.has(k))||bAnc(S.bs||'*').includes(k);
 const pjOpen=t=>S.pjopen.has(t)||!!S.tag&&S.tag.startsWith(t+'/');
-function bSel(k){S.bs=k;for(const a of bAnc(k))a==='*'?S.bopen.delete('*'):S.bopen.add(a);ls.set('bs',k);ls.set('bopen',[...S.bopen])}
+function bSel(k){S.bs=k;for(const a of bAnc(k))XINV.has(a)?S.bopen.delete(a):S.bopen.add(a);ls.set('bs',k);ls.set('bopen',[...S.bopen])}
 function pjSel(t){S.tag=t;for(let p=tagPar(t);p;p=tagPar(p))S.pjopen.add(p);ls.set('pjopen',[...S.pjopen])}
 // 보이는 상태를 뒤집는다. 고른 항목의 상위를 접으면 그 상위를 고른다
-function xTog(w,k){if(w==='b'){const o=bOpen(k);if(k==='*')o?S.bopen.add(k):S.bopen.delete(k);else o?S.bopen.delete(k):S.bopen.add(k);ls.set('bopen',[...S.bopen]);if(o&&bAnc(S.bs).includes(k))bSel(k)}
+function xTog(w,k){if(w==='b'){const o=bOpen(k);if(XINV.has(k))o?S.bopen.add(k):S.bopen.delete(k);else o?S.bopen.delete(k):S.bopen.add(k);ls.set('bopen',[...S.bopen]);if(o&&bAnc(S.bs).includes(k))bSel(k)}
  else{const o=pjOpen(k);o?S.pjopen.delete(k):S.pjopen.add(k);ls.set('pjopen',[...S.pjopen]);if(o&&S.tag.startsWith(k+'/'))S.tag=k}}
-function xAll(w,on){if(w==='b'){S.bopen.clear();if(on)for(const k of S.cc.keys())if(isCcGrp(k))S.bopen.add(k);ls.set('bopen',[...S.bopen])}
+function xAll(w,on){if(w==='b'){S.bopen.clear();for(const k of mTree().all)if(bKids(k).length&&!XINV.has(k)){if(on)S.bopen.add(k)}else if(!on&&k!=='*'&&XINV.has(k))S.bopen.add(k);ls.set('bopen',[...S.bopen])}
  else{S.pjopen.clear();if(on)for(const[t,o]of pjData())if(o.kids.length)S.pjopen.add(t);ls.set('pjopen',[...S.pjopen])}}
 const xFocus=(w,k)=>{const tr=$(`.ext[data-xt="${w}"]`),n=tr&&[...tr.querySelectorAll('[role=treeitem]')].find(x=>x.dataset.xk===k);if(!n)return;tr.querySelectorAll('[tabindex="0"]').forEach(x=>x.tabIndex=-1);n.tabIndex=0;n.focus({preventScroll:true})};
 const xRe=t=>{const i=t.closest('.ext [role=treeitem]');if(i)xFocus(i.closest('.ext').dataset.xt,i.dataset.xk)};
 // 데스크톱에서 오른쪽 첫 카드가 화면 위로 지나갔으면 보이게 올린다
 const xTop=q=>{const e=$('#v-budget '+q);if(e&&e.getBoundingClientRect().top<0)e.scrollIntoView({block:'start'})};
 const WIDE=matchMedia('(min-width:1101px)');WIDE.addEventListener('change',()=>{if(S.view==='budget'&&S.bud==='tag')render()});
+// 트리 아이콘: 책임중심점은 하위가 있어도 같은 아이콘
+const mIc=k=>k==='*'?{ic:'rt'}:k==='-'?{ic:'no'}:k.endsWith('~')?{ic:'un'}:isCode(k)&&ccTy(k)==='P'?{ic:'pc',fx:1}:{ic:'lf'};
 function bTree(c){const y=S.cper==='y',p=bPer().pace;
- return xTree('b','비용중심점 범위',['*'],k=>{const b=bBud(k,y),a=bSum(c,k);return{name:bName(k),kids:k==='*'||isCcGrp(k)?bKids(k,c):[],open:bOpen(k),ic:k==='*'?'rt':k==='-'?'no':k.endsWith('~')?'un':'lf',b,a,p,st:bSt(b,a,p)}},S.bs||'*')}
+ return xTree('b','관리센터',['*'],k=>{const b=bBud(k,y),a=bSum(c,k);return{name:bName(k),kids:bKids(k),open:bOpen(k),...mIc(k),b,a,p,st:bSt(b,a,p),bd:mAsg(k)?'배정':''}},S.bs||'*')}
 function pjTree(N,roots){return xTree('p','프로젝트',roots,t=>{const o=N.get(t),pg=pjProg(o);return{name:tagLeaf(t),kids:o.kids,open:pjOpen(t),ic:'tg',b:o.B,a:o.X,p:0,st:pjSt(o,pg),dim:pg.s==='done'}},S.tag)}
 
 function ccBudHtml(){const P=bPer(),y=P.y,p=P.pace,{c,ca}=ccAgg(P.from,P.to,S.bproj);
- let k=S.bs||'*';if(k!=='*'&&k!=='-'&&!(k.endsWith('~')?S.cc.has(k.slice(0,-1)):S.cc.has(k)||c[k]))k=S.bs='*';
- const b=bBud(k,y),a=bSum(c,k),st=bSt(b,a,p),fc=a+b*(1-p),rem=b-a,kids=bKids(k,c),bc=bCodes(k).filter(x=>cfg().ccBudgets[x]);
+ let k=S.bs||'*';if(!mTree().all.has(k))k=S.bs='*';
+ const b=bBud(k,y),a=bSum(c,k),st=bSt(b,a,p),fc=a+b*(1-p),rem=b-a,kids=bKids(k),bc=bCodes(k).filter(x=>cfg().ccBudgets[x]);
  const hasY=bc.some(x=>ccPerOf(x)==='y'),hasM=bc.some(x=>ccPerOf(x)==='m'),grp=k==='*'||kids.length>0;
  const cur=today().slice(0,7)===S.m,dl=Number(mEnd(S.m).slice(8))-Number(today().slice(8))+1;
  const budN=!b?'정한 예산이 없어요':(y?(hasM?(hasY?'연 예산 + 월 예산 × 12':'월 예산 × 12'):'연 예산'):(hasY?(hasM?'월 예산 + 연 예산 ÷ 12':'연 예산 ÷ 12'):'월 예산'))+(grp?' · 하위 + 미분류':'');
  const remN=!b?'':rem<0?`예산의 ${pct(-rem,b)}만큼 넘었어요`:!y&&cur&&P.el<1?`하루 ${won(rem/dl)}씩 쓸 수 있어요`:p<1?`오늘까지 적정 ${Math.round(p*100)}%`:'기간이 끝났어요';
  const fcN=p>=1?'기간이 끝났어요':!b?'예산이 없어 실적만 보여요':Math.abs(fc-b)<=b*.01?'예산과 거의 같아요':fc>b?`예산보다 ${won(fc-b)} 많아요`:`예산보다 ${won(b-fc)} 적어요`;
  const desc=[],walk=x=>{for(const z of bKids(x,c)){desc.push(z);walk(z)}};walk(k);
- const al=desc.map(x=>{const bb=bBud(x,y),aa=bSum(c,x);return{x,bb,aa,s:bSt(bb,aa,p)}}).filter(o=>o.s==='over'||o.s==='fast').sort((u,v)=>(u.s===v.s?0:u.s==='over'?-1:1)||v.aa/v.bb-u.aa/u.bb).slice(0,6);
+ const al=desc.filter(x=>x[0]!=='@').map(x=>{const bb=bBud(x,y),aa=bSum(c,x);return{x,bb,aa,s:bSt(bb,aa,p)}}).filter(o=>o.s==='over'||o.s==='fast').sort((u,v)=>(u.s===v.s?0:u.s==='over'?-1:1)||v.aa/v.bb-u.aa/u.bb).slice(0,6);
  const pj=bSum(ccAgg(P.from,P.to,true).c,k)-bSum(ccAgg(P.from,P.to,false).c,k);
- const anc=bAnc(k),par=anc[anc.length-1],sib=par===undefined?[]:bKids(par,c);
+ const anc=bAnc(k),par=anc[anc.length-1],sib=par===undefined?[]:bKids(par);
  const crumb=k==='*'?'':crumbNav('범위 경로',anc.map(x=>({k:x,name:bName(x)})),{k,name:bName(k)},sib.map(x=>{const bb=bBud(x,y),aa=bSum(c,x);return{k:x,name:bName(x),note:bb?pct(aa,bb):aa?short(aa):'',hot:bb&&aa>bb}}),'bsc');
- const sum=`<div class="card bsum">${crumb}
+ const sum=`<div class="card bsum">${bHd(crumb,xLink('mgmt',k))}
   <h2><span class="bnm">${esc(bName(k))}${/^\d/.test(k)?` <span class="code">${esc(k.replace('~',''))}</span>`:''} ${stChip(st)}</span><button type="button" class="btn sm" data-act="ccbud">예산 편집</button></h2>
   <p class="note bdsc">${esc(bDesc(k,kids))} · ${esc(P.label)}</p>
   <div class="kpis in bk"><div><span>예산</span><b>${b?won(b):'–'}</b><em>${budN}</em></div><div><span>실적</span><b>${won(a)}</b><em>${b?'집행률 '+pct(a,b):'예산 없는 범위'}</em></div><div><span>${rem<0?'초과':'남은 예산'}</span><b class="${rem<0?'down':''}">${b?won(Math.abs(rem)):'–'}</b><em>${remN}</em></div><div><span>${p>=1?(y?'연 실적':'월 실적'):(y?'연말 예상':'월말 예상')}</span><b>${won(b?fc:a)}</b><em>${fcN}</em></div></div>
@@ -1091,18 +1165,18 @@ function ccBudHtml(){const P=bPer(),y=P.y,p=P.pace,{c,ca}=ccAgg(P.from,P.to,S.bp
   ${(b&&p>0&&p<1)||pj?`<p class="note bcap">${b&&p>0&&p<1?'예상 = 지금까지 실적 + 남은 기간 예산. ':''}${pj?(S.bproj?`프로젝트 비용 ${won(pj)} 포함.`:`프로젝트 비용 ${won(pj)}은 빼고 봤어요.`):''}</p>`:''}</div>`;
  return `<div class="bctl"><span class="chips" role="group" aria-label="기간"><button class="chip" data-cper="m" aria-pressed="${!y}">당월</button><button class="chip" data-cper="y" aria-pressed="${y}">연 누계</button></span>
   <button type="button" class="sw" role="switch" aria-checked="${S.bproj}" data-bproj><i aria-hidden="true"></i>프로젝트 비용 포함</button></div>
- <div class="bwrap"><section class="card btree" aria-label="비용중심점 탐색">${xHead('범위','b')}${bTree(c)}<p class="note">상위 = 하위 센터 + 미분류(상위 센터에 바로 기록한 비용)${p>0&&p<1?`. 막대의 세로선은 기간 경과 ${Math.round(p*100)}%`:''}.</p></section>
+ <div class="bwrap"><section class="card btree" aria-label="관리센터 탐색">${xHead('관리센터','b','예산 대비')}${bTree(c)}<p class="note">상위 = 하위 + 미분류(상위에 바로 기록한 비용). 책임중심점 아래에는 배정한 비용중심점이 들어가요${p>0&&p<1?`. 막대의 세로선은 기간 경과 ${Math.round(p*100)}%`:''}.</p></section>
  <div class="col">${sum}${bComp(k,c,kids,y,p)}${bAcc(k,ca,kids,P)}${bTrend(k,P)}</div></div>`}
 
 function bComp(k,c,kids,y,p){if(!kids.length)return '';let ci=0;
- const rows=kids.map(x=>{const b=bBud(x,y),a=bSum(c,x);return{x,b,a,s:bSt(b,a,p),col:x==='-'||x.endsWith('~')||!S.cc.has(x)||ci>6?'cg':'c'+ci++}});
+ const rows=kids.map(x=>{const b=bBud(x,y),a=bSum(c,x);return{x,b,a,s:bSt(b,a,p),col:x==='-'||x.endsWith('~')||(!S.cc.has(x)&&x[0]!=='@')||ci>6?'cg':'c'+ci++}});
  const pos=rows.filter(o=>o.a>0),tp=pos.reduce((t,o)=>t+o.a,0),B=rows.reduce((t,o)=>t+o.b,0),A=rows.reduce((t,o)=>t+o.a,0);
  const sh=o=>Math.round(o.a/tp*100)+'%';
- return `<div class="card"><h2>구성 <small>${k==='*'?'관리센터별':'하위 센터별'} · 실적 기준</small></h2>
+ return `<div class="card"><h2>구성 <small>${k==='*'?'구분별':'하위별'} · 실적 기준</small></h2>
   ${tp?`<div class="sgb" role="img" aria-label="${esc('실적 구성: '+pos.map(o=>bName(o.x)+' '+sh(o)).join(', '))}">${pos.map(o=>`<i class="${o.col}" style="flex:${o.a} 1 0px" title="${esc(bName(o.x)+' '+won(o.a)+' · '+sh(o))}"></i>`).join('')}</div>
   <div class="legend">${pos.map(o=>`<span><i class="${o.col}"></i>${esc(bName(o.x))} <b>${sh(o)}</b></span>`).join('')}</div>`:''}
-  <div class="scroll"><table class="led bt"><thead><tr><th>${k==='*'?'관리센터':'하위'}</th><th class="r">예산</th><th class="r">실적</th><th>집행률</th><th>상태</th></tr></thead>
-  <tbody>${rows.map(o=>`<tr class="click" data-bsc="${esc(o.x)}" tabindex="0"><td><i class="swc ${o.col}"></i>${esc(bName(o.x))}${S.cc.has(o.x)?` <span class="code">${esc(o.x)}</span>`:''}</td><td class="r">${o.b?n0(o.b):'–'}</td><td class="r">${n0(o.a)}</td><td><span class="mbx">${bBul(o.b,o.a,p)}<b>${pct(o.a,o.b)}</b></span></td><td>${stChip(o.s)}</td></tr>`).join('')}</tbody>
+  <div class="scroll"><table class="led bt"><thead><tr><th>${k==='*'?'구분':'하위'}</th><th class="r">예산</th><th class="r">실적</th><th>집행률</th><th>상태</th></tr></thead>
+  <tbody>${rows.map(o=>`<tr class="click" data-bsc="${esc(o.x)}" tabindex="0"><td><i class="swc ${o.col}"></i>${esc(bName(o.x))}${S.cc.has(o.x)?` <span class="code">${esc(o.x)}</span>`:''}${mAsg(o.x)?' <span class="exbd">배정</span>':''}</td><td class="r">${o.b?n0(o.b):'–'}</td><td class="r">${n0(o.a)}</td><td><span class="mbx">${bBul(o.b,o.a,p)}<b>${pct(o.a,o.b)}</b></span></td><td>${stChip(o.s)}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td>합계</td><td class="r">${B?n0(B):'–'}</td><td class="r">${n0(A)}</td><td><span class="mbx">${bBul(B,A,p)}<b>${pct(A,B)}</b></span></td><td></td></tr></tfoot></table></div></div>`}
 
 // 계정별 합계: 계정 묶음 → 세부 계정. 하위가 있으면 '하위 × 계정' 표로도 볼 수 있다
@@ -1113,7 +1187,7 @@ function bAcc(k,ca,kids,P){const am=bAccMap(ca,k),ref={},n=P.mo-1+P.el;
  else for(let i=1;i<=3;i++){const ym=addM(S.m,-i),r=bAccMap(ccAgg(ym+'-01',mEnd(ym),S.bproj).ca,k);for(const a in r)ref[a]=(ref[a]||0)+r[a]/3}
  const G=new Map();for(const a in am){if(!am[a])continue;const g=accTop(a),o=G.get(g)||{g,v:0,r:0,kids:[]};o.v+=am[a];o.r+=ref[a]||0;if(g!==a)o.kids.push(a);G.set(g,o)}
  const gs=[...G.values()].sort((u,v)=>v.v-u.v),T=gs.reduce((t,o)=>t+o.v,0),R=gs.reduce((t,o)=>t+o.r,0),mx=Math.max(1,...gs.map(o=>o.v));
- const lcc=k==='*'?'':k,x=kids.length&&S.bview==='x';
+ const lcc=ledCc(k),x=kids.length&&S.bview==='x';
  const bar=(v,kid)=>`<div class="abar"><span><i class="${kid?'k':''}" style="width:${Math.max(0,v/mx*100).toFixed(1)}%"></i></span><b>${n0(v)}</b></div>`;
  const tr=(a,v,r,kid)=>`<tr class="click${kid?' ak':''}" data-led="${esc(a)}" data-lcc="${esc(lcc)}"><td>${esc(aName(a))} <span class="code">${esc(a)}</span></td><td>${bar(v,kid)}</td><td class="r">${T?Math.round(v/T*100)+'%':''}</td><td class="r">${r?n0(r):'–'}</td></tr>`;
  const list=gs.length?`<div class="scroll"><table class="led ba"><thead><tr><th style="width:30%">계정</th><th>실적</th><th class="r">비중</th><th class="r">${P.y?'월평균':'최근 3개월 평균'}</th></tr></thead><tbody>${gs.map(o=>tr(o.g,o.v,o.r,false)+o.kids.sort((u,v)=>am[v]-am[u]).map(a=>tr(a,am[a],ref[a],true)).join('')).join('')}</tbody><tfoot><tr><td>합계</td><td class="r">${n0(T)}</td><td class="r">${T?'100%':''}</td><td class="r">${R?n0(R):'–'}</td></tr></tfoot></table></div><p class="note">계정을 누르면 이 범위의 총계정원장을 열어요.${P.y?' 월평균 = 올해 실적 ÷ 지난 개월 수.':''}</p>`:'<div class="empty">이 기간의 비용이 없어요.</div>';
@@ -1122,7 +1196,7 @@ function bAcc(k,ca,kids,P){const am=bAccMap(ca,k),ref={},n=P.mo-1+P.el;
   const etc=cols.length>9?new Set([...cols].sort((u,v)=>gv(v)-gv(u)).slice(8)):new Set();if(etc.size)cols=cols.filter(g=>!etc.has(g)).concat('*');
   const cell=(z,g)=>{let v=0;for(const cc in ca)if(bIn(cc,z))for(const a in ca[cc]){const t=accTop(a);if(g==='*'?etc.has(t):t===g)v+=ca[cc][a]}return v};
   const M=kids.map(z=>cols.map(g=>cell(z,g))),hm=Math.max(1,...M.flat()),hc=v=>v>0?'h'+Math.min(5,Math.floor(v/hm*6)):'';
-  heat=`<div class="scroll"><table class="led hx" style="min-width:${140+cols.length*62}px"><thead><tr><th>${k==='*'?'관리센터':'하위'}</th>${cols.map(g=>`<th class="r">${g==='*'?'그 밖':esc(aName(g))}</th>`).join('')}<th class="r">합계</th></tr></thead>
+  heat=`<div class="scroll"><table class="led hx" style="min-width:${140+cols.length*62}px"><thead><tr><th>${k==='*'?'구분':'하위'}</th>${cols.map(g=>`<th class="r">${g==='*'?'그 밖':esc(aName(g))}</th>`).join('')}<th class="r">합계</th></tr></thead>
   <tbody>${kids.map((z,i)=>`<tr><td><button type="button" class="lnk" data-bsc="${esc(z)}">${esc(bName(z))}</button></td>${M[i].map((v,j)=>`<td class="r h"><span class="${hc(v)}" title="${esc(bName(z)+' · '+(cols[j]==='*'?'그 밖':aName(cols[j]))+' '+won(v))}">${v?short(v):''}</span></td>`).join('')}<td class="r"><b>${short(M[i].reduce((t,v)=>t+v,0))}</b></td></tr>`).join('')}</tbody>
   <tfoot><tr><td>합계</td>${cols.map((g,j)=>`<td class="r">${short(M.reduce((t,r)=>t+r[j],0))}</td>`).join('')}<td class="r">${short(T)}</td></tr></tfoot></table></div><p class="note">칸이 진할수록 큰 금액이에요. 줄 합계 = 하위별 실적, 칸 합계 = 계정 묶음별 실적.</p>`}
  return `<div class="card"><h2><span>계정별 합계 <small>${esc(bName(k))} · ${esc(P.label)}</small></span>${kids.length?`<span class="chips" role="group" aria-label="보기"><button class="chip" data-bview="bar" aria-pressed="${!x}">계정 목록</button><button class="chip" data-bview="x" aria-pressed="${x}">하위 × 계정</button></span>`:''}</h2>${x?heat:list}</div>`}
@@ -1144,6 +1218,89 @@ function bTrend(k,P){const td=today().slice(0,7);
    <span class="pt" style="left:${X(ex)}%;top:${Y(cum)}%"></span><span class="lb${right?'':' r'}${near?' dn':''}" style="left:${X(ex)}%;top:${Y(cum)}%">누적 ${short(cum)}</span>${B?`<span class="bdl" style="top:${Y(B)}%">연 예산 ${short(B)}</span>`:''}</div>
   <div class="xl thin">${Array.from({length:12},(_,i)=>`<span>${i+1}월</span>`).join('')}</div>
   <div class="legend"><span><i class="lk"></i>누적 실적</span>${B?`<span><i class="ld"></i>누적 예산 (연 예산을 12달에 고르게)</span>${P.pace<1?`<span><i class="lfc"></i>연말 예상 ${won(fc)}</span>`:''}`:''}</div></div>`}
+
+/* ---------- 성과평가 ----------
+   예산 탭과 같은 관리센터 트리에 수익 − 비용(원)을 보인다. 책임중심점 = 자기 계층 + 배정한 비용중심점 + 미분류(바로 기록한 몫).
+   전체(순이익) = 책임중심점 이익 − 배정 안 한 비용 ± 미지정 = 손익계산서 당기순이익. 프로젝트 전표도 모두 넣는다. */
+const sgnN=v=>(v>0?'+':v<0?'−':'')+n0(Math.abs(v));
+const sShort=v=>(v>0?'+':'')+short(v);
+const pct1=(a,b)=>b?(a/b*100).toFixed(1).replace(/\.0$/,'').replace('-','−')+'%':'–';
+const pVal=(a,k)=>bSum(a.r,k)-bSum(a.x,k);
+const pPl=k=>{const c=k.replace(/~$/,'');return k==='*'||k==='@P'||isCode(c)&&ccTy(c)==='P'};
+const topAcc=(am,n=2)=>Object.entries(am).filter(x=>x[1]>0).sort((u,v)=>v[1]-u[1]).slice(0,n).map(([ac])=>aName(ac)).join(' · ');
+const upDn=v=>v<0?'down':v>0?'up':'';
+function pTree(a){return xTree('b','관리센터',['*'],k=>{const v=pVal(a,k);return{name:bName(k),kids:bKids(k),open:bOpen(k),...mIc(k),t:v?sShort(v):'–',tc:v>0?'pos':'',bd:mAsg(k)?'배정':''}},S.bs||'*')}
+function pDesc(k,kids){if(k==='*')return '책임중심점 이익 − 배정 안 한 비용 = 순이익';if(k==='@P')return `책임중심점 ${kids.length}곳 · 배정한 비용중심점의 비용까지 져요`;
+ if(k==='@C')return '책임중심점에 배정하지 않은 비용중심점 · 순이익에서 따로 빠져요';if(k==='-')return '관리센터를 고르지 않은 수익·비용';
+ if(k.endsWith('~'))return bName(k.slice(0,-1))+'에 바로 기록한 수익·비용';
+ if(ccTy(k)==='P'){const as=kids.filter(mAsg),pk=kids.filter(x=>isCode(x)&&ccTy(x)==='P').length;
+  return [pk?`하위 책임중심점 ${pk}개`:'',as.length?`배정한 비용중심점 ${as.length}곳(${as.slice(0,3).map(bName).join(', ')}${as.length>3?' 외':''})의 비용을 함께 져요`:'배정한 비용중심점이 없어요'].filter(Boolean).join(' · ')}
+ const o=ccOwner(k);return o?`${ccName(o)}에 배정 · 이 비용은 ${ccName(o)} 이익에서 빠져요`:'배정하지 않은 비용중심점 · 순이익에서 따로 빠져요'}
+// 비교 기간: 당월이면 지난달, 연 누계면 작년 같은 기간
+const prevPer=P=>{if(!P.y){const m=addM(S.m,-1);return{from:m+'-01',to:mEnd(m),label:'지난달'}}const y=Number(S.m.slice(0,4))-1;return{from:y+'-01-01',to:mEnd(y+S.m.slice(4)),label:'작년 같은 기간'}};
+function pfHtml(){const P=bPer(),a=plAgg(P.from,P.to);
+ let k=S.bs||'*';if(!mTree().all.has(k))k=S.bs='*';
+ const R=bSum(a.r,k),X=bSum(a.x,k),N=R-X,kids=bKids(k),c=k.replace(/~$/,''),pl=pPl(k)||!!R,ram=bAccMap(a.ra,k),xam=bAccMap(a.ca,k);
+ const anc=bAnc(k),par=anc[anc.length-1],sib=par===undefined?[]:bKids(par);
+ const crumb=k==='*'?'':crumbNav('범위 경로',anc.map(x=>({k:x,name:bName(x)})),{k,name:bName(k)},sib.map(x=>{const v=pVal(a,x);return{k:x,name:bName(x),note:v?sShort(v):''}}),'bsc');
+ let kp;
+ if(pl){const NP=bKids('*').includes('@P')?pVal(a,'@P'):0,XC=bSum(a.x,'@C'),isP=isCode(k)&&ccTy(k)==='P';
+  const xa=isP?Object.keys(a.x).filter(x=>x&&bIn(x,k)&&ccTy(x)==='C').reduce((t,x)=>t+a.x[x],0):0;
+  kp=[['수익',won(R),topAcc(ram)||'수익이 없어요'],
+   ['비용',won(X),k==='*'?`책임중심점 ${short(bSum(a.x,'@P'))} · 배정 안 함 ${short(XC)}`:xa?`배정 ${short(xa)} · 직접 ${short(X-xa)}`:topAcc(xam)],
+   [k==='*'?'순이익':k==='@P'?'책임중심점 이익':'이익',sgn(N),k==='*'?'손익계산서 당기순이익과 같아요':k==='@P'?`배정 안 한 비용 ${short(XC)}을 빼면 순이익`:NP>0&&N>0?`책임중심점 이익의 ${pct(N,NP)}`:'',upDn(N)],
+   ['이익률',R>0?(N>=0?pct1(N,R):'적자'):'–',R>0?(N>=0?`수익 100원 중 ${pct1(N,R).replace('%','')}원이 남아요`:`수익보다 비용이 ${won(-N)} 많아요`):N<0?`비용 ${won(-N)}`:'수익이 없어요',R>0&&N<0?'down':'']]}
+ else{const B=bBud(k,P.y),o=k==='-'?null:k==='@C'?'':ccOwner(c),pp=prevPer(P),pX=bSum(plAgg(pp.from,pp.to).x,k);
+  kp=[['비용',won(X),topAcc(xam)||'비용이 없어요'],
+   ['예산 대비',B?pct(X,B):'–',B?`예산 ${won(B)}`:'정한 예산이 없어요',B&&X>B?'down':''],
+   ['배정',o===null?'–':o?ccName(o):'배정 안 함',o===null?'관리센터를 고르지 않았어요':o?`${ccName(o)} 이익에서 빠져요`:'순이익에서 따로 빠져요'],
+   [pp.label,won(pX),X===pX?'같아요':`${won(Math.abs(X-pX))} ${X>pX?'늘었어요':'줄었어요'}`]]}
+ const cb=pl&&R>0&&N>=0?`<div class="pfb"><p class="note">수익 ${won(R)}을 100으로 보면</p><div class="sgb" role="img" aria-label="${esc(`비용 ${pct1(X,R)}${N>0?`, 이익 ${pct1(N,R)}`:''}`)}"><i class="pfx" style="flex:${Math.max(0,Math.min(X,R))} 1 0px"></i>${N>0?`<i class="pfn" style="flex:${N} 1 0px"></i>`:''}</div>
+  <div class="legend"><span><i class="pfx"></i>비용 <b>${pct1(X,R)}</b> ${n0(X)}</span>${N>0?`<span><i class="pfn"></i>이익 <b>${pct1(N,R)}</b> ${n0(N)}</span>`:''}</div></div>`:'';
+ const sum=`<div class="card bsum">${bHd(crumb,xLink('cc',k))}
+  <h2><span class="bnm">${esc(bName(k))}${/^\d/.test(k)?` <span class="code">${esc(c)}</span>`:''}${isCode(k)?` <span class="tag">${CCT[ccTy(k)]}</span>`:''}${mAsg(k)?' <span class="exbd">배정</span>':''}</span></h2>
+  <p class="note bdsc">${esc(pDesc(k,kids))} · ${esc(P.label)}</p>
+  <div class="kpis in bk">${kp.map(([l,v,e,cl])=>`<div><span>${esc(l)}</span><b${cl?` class="${cl}"`:''}>${esc(v)}</b><em>${esc(e||'')}</em></div>`).join('')}</div>${cb}</div>`;
+ const X0=ix(),lk=lockYm();if(!X0.fix||X0.fix[0]!==lk)X0.fix=[lk,jeList().filter(e=>!isLocked(e.date)&&(e.lines||[]).some(l=>{const q=acct(l.acc);return q&&(q.cls==='R'||q.cls==='X')&&!l.cc&&ccOf(q)})).length];const fix=X0.fix[1];
+ const fx=(k==='*'||k==='-')&&fix?`<div class="card"><div class="pv"><b>관리센터가 비어 있는 전표 ${fix}건</b><p class="note" style="margin:4px 0 10px">계정마다 정해 둔 기본 센터로 채우면 성과평가에 바로 들어가요.</p><button class="btn sm pri" data-act="ccfill">기본 센터로 일괄 지정</button></div></div>`:'';
+ const body=k==='*'?pBridge(a,P):(kids.length?pKids(k,kids,a,P):'')+pAcc(k,P,ram,xam);
+ return `<div class="bctl"><span class="chips" role="group" aria-label="기간"><button class="chip" data-cper="m" aria-pressed="${!P.y}">당월</button><button class="chip" data-cper="y" aria-pressed="${P.y}">연 누계</button></span><span class="sp"></span><button type="button" class="btn sm" data-act="asg">비용중심점 배정</button></div>
+ <div class="bwrap"><section class="card btree" aria-label="관리센터 탐색">${xHead('관리센터','b','손익 · 원')}${pTree(a)}<p class="note">책임중심점 아래에는 배정한 비용중심점이 들어가요. +는 남긴 이익, −는 쓴 비용이에요.</p></section>
+ <div class="col">${sum}${body}${fx}</div></div>`}
+
+// 손익 다리: 책임중심점 이익을 쌓고, 배정 안 한 비용(과 미지정)을 빼서 순이익에 닿는다
+function pBridge(a,P){const rows=[];let cum=0;
+ const sub=k=>{const r=bSum(a.r,k),x=bSum(a.x,k);return r?`수익 ${short(r)} · 비용 ${short(x)}`:bKids(k).filter(z=>!z.endsWith('~')).slice(0,3).map(bName).join(' · ')||topAcc(bAccMap(a.ca,k),3)};
+ const top=bKids('@P');for(const k of top){const d=pVal(a,k);rows.push({k,f:cum,t:cum+=d,d})}
+ if(top.length)rows.push({k:'@P',f:0,t:cum,d:cum,tot:1,name:'책임중심점 이익',sub:`${top.length}곳 합계`});
+ for(const k of [...bKids('@C'),...bKids('*').filter(x=>x==='-')]){const d=pVal(a,k);rows.push({k,f:cum,t:cum+=d,d,sub:k==='-'?'관리센터를 고르지 않은 수익·비용':''})}
+ rows.push({k:'',f:0,t:cum,d:cum,tot:2,name:'순이익',sub:'손익계산서 당기순이익과 같아요'});
+ if(rows.every(r=>!r.d))return `<div class="card"><h2>손익 다리 <small>${esc(P.label)}</small></h2><div class="empty">이 기간의 수익·비용이 없어요.</div></div>`;
+ const vs=rows.flatMap(r=>[r.f,r.t]),lo=Math.min(0,...vs),hi=Math.max(0,...vs),sp=hi-lo||1,L=x=>((x-lo)/sp*100).toFixed(2)+'%',W=(f,t)=>(Math.abs(t-f)/sp*100).toFixed(2)+'%';
+ const row=r=>{const nm=r.name||bName(r.k),sb=r.sub||sub(r.k),inner=`<span class="bn"><b>${esc(nm)}</b><em>${esc(sb)}</em></span><span class="brt" aria-hidden="true">${lo<0?`<s style="left:${L(0)}"></s>`:''}<i class="${r.tot?'tt':r.d<0?'dn':'up'}" style="left:${L(Math.min(r.f,r.t))};width:${W(r.f,r.t)}"></i></span><b class="${r.tot===1?'':upDn(r.d)}">${sgnN(r.d)}</b>`;
+  return r.k?`<button type="button" class="brr${r.tot?' tot':''}" data-bsc="${esc(r.k)}">${inner}</button>`:`<div class="brr fin">${inner}</div>`};
+ return `<div class="card"><h2>손익 다리 <small>${esc(P.label)} · 누르면 그 센터로</small></h2><div class="brg">${rows.map(row).join('')}</div>
+  <p class="note">책임중심점이 남긴 이익에서 배정하지 않은 비용을 빼면 순이익이에요. 배정을 바꿔도 순이익은 그대로예요.</p></div>`}
+
+// 구성: 하위·배정한 비용중심점·미분류의 수익·비용·손익. 비용중심점은 예산 칩을 눌러 예산 탭으로 건너간다
+function pKids(k,kids,a,P){const R=bSum(a.r,k),X=bSum(a.x,k),N=R-X;
+ const rows=kids.map(x=>{const r=bSum(a.r,x),c=bSum(a.x,x),v=r-c,cx=x.replace(/~$/,''),isC=x==='@C'||isCode(cx)&&ccTy(cx)==='C';let ref='';
+  if(isC){const B=bBud(x,P.y);if(B){const st=bSt(B,c,P.pace);ref=`<button type="button" class="st ${st==='over'||st==='fast'?st:'ok'} al" data-bud="cc" data-bsc="${esc(x)}">예산 ${pct(c,B)}${c>B?` · ${n0(c-B)} 초과`:''}</button>`}}
+  if(!ref&&r>0)ref='이익률 '+pct1(v,r);
+  if(!ref&&x.endsWith('~'))ref=esc(topAcc(bAccMap(a.ra,x))||topAcc(bAccMap(a.ca,x)));
+  return `<tr class="click" data-bsc="${esc(x)}" tabindex="0"><td>${esc(bName(x))}${/^\d/.test(x)?` <span class="code">${esc(cx)}</span>`:''}${mAsg(x)?' <span class="exbd">배정</span>':''}</td><td class="r">${r?n0(r):''}</td><td class="r">${c?n0(c):''}</td><td class="r ${upDn(v)}">${sgnN(v)}</td><td>${ref}</td></tr>`});
+ return `<div class="card"><h2>${k==='@P'?'책임중심점별 손익':esc(bName(k))+' 구성'} <small>${esc(P.label)} · 누르면 그 센터로</small></h2>
+  <div class="scroll"><table class="led pft"><thead><tr><th>항목</th><th class="r">수익</th><th class="r">비용</th><th class="r">손익</th><th>참고</th></tr></thead><tbody>${rows.join('')}</tbody>
+  <tfoot><tr><td>${k==='@P'?'책임중심점 이익':'합계'}</td><td class="r">${n0(R)}</td><td class="r">${n0(X)}</td><td class="r ${upDn(N)}">${sgnN(N)}</td><td>${R>0?'이익률 '+pct1(N,R):''}</td></tr></tfoot></table></div>
+  ${kids.some(mAsg)?`<p class="note">배정은 보고서에만 쓰여요. 전표는 각 비용중심점에 그대로 남고, 여기서만 ${esc(bName(k))} 비용으로 묶여요.</p>`:''}</div>`}
+
+// 계정별: 수익 계정(+)과 비용 계정(−). 누르면 이 범위의 총계정원장
+function pAcc(k,P,ram,xam){const lcc=ledCc(k);
+ const grp=am=>{const G=new Map();for(const ac in am){if(!am[ac])continue;const g=accTop(ac),o=G.get(g)||{g,v:0,kids:[]};o.v+=am[ac];if(g!==ac)o.kids.push(ac);G.set(g,o)}return[...G.values()].sort((u,v)=>v.v-u.v)};
+ const tr=(ac,v,kid,sg)=>`<tr class="click${kid?' ak':''}" data-led="${esc(ac)}" data-lcc="${esc(lcc)}"><td>${esc(aName(ac))} <span class="code">${esc(ac)}</span></td><td class="r">${sgnN(sg*v)}</td></tr>`;
+ const sec=(t,am,sg)=>{const gs=grp(am),T=gs.reduce((s,o)=>s+o.v,0);return gs.length?`<tr class="grp"><td>${t}</td><td class="r">${sgnN(sg*T)}</td></tr>${gs.map(o=>tr(o.g,o.v,false,sg)+o.kids.sort((u,v)=>am[v]-am[u]).map(ac=>tr(ac,am[ac],true,sg)).join('')).join('')}`:''};
+ const body=sec('수익',ram,1)+sec('비용',xam,-1),N=Object.values(ram).reduce((s,v)=>s+v,0)-Object.values(xam).reduce((s,v)=>s+v,0);
+ return `<div class="card"><h2>계정별 <small>${esc(bFull(k))} · ${esc(P.label)}</small></h2>${body?`<div class="scroll"><table class="led pfa"><thead><tr><th>계정</th><th class="r">금액</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>손익</td><td class="r ${upDn(N)}">${sgnN(N)}</td></tr></tfoot></table></div><p class="note">계정을 누르면 이 범위의 총계정원장을 열어요.</p>`:'<div class="empty">이 기간의 수익·비용이 없어요.</div>'}</div>`}
 
 /* 프로젝트(태그) 예산: '여행/오사카'처럼 '/'로 계층을 만든다. 상위 = 하위 합계 + 미분류('#여행'만 단 전표).
    예산은 프로젝트 전체 기간 금액(tagBudgets, 자기 몫), 일정은 선택(tagPlans {태그: [시작일, 종료일]}). */
@@ -1415,7 +1572,7 @@ function accForm(a){const isNew=!a;const d=a||{code:'',name:'',cls:'A',pay:true,
 function ccForm(c){const isNew=!c;const d=c||{code:'',name:'',type:'C',closed:false,note:''};const used=c&&jeList().some(e=>(e.lines||[]).some(l=>l.cc===c.code));
  open(`<h3>${isNew?'관리센터 추가':'관리센터 수정'}${c?` <span class="tag">${esc(c.code)}</span>`:''}</h3><form class="f" id="cf">
  <div class="two"><label>유형<select id="ctype" ${isNew?'':'disabled'}><option value="C" ${d.type==='C'?'selected':''}>비용중심점 (비용 집계)</option><option value="P" ${d.type==='P'?'selected':''}>책임중심점 (수익·손익 집계)</option></select></label><label>센터코드<input id="ccode" value="${esc(d.code)}" ${isNew?'':'disabled'} maxlength="4" inputmode="numeric" placeholder="예: 2101"></label></div>
- ${isNew?`<label>상위 센터<select id="cpar"></select><span class="note" style="margin:4px 0 0">상위 센터를 고르면 그 아래 세부 센터(예: 2100 → 2101, 최대 99개)가 돼요. 성과센터는 1, 원가센터는 2로 시작해요.</span></label>`:''}
+ ${isNew?`<label>상위 센터<select id="cpar"></select><span class="note" style="margin:4px 0 0">상위 센터를 고르면 그 아래 세부 센터(예: 2100 → 2101, 최대 99개)가 돼요. 책임중심점은 1, 비용중심점은 2로 시작해요.</span></label>`:''}
  <label>센터명<input id="cname" value="${esc(d.name)}" maxlength="30" required autofocus placeholder="예: 2026 제주여행, 반려동물, 스마트스토어"></label>
  <label>메모<input id="cnote" value="${esc(d.note||'')}" maxlength="80" placeholder="예: 기간 2026-12-20 ~ 12-23"></label>
  ${isNew?'':`<label class="chk"><input type="checkbox" id="cclosed" ${d.closed?'checked':''}> 사용 중지 (입력 목록에서 숨김)</label>`}
@@ -1433,14 +1590,14 @@ const ccFill=guard(async()=>{const es=jeList().filter(e=>!isLocked(e.date)&&(e.l
  try{for(const e of es){const lines=e.lines.map(l=>{const a=acct(l.acc);return a&&(a.cls==='R'||a.cls==='X')&&!l.cc&&ccOf(a)?{...l,cc:ccOf(a)}:l});const f=e.f?{...e.f,cc:e.f.cc||ccOf(acct(e.f.cat))||''}:null;await saveJe(e.id,{...e,lines,f});n++;banner(`관리센터 지정 중… ${n}/${es.length}`)}banner('');toast(`전표 ${n}건에 관리센터를 지정했어요`)}catch(x){fail(x)}});
 /* 관리센터 예산 편집: 최상위 센터 하나씩. 하위에서 합산(하위·미분류를 적으면 상위는 합계) 또는
    상위에서 배분(상위 총예산을 적고 하위에 나누면 남는 금액이 미분류). 줄마다 월/연 단위를 고른다. */
-function budForm(g0){const B0=cfg().ccBudgets,P0=cfg().ccPer,tops=[...S.cc.values()].filter(o=>!isKid(o.code,S.cc)&&(!o.closed||bCodes(o.code).some(x=>B0[x])));
+function budForm(g0){const B0=cfg().ccBudgets,P0=cfg().ccPer,tops=[...S.cc.values()].filter(o=>!isKid(o.code,S.cc)&&(!o.closed||[o.code,...bKidCodes(o.code)].some(x=>B0[x])));
  if(!tops.length){open('<h3>관리센터 예산</h3><div class="empty">설정에서 관리센터를 먼저 만들어 주세요.</div>');return}
  const V={};for(const k of S.cc.keys())V[k]={v:B0[k]||0,u:P0[k]==='y'?'y':'m'};
  const T={},cv=(v,f,t)=>f===t?v:f==='m'?v*12:v/12;
  let g=tops.some(o=>o.code===g0)?g0:(tops.find(o=>o.type==='C')||tops[0]).code,mode=ls.get('bmode','sum');
  // 참고 실적(자기 몫): 최근 3개월 평균·지난달, 지난 12개월 합계
  const RF=new Map(),ref=k=>{if(RF.has(k))return RF.get(k);let a3=0,last=0,y12=0;for(let i=1;i<=12;i++){const ym=addM(S.m,-i),v=bSum(ccAgg(ym+'-01',mEnd(ym),true).c,k);if(i<=3)a3+=v/3;if(i===1)last=v;y12+=v}const r={a3,last,y12};RF.set(k,r);return r};
- const rows=()=>isCcGrp(g)?[...bKidCodes(g).filter(x=>!S.cc.get(x).closed||V[x].v).map(x=>({x,k:x,lab:ccName(x)})),{x:g,k:g+'~',lab:'미분류',sub:`${ccName(g)}에 바로 기록`}]:[{x:g,k:g,lab:ccName(g)}];
+ const rows=()=>isCcGrp(g)?[...bKidCodes(g).filter(x=>!S.cc.get(x).closed||V[x].v).map(x=>({x,k:x+'~',lab:ccName(x)})),{x:g,k:g+'~',lab:'미분류',sub:`${ccName(g)}에 바로 기록`}]:[{x:g,k:g+'~',lab:ccName(g)}];
  const alloc=()=>isCcGrp(g)&&mode==='alloc';
  const kidSum=u=>rows().filter(r=>r.x!==g).reduce((t,r)=>t+cv(V[r.x].v,V[r.x].u,u),0);
  const tot=()=>T[g]||(T[g]={u:V[g].u,v:Math.round(kidSum(V[g].u)+V[g].v)});
@@ -1475,6 +1632,39 @@ function budForm(g0){const B0=cfg().ccBudgets,P0=cfg().ccPer,tops=[...S.cc.value
   const nb={...B0},np={...P0};for(const[k,o]of Object.entries(V)){const v=Math.round(o.v);if(v>0){nb[k]=v;if(o.u==='y')np[k]='y';else delete np[k]}else{delete nb[k];delete np[k]}}
   for(const k of Object.keys(np))if(!nb[k])delete np[k];
   if(await saveCfg({ccBudgets:nb,ccPer:np})){close();toast('예산을 저장했어요')}})}
+
+/* 비용중심점 배정: 책임중심점마다 맡을 비용중심점을 고른다. 하위 센터는 상위를 따르고, 하위만 따로 고를 수도 있다.
+   다른 책임중심점에 배정된 센터를 고르면 이쪽으로 옮긴다. 저장 전에는 임시 배정(AOV)으로 지금 기간의 성과를 미리 계산한다. */
+function asgForm(p0){const A0=cfg().ccAssign,Ps=[...S.cc.values()].filter(o=>o.type==='P'&&(!o.closed||Object.values(A0).includes(o.code)));
+ if(!Ps.length){open('<h3>비용중심점 배정</h3><div class="empty">설정에서 책임중심점을 먼저 만들어 주세요.</div>');return}
+ const P=bPer(),a=plAgg(P.from,P.to),cAmt=x=>Object.keys(a.x).filter(z=>z&&under(z,x)).reduce((t,z)=>t+a.x[z],0);
+ const show=o=>!!o&&(!o.closed||!!A0[o.code]||!!cAmt(o.code)),tops=[...S.cc.values()].filter(o=>o.type==='C'&&!isKid(o.code,S.cc)&&(show(o)||bKidCodes(o.code).some(z=>show(S.cc.get(z)))));
+ let A={...A0},p=Ps.some(o=>o.code===p0)?p0:Ps[0].code;
+ const withA=(m,f)=>{const s=AOV;AOV=m;try{return f()}finally{AOV=s}};
+ const draw=()=>{const pn=ccName(p);
+  const h=withA(A,()=>{const line=(o,kid)=>{const x=o.code,w=ccOwner(x),on=w===p,fol=kid&&!A[x];
+    const st=on?(fol?'상위 따라 배정':'배정'):w?ccName(w)+'에 배정':'배정 안 함';
+    return `<label class="asr${kid?' kid':''}"><input type="checkbox" data-ax="${esc(x)}"${on?' checked':''}><span class="an"><b>${esc(o.name)}</b> <span class="code">${esc(x)}</span>${o.closed?' <span class="tag">사용 중지</span>':''}</span><span class="aa"><span>${n0(cAmt(x))}</span><em>${esc(st)}</em></span></label>`};
+   const list=tops.map(o=>line(o,false)+bKidCodes(o.code).map(z=>S.cc.get(z)).filter(show).map(z=>line(z,true)).join('')).join('');
+   return{list,np:pVal(a,p),rp:bSum(a.r,p),un:bSum(a.x,'@C')}});
+  const np0=withA(A0,()=>pVal(a,p)),net=pVal(a,'*');
+  $('#asb').innerHTML=`<p class="note" style="margin:0">고른 비용중심점의 비용은 ${esc(pn)} 이익에서 빠져요. 하위 센터는 상위를 따라가고, 하위만 따로 고를 수도 있어요.</p>
+   <div class="ahd"><span>비용중심점</span><span>${esc(P.label)} 비용 · 지금</span></div>
+   <div class="alist" role="group" aria-label="${esc(pn)}에 배정할 비용중심점">${h.list||'<div class="empty">비용중심점이 없어요.</div>'}</div>
+   <p class="note" style="margin:0">다른 책임중심점에 배정된 센터를 고르면 이쪽으로 옮겨요. 전표는 바뀌지 않아요.</p>
+   <div class="kpis in k3" aria-live="polite"><div><span>${esc(pn)} 이익</span><b class="${upDn(h.np)}">${sgn(h.np)}</b><em>${h.rp>0?'이익률 '+pct1(h.np,h.rp):'수익 없음'}${h.np!==np0?` · 지금보다 ${sgn(h.np-np0)}`:''}</em></div>
+    <div><span>배정 안 한 비용</span><b>${won(h.un)}</b><em>순이익에서 따로 빠져요</em></div>
+    <div><span>순이익</span><b>${sgn(net)}</b><em>배정과 관계없이 그대로</em></div></div>`};
+ open(`<h3>비용중심점 배정</h3><form class="f" id="asf"><div class="chips" role="group" aria-label="책임중심점">${Ps.map(o=>`<button type="button" class="chip" data-ap="${esc(o.code)}" aria-pressed="${o.code===p}">${esc(isKid(o.code,S.cc)?ccName(pcode(o.code))+' · '+o.name:o.name)}</button>`).join('')}</div>
+  <div id="asb" class="f"></div>
+  <div class="acts"><span class="sp note">${esc(P.label)} 기준 미리 보기</span><button type="button" class="btn ghost" id="ascx">취소</button><button class="btn pri">저장</button></div></form>`,true);
+ draw();$('#ascx').onclick=close;
+ $('#asf').addEventListener('click',ev=>{const b=ev.target.closest('[data-ap]');if(!b)return;p=b.dataset.ap;$$('#asf [data-ap]').forEach(c=>c.setAttribute('aria-pressed',c===b));draw()});
+ $('#asb').addEventListener('change',ev=>{const cb=ev.target.closest('input[data-ax]');if(!cb)return;const x=cb.dataset.ax,kid=isKid(x,S.cc),pe=kid?withA(A,()=>ccOwner(pcode(x))):'';
+  if(cb.checked)A[x]=p;else if(kid&&pe===p)A[x]='-';else delete A[x];
+  A=normAsg(A);draw();$(`#asb input[data-ax="${CSS.escape(x)}"]`)?.focus()});
+ $('#asf').onsubmit=ev=>{ev.preventDefault();save()};
+ const save=guard(async()=>{const n=normAsg(A);if(JSON.stringify(n)===JSON.stringify(normAsg(A0))){close();return}if(await saveCfg({ccAssign:n})){close();toast('배정을 저장했어요')}})}
 
 /* 프로젝트 예산·일정. 하위 프로젝트가 있으면 여기 적는 금액은 미분류 예산(총예산 = 하위 합계 + 미분류) */
 function tagBudForm(t0){const cf=cfg(),N=pjData(),o=t0?N.get(t0):null,kb=o?o.B-o.ownB:0,pl=cf.tagPlans[t0]||['',''];
@@ -1586,7 +1776,7 @@ function backup(){
   coa:[...S.coa.values()].map(a=>({code:a.code,name:a.name,cls:a.cls,pay:!!a.pay,party:!!a.party,closed:!!a.closed,note:a.note||'',icon:a.icon||'',...(a.cls==='R'||a.cls==='X'?{dcc:ccOf(a)}:{})})),
   cc:[...S.cc.values()].map(c=>({code:c.code,name:c.name,type:c.type,closed:!!c.closed,note:c.note||''})),
   je:jeList().sort(jeSort).map(e=>({id:e.id,date:e.date,no:e.no||'',kind:e.kind,memo:e.memo||'',lines:(e.lines||[]).map(l=>({acc:l.acc,dc:l.dc,amt:+l.amt,party:l.party||'',desc:l.desc||'',cc:l.cc||''})),f:e.f||null,ts:e.ts||0,...(e.rev?{rev:e.rev}:{}),...(e.tags?.length?{tags:[...e.tags]}:{})})),
-  close:[...S.closeDb.keys()].sort(),settings:{budgets:{...cfg().budgets},ccBudgets:{...cfg().ccBudgets},ccPer:{...cfg().ccPer},tagBudgets:{...cfg().tagBudgets},tagPlans:{...cfg().tagPlans}}}}
+  close:[...S.closeDb.keys()].sort(),settings:{budgets:{...cfg().budgets},ccBudgets:{...cfg().ccBudgets},ccPer:{...cfg().ccPer},tagBudgets:{...cfg().tagBudgets},tagPlans:{...cfg().tagPlans},ccAssign:{...cfg().ccAssign}}}}
 function exportForm(){const d=backup(),txt=JSON.stringify(d),name=`PAS-ledger-${today().replace(/-/g,'')}.json`;
  open(`<h3>JSON 백업</h3><div class="f"><div class="kpis"><div><span>계정과목</span><b>${d.coa.length}</b></div><div><span>관리센터</span><b>${d.cc.length}</b></div><div><span>전표</span><b>${d.je.length}건</b></div><div><span>마감</span><b>${d.close.length?esc(mLabel(d.close[d.close.length-1]))+'까지':'없음'}</b></div></div>
  <textarea id="bkt" readonly hidden style="min-height:120px;font-family:ui-monospace,monospace;font-size:var(--fs-xs)"></textarea>
@@ -1627,11 +1817,12 @@ async function importBackup(d,say){const st=d.settings,C=cfg(),obj=v=>v&&typeof 
  // 예산 단위(월·연)는 금액을 가져온 쪽을 따른다. 일정은 태그와 날짜가 맞는 것만
  const bcc=pick(st.ccBudgets,ccOk),DT=/^\d{4}-\d{2}-\d{2}$/,okPl=([t,v])=>TAGOK.test(t)&&Array.isArray(v)&&v.length===2&&DT.test(v[0])&&DT.test(v[1])&&v[0]<=v[1];
  const ccPer=Object.fromEntries([...Object.entries(C.ccPer).filter(([k])=>!(k in bcc)),...Object.entries(pick(st.ccPer,ccOk))].filter(([k,v])=>v==='y'&&ccBudgets[k])),tagPlans=Object.fromEntries(Object.entries({...C.tagPlans,...obj(st.tagPlans)}).filter(okPl));
+ const tyOf=c=>S.cc.get(c)?.type||d.cc.find(x=>x&&x.code===c)?.type,ccAssign=normAsg(Object.fromEntries(Object.entries({...C.ccAssign,...obj(st.ccAssign)}).filter(([k,v])=>tyOf(k)==='C'&&(v==='-'||tyOf(v)==='P'))),tyOf);
  // 원전표를 먼저, 역분개 전표를 나중에 넣는다
  const have=new Set(S.je.keys()),es=d.je.filter(x=>!have.has(x.id)).sort((a,b)=>(a.kind==='rev')-(b.kind==='rev')||jeSort(a,b));
  if(R.on){await R.ready;say('계정과목·관리센터…');await api('/api/import','POST',{coa:d.coa,cc:d.cc});
   let n=0,rn=0;for(let i=0;i<es.length;i+=300){const r=await api('/api/import','POST',{entries:es.slice(i,i+300)});n+=r.added;rn+=r.renumbered;say(`전표 ${Math.min(i+300,es.length)}/${es.length}…`)}
-  await api('/api/settings','PUT',{budgets,ccBudgets,ccPer,tagBudgets,tagPlans});
+  await api('/api/settings','PUT',{budgets,ccBudgets,ccPer,tagBudgets,tagPlans,ccAssign});
   let cl=0;const lk=lockYm();for(const ym of d.close){if(lk&&ym<=lk)continue;say(`${mLabel(ym)} 마감…`);try{await api('/api/closes/'+ym,'POST',{});cl++}catch(x){await rLoad();return`전표 ${n}건을 가져왔어요. ${mLabel(ym)} 마감은 하지 못했어요: ${x.msg||''}`}}
   await rLoad();return`전표 ${n}건을 가져왔어요${rn?` (번호 ${rn}건 새로 매김)`:''}${cl?`, ${cl}개월 마감`:''}`}
  // 아티팩트·미리 보기: 한 건씩 저장한다
@@ -1639,7 +1830,7 @@ async function importBackup(d,say){const st=d.settings,C=cfg(),obj=v=>v&&typeof 
  for(const c of d.cc){const o=S.cc.get(c.code);await put('cc',c.code,{...c,type:o?o.type:c.type})}
  const nos=new Set(jeList().map(e=>e.no));let n=0;
  for(const e of es){const no=e.no&&!nos.has(e.no)?e.no:nextNo(e.date);nos.add(no);await saveJe(e.id,{...e,no});if(++n%20===0)say(`전표 ${n}/${es.length}…`)}
- await saveCfg({budgets,ccBudgets,ccPer,tagBudgets,tagPlans});return`전표 ${n}건을 가져왔어요${d.close.length?'. 월마감은 회계관리에서 다시 해 주세요':''}`}
+ await saveCfg({budgets,ccBudgets,ccPer,tagBudgets,tagPlans,ccAssign});return`전표 ${n}건을 가져왔어요${d.close.length?'. 월마감은 회계관리에서 다시 해 주세요':''}`}
 
 /* ---------- 로그인·보안 (Cloudflare에 올린 경우에만) ---------- */
 let WA=null;const wa=async()=>WA||(WA=await import('/webauthn.js'));
@@ -1704,7 +1895,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const ro=t.closest('[data-reopen]');if(ro){reopenForm(ro.dataset.reopen);return}
  const pjo=t.closest('[data-pjop]');if(pjo){xTog('p',pjo.dataset.pjop);render();xRe(t);return}
  const xa=t.closest('[data-xall]');if(xa){const v=xa.dataset.xall;xAll(v[0],v[1]==='1');render();$(`[data-xall="${v}"]`)?.focus();return}
- const bsc=t.closest('[data-bsc]');if(bsc){bSel(bsc.dataset.bsc);render();if(!WIDE.matches)$('#v-budget').scrollIntoView({block:'start'});else{xTop('.bsum');xRe(t)}return}
+ const bsc=t.closest('[data-bsc]');if(bsc){if(bsc.dataset.bud){S.bud=bsc.dataset.bud;ls.set('bud',S.bud)}bSel(bsc.dataset.bsc);if(S.view!=='budget')return;render();if(!WIDE.matches)$('#v-budget').scrollIntoView({block:'start'});else{xTop('.bsum');xRe(t)}return}
  const bop=t.closest('[data-bop]');if(bop){xTog('b',bop.dataset.bop);render();xRe(t);return}
  const bvw=t.closest('[data-bview]');if(bvw){S.bview=bvw.dataset.bview;ls.set('bview',S.bview);render();return}
  const bpj=t.closest('[data-bproj]');if(bpj){S.bproj=!S.bproj;ls.set('bproj',S.bproj);render();return}
@@ -1719,7 +1910,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const m=t.closest('[data-m]');if(m){S.m=m.dataset.m;render();return}
  const cp=t.closest('[data-cardpay]');if(cp){const c=cp.dataset.cardpay;txForm(null,{k:'xfer',amt:nbal(c,agg(null,null)[c]),to:c,pay:mainBank()||'1200',memo:aName(c)+' 대금 납부'});return}
  const cs=t.closest('[data-csv]');if(cs){const es=jeList().filter(e=>cs.dataset.csv==='all'||e.date?.slice(0,7)===S.m).sort(jeSort),s=csv(es);const show=()=>{const ta=$('#csv');ta.hidden=false;ta.value=s;ta.select();toast('자동 복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요.')};try{navigator.clipboard.writeText(s).then(()=>toast(`${rawRows(es).length}행을 복사했어요`),show)}catch{show()}return}
- const act=t.closest('[data-act]');if(act){({pkAdd:pkAdd,codes:codesNew,logout:logout,logoutAll:logoutAll,newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,ccbud:()=>budForm(bTop(S.bs)),tagnew:()=>tagBudForm(''),tagbud:()=>tagBudForm(S.tag),tx:()=>txForm(),import:importForm,exportJson:exportForm,importJson:importJsonForm,migrate})[act.dataset.act]?.();return}
+ const act=t.closest('[data-act]');if(act){({pkAdd:pkAdd,codes:codesNew,logout:logout,logoutAll:logoutAll,newAcc:()=>accForm(),newCc:()=>ccForm(),ccfill:ccFill,ccbud:()=>budForm(bTop(S.bs)),asg:()=>asgForm(pOf(S.bs||'*')),tagnew:()=>tagBudForm(''),tagbud:()=>tagBudForm(S.tag),tx:()=>txForm(),import:importForm,exportJson:exportForm,importJson:importJsonForm,migrate})[act.dataset.act]?.();return}
  const bk=t.closest('[data-book]');if(bk){S.book=bk.dataset.book;ls.set('book',S.book);if(S.view==='books'){ev.preventDefault();rBooks()}}
  const bn=t.closest('#bnav .chip');if(bn){S.book=bn.dataset.b;ls.set('book',S.book);rBooks()}
  const bd=t.closest('[data-bud]');if(bd){S.bud=bd.dataset.bud;ls.set('bud',S.bud);if(bd.dataset.bsc!==undefined)bSel(bd.dataset.bsc);if(S.view==='budget'){ev.preventDefault();render()}}

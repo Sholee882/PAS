@@ -1533,7 +1533,7 @@ function jeForm(e,fromSimple){const isNew=!e?.id||!S.je.has(e.id);
   try{await saveJe(id,{date,no,kind,memo:$('#jm').value.trim(),lines,f:null,ts:e?.ts||Date.now(),rev:isNew?null:e.rev,tags:parseTags($('#jtg').value)});close();toast(`전표 ${no} 저장`);if(date.slice(0,7)!==S.m){S.m=date.slice(0,7);render()}}catch(x){fail(x)}})}
 
 function accForm(a){const isNew=!a;const d=a||{code:'',name:'',cls:'A',pay:true,party:false,closed:false,note:''};
- const b=a?nbal(a.code,agg(null,null)[a.code]):0;const used=a&&jeList().some(e=>(e.lines||[]).some(l=>l.acc===a.code));
+ const used=a&&jeList().some(e=>(e.lines||[]).some(l=>l.acc===a.code));
  open(`<h3>${isNew?'계정 추가':'계정 수정'}${a?` <span class="tag">${esc(a.code)}</span>`:''}</h3><form class="f" id="af">
  <div class="two"><label>구분<select id="acl" ${isNew?'':'disabled'}>${Object.entries(CLS).map(([k,v])=>`<option value="${k}" ${k===d.cls?'selected':''}>${v[0]}</option>`).join('')}</select></label><label>계정코드<input id="acode" value="${esc(d.code)}" ${isNew?'':'disabled'} maxlength="4" inputmode="numeric" placeholder="예: 1201"></label></div>
  ${isNew?`<label>상위 계정<select id="apar"></select><span class="note" style="margin:4px 0 0">상위 계정을 고르면 그 아래 세부계정(예: 1200 → 1201, 최대 99개)이 돼요. 세부계정이 생기면 상위 계정은 합계용 묶음이 되어 입력 목록에서 빠져요.</span></label>`:''}
@@ -1541,13 +1541,12 @@ function accForm(a){const isNew=!a;const d=a||{code:'',name:'',cls:'A',pay:true,
  <fieldset class="icp"><legend>아이콘</legend><div class="icg" id="aicg">${['',...Object.keys(ICO_LABEL)].map(n=>`<button type="button" data-ic="${n}" aria-pressed="${n===(icoOk(d.icon)?d.icon:'')}" title="${n?esc(ICO_LABEL[n]):'자동'}">${ico(n||(d.code?icoAuto(d.code):ICO_DEFAULT))}<span>${n?esc(ICO_LABEL[n]):'자동'}</span></button>`).join('')}</div></fieldset>
  <div data-al class="f" style="gap:8px"><label class="chk"><input type="checkbox" id="apay" ${d.pay?'checked':''}> 결제수단으로 사용 (간편 입력 목록에 표시)</label><label class="chk"><input type="checkbox" id="aparty" ${d.party?'checked':''}> 거래처별 잔액 관리 (미수금·미지급 정산)</label><p class="note" id="apn" style="margin:0" hidden>결제수단인 자산 계정은 자금관리의 현금성자산에 들어가요. 은행 계좌는 1200 보통예금 아래, 카카오페이 머니·PayPal·포인트 같은 선불금은 1600 선급금·선불 아래 세부계정으로 만들어 주세요.</p></div>
  ${isNew?`<div data-al class="two"><label>기초잔액<input id="aob" inputmode="numeric" placeholder="0"></label><label>기준일<input type="date" id="aod" value="${today()}"></label></div>`:''}
- ${!isNew&&d.cls==='A'?`<div class="pv f" style="gap:8px"><div class="h">시가 평가 · 현재 장부가액 ${n0(b)}원</div><div class="two"><label>평가금액<input id="amv" inputmode="numeric" placeholder="비워 두면 반영 안 함"></label><label>평가일<input type="date" id="amd" value="${today()}"></label></div></div>`:''}
- <div data-rx class="f"><label>기본 관리센터<select id="adcc">${optCc(ccOf(d))}</select></label></div>
+  <div data-rx class="f"><label>기본 관리센터<select id="adcc">${optCc(ccOf(d))}</select></label></div>
  <label>메모<input id="anote" maxlength="80" value="${esc(d.note||'')}" placeholder="예: 결제일 매월 14일, 만기 2027-03"></label>
  ${isNew?'':`<label class="chk"><input type="checkbox" id="aclosed" ${d.closed?'checked':''}> 사용 중지 (입력 목록에서 숨김)</label>`}
  <div class="err" id="aerr"></div>
  <div class="acts">${!isNew&&!d.sys?'<button type="button" class="btn danger sp" id="adel">삭제</button>':'<span class="sp"></span>'}<button type="button" class="btn ghost" id="acx">취소</button><button class="btn pri">저장</button></div></form>`);
- ['#aob','#amv'].forEach(s=>$(s)&&amtBlur($(s)));
+ ['#aob'].forEach(s=>$(s)&&amtBlur($(s)));
  let icSel=icoOk(d.icon)?d.icon:'';
  $('#aicg').onclick=ev=>{const b=ev.target.closest('[data-ic]');if(!b)return;icSel=b.dataset.ic;$$('#aicg [data-ic]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  const sync=()=>{const c=$('#acl').value;$$('#af [data-al]').forEach(x=>x.hidden=!(c==='A'||c==='L'));$('#apn').hidden=c!=='A';$('#af [data-rx]').hidden=!(c==='X'||c==='R');
@@ -1561,11 +1560,10 @@ function accForm(a){const isNew=!a;const d=a||{code:'',name:'',cls:'A',pay:true,
   if(!name){err.textContent='계정과목명을 적어 주세요.';return}
   if(isNew){const ce=codeErr(S.coa,code,FIRST[cls],CLS[cls][0]+' 계정');if(ce){err.textContent=ce;return}}
   const bl=cls==='A'||cls==='L';const data={code,name,cls,pay:bl&&$('#apay').checked,party:bl&&$('#aparty').checked,closed:!isNew&&$('#aclosed').checked,note:$('#anote').value.trim(),icon:icSel,...(cls==='R'||cls==='X'?{dcc:$('#adcc').value}:{})};
-  const obD=isNew&&bl&&parseAmt($('#aob').value)?($('#aod').value||today()):'',mvD=!isNew&&cls==='A'&&$('#amv')?.value?($('#amd').value||today()):'';
-  if(isLocked(obD)||isLocked(mvD)){err.textContent=lockMsg();return}
+  const obD=isNew&&bl&&parseAmt($('#aob').value)?($('#aod').value||today()):'';
+  if(isLocked(obD)){err.textContent=lockMsg();return}
   try{await put('coa',code,data);
    if(isNew&&bl){const v=parseAmt($('#aob').value);if(v){const dt=$('#aod').value||today();await saveJe(uid(),{date:dt,no:nextNo(dt),kind:'open',memo:name+' 기초잔액',lines:cls==='A'?[L(code,'D',v,'','기초잔액'),L('3100','C',v,'','기초잔액')]:[L('3100','D',v,'','기초잔액'),L(code,'C',v,'','기초잔액')],ts:Date.now()})}}
-   if(!isNew&&cls==='A'&&$('#amv')?.value){const diff=parseAmt($('#amv').value)-b;if(diff){const dt=$('#amd').value||today();await saveJe(uid(),{date:dt,no:nextNo(dt),kind:'val',memo:name+' 시가 평가',lines:diff>0?[L(code,'D',diff,'','시가 평가'),L('4500','C',diff,'','시가 평가')]:[L('5803','D',-diff,'','시가 평가'),L(code,'C',-diff,'','시가 평가')],ts:Date.now()})}}
    close();toast(isNew?`${code} ${name} 계정을 추가했어요`:'계정을 저장했어요')}catch(x){fail(x)}});
  if($('#adel'))$('#adel').onclick=async()=>{if(isGrp(a.code)){$('#aerr').textContent='세부계정이 있는 계정은 삭제할 수 없어요. 세부계정을 먼저 정리해 주세요.';return}if(used){$('#aerr').textContent='전표에 쓰인 계정은 삭제할 수 없어요. 사용 중지를 켜 주세요.';return}const old=S.coaDb.get(a.code);try{await del('coa',a.code);close();toast('계정을 삭제했어요',old?()=>put('coa',a.code,old):null)}catch(x){fail(x)}}}
 

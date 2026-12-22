@@ -169,8 +169,11 @@ details.party summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto
 details.party summary::-webkit-details-marker{display:none}
 details.party summary b{font-size:var(--fs-md)}
 .cfhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:16px}.cfhd h2{margin:0}.cfhd select{width:auto;max-width:100%;min-width:200px;min-height:var(--h);border:1px solid var(--line);border-radius:var(--r-md);padding:0 12px;background:var(--panel);font-size:var(--fs-md);color:var(--ink)}@media(max-width:600px){.cfhd select{width:100%}}
-details.cf summary,.cfh{grid-template-columns:minmax(0,1fr) 120px 120px 140px;text-align:right}.cfh{display:grid;gap:12px;padding:0 4px 6px;font-size:var(--fs-sm);color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}.cfh span:first-child,details.cf .cd{text-align:left}details.cf .cb{font-weight:700}
-@media(max-width:600px){.cfh{display:none}details.cf summary{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}details.cf .ci,details.cf .co{font-size:var(--fs-sm)}details.cf .cb{order:-1;grid-column:2;grid-row:1}details.cf .ci{text-align:left}}
+.cft td{border-bottom:0;padding:4px 10px;vertical-align:top}.cft tr.df td{padding-top:10px}.cft tr.dz td{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cft .dd{font-weight:700;white-space:nowrap}.cft .mu,.cft .wd,.cfm .wd{color:var(--mute);font-weight:400}.cft .r{white-space:nowrap}
+.cfm{display:none}.cfd{border-top:1px solid var(--line);padding:12px 0 6px}.cfd h3{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-sm);font-weight:700;margin-bottom:4px}
+.cfd button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:3px 0;border:0;background:none;text-align:left;cursor:pointer;font-size:var(--fs-sm)}.cfd button>span:first-child>*{display:block;overflow-wrap:anywhere}.cfd small{font-size:var(--fs-xs);color:var(--mute)}.cfd button>span:last-child{white-space:nowrap}
+@media(max-width:760px){.cft{display:none}.cfm{display:block}}
 details.party .in{padding:0 4px 12px;font-size:var(--fs-sm)}
 .prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .prow .pn{min-width:0}.prow .pn b{display:block;overflow-wrap:anywhere}.prow .pn span{display:block;font-size:var(--fs-xs);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow>b{white-space:nowrap}
@@ -901,11 +904,20 @@ function cfHtml(){const am=cfAccs();const fa=am.has(S.cfa)?S.cfa:'';const cs=new
   const net=cl.reduce((t,l)=>t+(l.dc==='D'?1:-1)*l.amt,0);if(!net)continue;if(e.kind==='open'){bal+=net;continue}
   const cp=[...new Set(ln.filter(l=>!cs.has(l.acc)).map(l=>aName(l.acc)))];const d=days.get(e.date)||{in:0,out:0,items:[]};
   if(net>0){d.in+=net;tin+=net}else{d.out-=net;tout-=net}d.items.push({e,net,cp,acc:[...new Set(cl.map(l=>aName(l.acc)))]});days.set(e.date,d)}
- const open0=bal;const rows=[...days].map(([dt,d])=>{bal+=d.in-d.out;return `<details class="party cf"><summary><span class="cd"><b>${dLabel(dt)}</b> <span class="code">${d.items.length}건</span></span><span class="ci">${d.in?'<span class="up">+'+n0(d.in)+'</span>':''}</span><span class="co">${d.out?'<span class="down">−'+n0(d.out)+'</span>':''}</span><span class="cb">${won(bal)}</span></summary><div class="in scroll"><table class="led" style="min-width:440px"><thead><tr><th>적요·거래처</th><th>상대계정</th><th>현금 계정</th><th class="r">금액</th></tr></thead><tbody>${d.items.map(it=>`<tr class="click" data-je="${esc(it.e.id)}"><td>${esc(it.e.f?.vendor||it.e.f?.party||it.e.memo||KIND[it.e.kind]?.[0]||'')}</td><td>${esc(it.cp.join('·'))}</td><td>${esc(it.acc.join('·'))}</td><td class="r"><b class="${it.net>0?'up':'down'}">${it.net>0?'+':'−'}${n0(Math.abs(it.net))}</b></td></tr>`).join('')}</tbody></table></div></details>`}).join('');
+ // 날짜는 그날 첫 줄, 잔액은 그날 마지막 줄에 한 번만(거래 시각을 기록하지 않으므로 하루 마감 금액). 휴대폰은 날짜 줄에 잔액
+ const open0=bal,one=cs.size===1;let tb='',mb='';
+ for(const[dt,d]of days){bal+=d.in-d.out;const[day,wd]=[dLabel(dt).replace(/ \S+$/,''),dLabel(dt).split(' ').pop()[0]];
+  const dl=`${day} <span class="wd">${wd}</span>`;
+  mb+=`<div class="cfd"><h3><span>${dl}</span><span><span class="wd">잔액</span> ${won(bal)}</span></h3>`;
+  d.items.forEach((it,i)=>{const z=i===d.items.length-1,nm=esc(it.e.f?.vendor||it.e.f?.party||it.e.memo||KIND[it.e.kind]?.[0]||''),cp=esc(it.cp.join('·')),ac=esc(it.acc.join('·')),am=n0(Math.abs(it.net)),up=it.net>0;
+   tb+=`<tr class="click${i?'':' df'}${z?' dz':''}" data-je="${esc(it.e.id)}"><td class="dd">${i?'':dl}</td><td>${nm}</td><td class="mu">${cp}</td>${one?'':`<td class="mu">${ac}</td>`}<td class="r up">${up?'+'+am:''}</td><td class="r down">${up?'':'−'+am}</td><td class="r"><b>${z?n0(bal):''}</b></td></tr>`;
+   mb+=`<button type="button" data-je="${esc(it.e.id)}"><span><span>${nm}</span><small>${[cp,one?'':ac].filter(Boolean).join(' · ')}</small></span><span class="${up?'up':'down'}">${up?'+':'−'}${am}</span></button>`});
+  mb+='</div>'}
  const w=fa?'잔액':'현금';
- return `<div class="card" id="cfc"><div class="cfhd"><h2>일별 현금흐름 <small>${esc(mLabel(S.m))} · 날짜를 누르면 펼쳐져요</small></h2><select id="cfa" aria-label="현금흐름 계정">${[...am].map(([k,o])=>`<option value="${esc(k)}" ${k===fa?'selected':''}>${esc(o.n)}</option>`).join('')}</select></div>
+ return `<div class="card" id="cfc"><div class="cfhd"><h2>일별 현금흐름 <small>${esc(mLabel(S.m))}</small></h2><select id="cfa" aria-label="현금흐름 계정">${[...am].map(([k,o])=>`<option value="${esc(k)}" ${k===fa?'selected':''}>${esc(o.n)}</option>`).join('')}</select></div>
  <div class="kpis" style="margin-bottom:16px"><div><span>월초 ${w}</span><b>${won(open0)}</b></div><div><span>유입</span><b class="${tin?'up':''}">${tin?'+':''}${n0(tin)}원</b></div><div><span>유출</span><b class="${tout?'down':''}">${tout?'−':''}${n0(tout)}원</b></div><div><span>월말 ${w}</span><b>${won(open0+tin-tout)}</b></div></div>
- ${rows?`<div class="cfh"><span>날짜</span><span>유입</span><span>유출</span><span>잔액</span></div>${rows}`:`<div class="empty">이 달에는 ${fa?'이 계정이':'현금성자산이'} 움직인 거래가 없어요.</div>`}
+ ${days.size?`<div class="scroll cft"><table class="led"><thead><tr><th>날짜</th><th>적요·거래처</th><th>상대계정</th>${one?'':'<th>현금 계정</th>'}<th class="r">유입</th><th class="r">유출</th><th class="r">잔액</th></tr></thead><tbody>${tb}</tbody></table></div><div class="cfm">${mb}</div>
+ <p class="note" style="margin-top:12px">잔액은 그날 거래를 모두 더한 하루 마감 금액이에요. 줄을 누르면 전표가 열려요.</p>`:`<div class="empty">이 달에는 ${fa?'이 계정이':'현금성자산이'} 움직인 거래가 없어요.</div>`}
  </div>`}
 
 /* ---------- 장부 ---------- */

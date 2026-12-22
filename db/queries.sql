@@ -31,7 +31,7 @@ WHERE l.user_id = ?1 AND l.entry_date BETWEEN ?2 AND ?3 AND a.cls IN ('R','X')
 GROUP BY a.cls, a.code, a.name
 ORDER BY a.cls, a.code;
 
--- name: management_pl  (관리손익: 관리센터 × 계정, ?2 ~ ?3)
+-- name: management_pl  (관리센터 × 계정 손익, ?2 ~ ?3. 배정은 보지 않는다. 배정을 넣은 책임중심점별 합계는 responsibility_pl)
 SELECT COALESCE(l.cc, '') AS cc, c.name AS cc_name, c.type AS cc_type, a.cls, a.code, a.name,
        SUM(CASE WHEN a.cls = 'R' THEN (CASE l.dc WHEN 'C' THEN l.amount ELSE -l.amount END)
                 ELSE (CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END) END) AS amount
@@ -41,6 +41,39 @@ LEFT JOIN cost_centers c ON c.user_id = l.user_id AND c.code = l.cc
 WHERE l.user_id = ?1 AND l.entry_date BETWEEN ?2 AND ?3 AND a.cls IN ('R','X')
 GROUP BY l.cc, c.name, c.type, a.cls, a.code, a.name
 ORDER BY c.type DESC, l.cc, a.cls, a.code;
+
+-- name: responsibility_pl  (성과평가 손익 다리, ?2 ~ ?3. 앱의 예산 및 평가 → 성과평가와 같은 계산)
+--   비용중심점은 자기 배정(cc_assign)을 따르고, 자기 행이 없으면 상위(XY00)의 배정을 따른다. owner가 NULL인 행은 '배정 안 함'.
+--   section 'P' = 책임중심점(최상위 단위: 하위 책임중심점과 배정받은 비용중심점 포함), 'C' = 배정 안 한 비용중심점, '-' = 관리센터 미지정.
+--   상위가 배정됐는데 자기만 배정 안 한 하위는 따로 한 줄(center = 하위 코드)이 된다. 모든 행의 profit 합계 = 손익계산서 당기순이익.
+WITH pl AS (
+  SELECT COALESCE(l.cc, '') AS cc,
+         SUM(CASE WHEN a.cls = 'R' THEN (CASE l.dc WHEN 'C' THEN l.amount ELSE -l.amount END) ELSE 0 END) AS revenue,
+         SUM(CASE WHEN a.cls = 'X' THEN (CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END) ELSE 0 END) AS expense
+  FROM journal_lines l
+  JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account
+  WHERE l.user_id = ?1 AND l.entry_date BETWEEN ?2 AND ?3 AND a.cls IN ('R','X')
+  GROUP BY COALESCE(l.cc, '')
+), node AS (
+  SELECT pl.*, c.type,
+         CASE WHEN length(pl.cc) = 4 AND pl.cc NOT LIKE '__00' THEN substr(pl.cc, 1, 2) || '00' ELSE '' END AS par
+  FROM pl LEFT JOIN cost_centers c ON c.user_id = ?1 AND c.code = pl.cc
+), eff AS (
+  SELECT n.*, up.owner AS par_owner,
+         CASE WHEN n.cc = '' THEN NULL WHEN n.type = 'P' THEN n.cc WHEN own.cc IS NOT NULL THEN own.owner ELSE up.owner END AS p
+  FROM node n
+  LEFT JOIN cc_assign own ON own.user_id = ?1 AND own.cc = n.cc
+  LEFT JOIN cc_assign up  ON up.user_id = ?1 AND up.cc = n.par
+)
+SELECT CASE WHEN p IS NOT NULL THEN 'P' WHEN cc = '' THEN '-' ELSE 'C' END AS section,
+       CASE WHEN p IS NOT NULL THEN (CASE WHEN length(p) = 4 AND p NOT LIKE '__00' THEN substr(p, 1, 2) || '00' ELSE p END)
+            WHEN cc = '' THEN ''
+            WHEN par <> '' AND par_owner IS NULL THEN par
+            ELSE cc END AS center,
+       SUM(revenue) AS revenue, SUM(expense) AS expense, SUM(revenue - expense) AS profit
+FROM eff
+GROUP BY 1, 2
+ORDER BY instr('PC-', section), center;
 
 -- name: ledger  (총계정원장, ?2 ~ ?3, ?4 = 계정코드, ?5 = 관리센터코드)
 --   ?4 '' = 모든 계정, ?5 '' = 모든 관리센터, ?5 '-' = 관리센터 미지정(수익·비용 행)
@@ -158,7 +191,7 @@ GROUP BY a.cls, a.code, a.name
 ORDER BY instr('ALQRX', a.cls), a.code;
 
 -- name: pl_by_month  (?2 ~ ?3 = 'YYYY-MM' 기간의 월 × 관리센터 × 수익·비용 계정 발생액)
--- 손익계산서(월·누계), 관리손익, 대시보드 12개월 추이를 모두 이 결과에서 합산한다.
+-- 손익계산서(월·누계), 성과평가, 대시보드 12개월 추이를 모두 이 결과에서 합산한다.
 SELECT period, cc, cls, code, SUM(amount) AS amount FROM (
   SELECT b.period, b.cc, a.cls, a.code,
          CASE a.cls WHEN 'R' THEN b.credit - b.debit ELSE b.debit - b.credit END AS amount
@@ -201,7 +234,7 @@ GROUP BY src.account, a.name, src.party
 HAVING balance <> 0
 ORDER BY balance DESC;
 
--- name: project_summary  (프로젝트 태그별 기간·전표 수·수익·비용. 앱의 예산통제 → 프로젝트와 같은 계산)
+-- name: project_summary  (프로젝트 태그별 기간·전표 수·수익·비용. 태그 하나씩만 — 하위까지 합치려면 project_rollup)
 WITH t AS (
   SELECT e.id, e.entry_date, j.value AS tag
   FROM journal_entries e, json_each(e.tags) j
@@ -216,6 +249,43 @@ JOIN journal_lines l ON l.entry_id = t.id
 LEFT JOIN accounts a ON a.user_id = ?1 AND a.code = l.account
 GROUP BY t.tag
 ORDER BY last_date DESC;
+
+-- name: cc_budget_tree  (?2 ~ ?3 = 기간, ?4 = 개월 수(당월 1, 연 누계 12). 앱의 예산 및 평가 → 예산과 같은 계산. 배정은 보지 않고 코드 계층으로 묶으므로, 배정으로 다른 곳에 옮긴 하위 센터가 있으면 앱의 상위 금액과 그만큼 다르다.
+--   센터마다 자기 몫의 예산·실적을 두고, 상위 센터(XY00) = 세부 센터 + 미분류(상위에 바로 기록한 몫).
+--   예산은 기간에 맞춰 바꾼다: 월 예산 × 개월 수, 연 예산 ÷ 12 × 개월 수)
+WITH own AS (
+  SELECT c.code,
+         CASE WHEN c.code LIKE '__00' THEN c.code ELSE substr(c.code, 1, 2) || '00' END AS top,
+         COALESCE((SELECT CASE b.per WHEN 'y' THEN b.amount / 12.0 ELSE b.amount END * ?4
+                   FROM cc_budgets b WHERE b.user_id = ?1 AND b.cc = c.code), 0) AS budget,
+         COALESCE((SELECT SUM(CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END)
+                   FROM journal_lines l
+                   JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account AND a.cls = 'X'
+                   WHERE l.user_id = ?1 AND l.cc = c.code AND l.entry_date BETWEEN ?2 AND ?3), 0) AS actual
+  FROM cost_centers c
+  WHERE c.user_id = ?1
+)
+SELECT top,
+       ROUND(SUM(budget)) AS budget,
+       SUM(actual) AS actual,
+       ROUND(SUM(CASE WHEN code = top THEN budget ELSE 0 END)) AS unclassified_budget,
+       SUM(CASE WHEN code = top THEN actual ELSE 0 END) AS unclassified_actual
+FROM own
+GROUP BY top
+HAVING SUM(budget) <> 0 OR SUM(actual) <> 0
+ORDER BY top;
+
+-- name: project_rollup  (?2 = 태그. 하위 프로젝트(?2/…)까지 합친 비용과 총예산. 총예산 = 자기(미분류) + 하위 예산)
+SELECT ?2 AS tag,
+       (SELECT COUNT(DISTINCT e.id) FROM journal_entries e, json_each(e.tags) j
+         WHERE e.user_id = ?1 AND (j.value = ?2 OR substr(j.value, 1, length(?2) + 1) = ?2 || '/')) AS entries,
+       (SELECT SUM(CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END)
+          FROM journal_lines l
+          JOIN accounts a ON a.user_id = l.user_id AND a.code = l.account AND a.cls = 'X'
+         WHERE l.entry_id IN (SELECT e.id FROM journal_entries e, json_each(e.tags) j
+                               WHERE e.user_id = ?1 AND (j.value = ?2 OR substr(j.value, 1, length(?2) + 1) = ?2 || '/'))) AS expense,
+       (SELECT SUM(amount) FROM tag_budgets WHERE user_id = ?1 AND (tag = ?2 OR substr(tag, 1, length(?2) + 1) = ?2 || '/')) AS budget,
+       (SELECT start_date || ' ~ ' || end_date FROM tag_plans WHERE user_id = ?1 AND tag = ?2) AS plan;
 
 -- name: project_by_account  (?2 = 태그. 프로젝트 비용을 계정별로)
 SELECT l.account, a.name, SUM(CASE l.dc WHEN 'D' THEN l.amount ELSE -l.amount END) AS expense

@@ -1,6 +1,6 @@
 -- 신규 사용자 기본 데이터. ?1 = users.id, ?2 = 현재 시각(epoch ms)
 -- INSERT 문이 두 개이므로 Worker에서는 각각 prepare(...).bind(userId, Date.now()) 한 뒤 env.DB.batch([...])로 함께 실행
--- 코드 체계: 네 자리 숫자 XYZZ. 첫째 자리 = 분류(계정 1 자산 2 부채 3 자본 4 수익 5 비용 / 관리센터 1 성과센터 2 원가센터),
+-- 코드 체계: 네 자리 숫자 XYZZ. 첫째 자리 = 분류(계정 1 자산 2 부채 3 자본 4 수익 5 비용 / 관리센터 1 책임중심점 2 비용중심점),
 -- XY00 = 계정·센터, XYZZ(ZZ = 01~99) = XY00의 세부. 세부가 있는 XY00(예: 5100 식비)은 합계용 묶음이다.
 
 INSERT INTO cost_centers (user_id, code, name, type, is_system, updated_at) VALUES
@@ -21,7 +21,7 @@ INSERT INTO accounts (user_id, code, name, cls, is_pay, is_party, default_cc, is
   (?1, '1300', '정기예금·적금', 'A', 0, 0, NULL, 1, ?2),
   (?1, '1400', '투자자산', 'A', 0, 0, NULL, 1, ?2),
   (?1, '1500', '미수금', 'A', 0, 1, NULL, 1, ?2),
-  (?1, '1600', '가지급금·선급금', 'A', 0, 1, NULL, 1, ?2),
+  (?1, '1600', '선급금·선불', 'A', 0, 1, NULL, 1, ?2),
   (?1, '1700', '보증금', 'A', 0, 0, NULL, 1, ?2),
   (?1, '1800', '부동산', 'A', 0, 0, NULL, 1, ?2),
   (?1, '1900', '기타자산', 'A', 0, 0, NULL, 1, ?2),

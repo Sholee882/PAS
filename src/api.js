@@ -5,7 +5,8 @@
 //   계정   {code, name, cls, pay, party, closed, note, dcc, sys}
 //   센터   {code, name, type, closed, note, sys}
 //   마감   {period, lines, entries, d, c, at}
-//   설정   {budgets: {계정코드: 월 금액}, ccBudgets: {관리센터코드: 월 금액}, tagBudgets: {태그: 총액}}
+//   설정   {budgets: {계정코드: 월 금액}, ccBudgets: {관리센터코드: 금액}, ccPer: {관리센터코드: 'y'},
+//           tagBudgets: {태그: 총액}, tagPlans: {태그: [시작일, 종료일]}, ccAssign: {비용중심점: 책임중심점 | '-'}}
 //
 // 원칙
 //   · 모든 쿼리는 세션의 user_id로만 조회·기록한다.
@@ -26,7 +27,7 @@ const MAX_LINES = 200;
 const IMPORT_MAX = 300;             // 가져오기 한 번에 받는 전표 수
 
 const CODE = /^[0-9A-Za-z_-]{1,12}$/;
-// 계정·관리센터 코드: 네 자리 숫자 XYZZ. 첫째 자리 = 분류(계정 1 자산 2 부채 3 자본 4 수익 5 비용 / 센터 1 성과 2 원가),
+// 계정·관리센터 코드: 네 자리 숫자 XYZZ. 첫째 자리 = 분류(계정 1 자산 2 부채 3 자본 4 수익 5 비용 / 센터 1 책임중심점 2 비용중심점),
 // XY00 = 계정·센터, XYZZ(ZZ = 01~99) = XY00의 세부. 세부를 만들려면 XY00이 먼저 있어야 한다.
 const CODE4 = /^[1-9][0-9]{3}$/;
 const FIRST = { A: '1', L: '2', Q: '3', R: '4', X: '5', P: '1', C: '2' };
@@ -35,8 +36,10 @@ const kidsGlob = (c) => c.slice(0, 2) + '[0-9][0-9]';  // 자신(XY00)은 쿼리
 const ID = /^[0-9A-Za-z_-]{1,40}$/;
 const NO = /^[0-9A-Za-z_-]{1,20}$/;
 const YM = /^\d{4}-(0[1-9]|1[0-2])$/;
-// 프로젝트 태그: '#' 없이 1~30자, 공백·'#'·쉼표 없이. 전표 하나에 10개까지
-const TAG = /^[^\s#,]{1,30}$/u;
+// 프로젝트 태그: '#' 없이 1~30자, 공백·'#'·쉼표 없이. 전표 하나에 10개까지.
+// '여행/오사카'처럼 '/'로 계층을 만든다(빈 칸 없이). 한 전표에는 같은 프로젝트(첫 마디)의 태그를 하나만 단다.
+const TAG = /^(?=.{1,30}$)[^\s#,/]+(?:\/[^\s#,/]+)*$/u;
+const tagRoot = (t) => t.split('/')[0];
 const MAX_TAGS = 10;
 const KINDS = new Set(['exp', 'inc', 'xfer', 'split', 'settle', 'manual', 'open', 'val', 'rev']);
 
@@ -128,13 +131,26 @@ const closeOut = (r) => ({
   period: r.period, lines: r.line_count, entries: r.entry_count, d: r.debit_total, c: r.credit_total, at: r.closed_at,
 });
 const kv = (rows) => Object.fromEntries(rows.map((r) => [r.k, r.amount]));
-// 설정 = 예산 세 가지. bootstrap·changes가 같은 쿼리를 쓴다.
+// 설정 = 예산과 프로젝트 일정. bootstrap·changes가 같은 쿼리를 쓴다.
+//  ccBudgets {센터: 금액} + ccPer {센터: 'y'} (연 예산인 센터만. 나머지는 월 예산)
+//  tagPlans {태그: [시작일, 종료일]}
+//  ccAssign {비용중심점: 책임중심점} — '-'는 상위 배정을 따르지 않는 하위 센터(배정 안 함)
+//  budgets(계정별 예산)는 화면에서 더 쓰지 않지만 지난 백업과 맞추려고 그대로 주고받는다.
 const settingsQ = (env, uid) => [
   env.DB.prepare(`SELECT account AS k, amount FROM budgets WHERE user_id = ?`).bind(uid),
-  env.DB.prepare(`SELECT cc AS k, amount FROM cc_budgets WHERE user_id = ?`).bind(uid),
+  env.DB.prepare(`SELECT cc AS k, amount, per FROM cc_budgets WHERE user_id = ?`).bind(uid),
   env.DB.prepare(`SELECT tag AS k, amount FROM tag_budgets WHERE user_id = ?`).bind(uid),
+  env.DB.prepare(`SELECT tag, start_date, end_date FROM tag_plans WHERE user_id = ?`).bind(uid),
+  env.DB.prepare(`SELECT cc, owner FROM cc_assign WHERE user_id = ?`).bind(uid),
 ];
-const settingsOut = (b, cb, tb) => ({ budgets: kv(b.results), ccBudgets: kv(cb.results), tagBudgets: kv(tb.results) });
+const settingsOut = (b, cb, tb, tp, ca) => ({
+  budgets: kv(b.results),
+  ccBudgets: kv(cb.results),
+  ccPer: Object.fromEntries(cb.results.filter((r) => r.per === 'y').map((r) => [r.k, 'y'])),
+  tagBudgets: kv(tb.results),
+  tagPlans: Object.fromEntries(tp.results.map((r) => [r.tag, [r.start_date, r.end_date]])),
+  ccAssign: Object.fromEntries(ca.results.map((r) => [r.cc, r.owner || '-'])),
+});
 
 function audit(env, uid, entity, id, action, after, t) {
   return env.DB.prepare(
@@ -207,8 +223,11 @@ function normTags(v) {
   const out = [];
   for (const x of v) {
     const t = String(x ?? '').trim().replace(/^#/, '');
-    if (!TAG.test(t)) throw bad('태그는 공백·#·쉼표 없이 30자까지 적을 수 있어요.');
-    if (!out.includes(t)) out.push(t);
+    if (!TAG.test(t)) throw bad('태그는 공백·#·쉼표 없이 30자까지 적을 수 있어요. 계층은 여행/오사카처럼 / 로 나눠요.');
+    if (out.includes(t)) continue;
+    const dup = out.find((o) => tagRoot(o) === tagRoot(t));
+    if (dup) throw bad(`같은 프로젝트의 태그는 전표 하나에 하나만 달 수 있어요: #${dup}, #${t}`);
+    out.push(t);
   }
   if (out.length > MAX_TAGS) throw bad(`태그는 전표 하나에 ${MAX_TAGS}개까지 달 수 있어요.`);
   return out;
@@ -239,7 +258,7 @@ function normCc(b, code, prevType) {
   const type = prevType || String(b.type || '');
   if (type !== 'C' && type !== 'P') throw bad('관리센터 유형이 올바르지 않아요.');
   if (!prevType && !CODE4.test(code)) throw bad('센터코드는 네 자리 숫자로 적어 주세요.');
-  if (!prevType && code[0] !== FIRST[type]) throw bad(`${type === 'P' ? '성과센터' : '원가센터'} 코드는 ${FIRST[type]}로 시작해요.`);
+  if (!prevType && code[0] !== FIRST[type]) throw bad(`${type === 'P' ? '책임중심점' : '비용중심점'} 코드는 ${FIRST[type]}로 시작해요.`);
   const name = text(b.name, 30, '센터명').trim();
   if (!name) throw bad('센터명을 적어 주세요.');
   return { code, name, type, closed: bool(b.closed), note: text(b.note, 80, '메모') };
@@ -282,7 +301,7 @@ async function nextNo(env, uid, date, taken) {
 
 async function bootstrap(env, uid) {
   const t = Date.now();
-  const [a, c, cl, m, b, cb, tb] = await env.DB.batch([
+  const [a, c, cl, m, b, cb, tb, tp, ca] = await env.DB.batch([
     env.DB.prepare(`SELECT ${ACCOUNT_COLS} FROM accounts WHERE user_id = ?`).bind(uid),
     env.DB.prepare(`SELECT ${CC_COLS} FROM cost_centers WHERE user_id = ?`).bind(uid),
     env.DB.prepare(`SELECT ${CLOSE_COLS} FROM period_closes WHERE user_id = ? ORDER BY period`).bind(uid),
@@ -294,7 +313,7 @@ async function bootstrap(env, uid) {
     coa: a.results.map(accountOut),
     cc: c.results.map(ccOut),
     close: cl.results.map(closeOut),
-    settings: settingsOut(b, cb, tb),
+    settings: settingsOut(b, cb, tb, tp, ca),
     months: m.results.map((r) => [r.ym, r.n]),
   });
 }
@@ -316,7 +335,7 @@ async function changes(env, uid, url) {
   const t = Date.now();
   const since = Number(url.searchParams.get('since'));
   if (!Number.isSafeInteger(since) || since <= 0 || t - since > SYNC_MAX_AGE) return json({ reload: true });
-  const [e, a, c, del, cl, b, cb, tb] = await env.DB.batch([
+  const [e, a, c, del, cl, b, cb, tb, tp, ca] = await env.DB.batch([
     env.DB.prepare(`SELECT ${ENTRY_JSON} AS j FROM journal_entries e WHERE e.user_id = ?1 AND e.updated_at > ?2`).bind(uid, since),
     env.DB.prepare(`SELECT ${ACCOUNT_COLS} FROM accounts WHERE user_id = ? AND updated_at > ?`).bind(uid, since),
     env.DB.prepare(`SELECT ${CC_COLS} FROM cost_centers WHERE user_id = ? AND updated_at > ?`).bind(uid, since),
@@ -329,7 +348,7 @@ async function changes(env, uid, url) {
   const rest = {
     cursor: t - CURSOR_MARGIN, deleted,
     coa: a.results.map(accountOut), cc: c.results.map(ccOut), close: cl.results.map(closeOut),
-    settings: settingsOut(b, cb, tb),
+    settings: settingsOut(b, cb, tb, tp, ca),
   };
   return rawJson('{"entries":[' + e.results.map((x) => x.j).join(',') + '],' + JSON.stringify(rest).slice(1));
 }
@@ -478,6 +497,7 @@ async function deleteCc(env, uid, code) {
   const t = Date.now();
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM cc_budgets WHERE user_id = ? AND cc = ?`).bind(uid, code),
+    env.DB.prepare(`DELETE FROM cc_assign WHERE user_id = ?1 AND (cc = ?2 OR owner = ?2)`).bind(uid, code),
     env.DB.prepare(`DELETE FROM cost_centers WHERE user_id = ? AND code = ?`).bind(uid, code),
     tombstone(env, uid, 'cc', code, t),
     audit(env, uid, 'cost_center', code, 'delete', null, t),
@@ -501,7 +521,58 @@ function normBudgetMap(b, keyRe, label) {
   return out;
 }
 
-// 보낸 맵만 통째로 바꾼다 (빠진 맵은 그대로 둔다)
+// 연 예산 표시: {센터: 'y'}. ccBudgets에 있는 센터만 남긴다.
+function normPer(v, budgets) {
+  const src = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const out = {};
+  for (const [k, x] of Object.entries(src)) {
+    if (x !== 'y' && x !== 'm') throw bad('예산 단위는 월(m) 또는 연(y)이어야 해요.');
+    if (x === 'y' && k in budgets) out[k] = 'y';
+  }
+  return out;
+}
+// 프로젝트 일정: {태그: [시작일, 종료일]}
+function normPlans(v) {
+  const src = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const keys = Object.keys(src);
+  if (keys.length > 500) throw bad('프로젝트 일정이 너무 많아요.');
+  const out = {};
+  for (const k of keys) {
+    if (!TAG.test(k)) throw bad('일정의 태그가 올바르지 않아요.');
+    const p = src[k];
+    if (p == null) continue;
+    if (!Array.isArray(p) || p.length !== 2 || !validDate(p[0]) || !validDate(p[1])) throw bad('프로젝트 일정은 [시작일, 종료일]이어야 해요.');
+    if (p[0] > p[1]) throw bad('프로젝트 종료일이 시작일보다 빨라요.');
+    out[k] = [p[0], p[1]];
+  }
+  return out;
+}
+
+// 비용중심점 배정: {비용중심점: 책임중심점 | '-'}. 하위 센터(XYZZ)는 값이 없으면 상위의 배정을 따르고,
+// '-'는 상위가 배정돼 있어도 배정하지 않는다는 뜻이다. 결과가 같은 값(상위와 같은 배정, 뜻 없는 '-')은 지운다.
+// types = {센터코드: 'C' | 'P'}
+function normAssign(v, types) {
+  const src = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const keys = Object.keys(src);
+  if (keys.length > 500) throw bad('배정 항목이 너무 많아요.');
+  const m = {};
+  for (const k of keys) {
+    const o = src[k];
+    if (o == null || o === '') continue;
+    if (!CODE.test(k) || types[k] !== 'C') throw bad('배정할 센터는 비용중심점이어야 해요.');
+    if (o !== '-' && (typeof o !== 'string' || types[o] !== 'P')) throw bad('배정받는 센터는 책임중심점이어야 해요.');
+    m[k] = o;
+  }
+  const up = (k) => { const p = parentOf(k); return p && m[p] && m[p] !== '-' ? m[p] : ''; };
+  const out = {};
+  for (const k of Object.keys(m).sort()) {
+    const o = m[k], p = parentOf(k) && types[parentOf(k)] === 'C' ? up(k) : '';
+    if (o === '-' ? p : o !== p) out[k] = o;
+  }
+  return out;
+}
+
+// 보낸 맵만 통째로 바꾼다 (빠진 맵은 그대로 둔다). ccPer는 ccBudgets와 함께 보낸다.
 const BUDGET_TABLES = [
   ['budgets', 'budgets', 'account', CODE, '계정코드'],
   ['ccBudgets', 'cc_budgets', 'cc', CODE, '관리센터코드'],
@@ -514,18 +585,43 @@ async function putSettings(env, uid, body) {
     if (!body || body[key] === undefined) continue;
     const m = normBudgetMap(body[key], re, label);
     changed[key] = m;
+    stmts.push(env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(uid));
+    if (key === 'ccBudgets') {
+      const per = normPer(body.ccPer, m);
+      changed.ccPer = per;
+      stmts.push(env.DB.prepare(`INSERT INTO cc_budgets (user_id, cc, amount, per)
+        SELECT ?1, key, value, COALESCE(json_extract(?3, '$.' || json_quote(key)), 'm') FROM json_each(?2)`)
+        .bind(uid, JSON.stringify(m), JSON.stringify(per)));
+    } else {
+      stmts.push(env.DB.prepare(`INSERT INTO ${table} (user_id, ${col}, amount) SELECT ?1, key, value FROM json_each(?2)`)
+        .bind(uid, JSON.stringify(m)));
+    }
+  }
+  if (body && body.ccAssign !== undefined) {
+    const r = await env.DB.prepare(`SELECT code, type FROM cost_centers WHERE user_id = ?`).bind(uid).all();
+    const a = normAssign(body.ccAssign, Object.fromEntries(r.results.map((x) => [x.code, x.type])));
+    changed.ccAssign = a;
     stmts.push(
-      env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(uid),
-      env.DB.prepare(`INSERT INTO ${table} (user_id, ${col}, amount) SELECT ?1, key, value FROM json_each(?2)`)
-        .bind(uid, JSON.stringify(m)),
+      env.DB.prepare(`DELETE FROM cc_assign WHERE user_id = ?`).bind(uid),
+      env.DB.prepare(`INSERT INTO cc_assign (user_id, cc, owner) SELECT ?1, key, NULLIF(value, '-') FROM json_each(?2)`)
+        .bind(uid, JSON.stringify(a)),
+    );
+  }
+  if (body && body.tagPlans !== undefined) {
+    const p = normPlans(body.tagPlans);
+    changed.tagPlans = p;
+    stmts.push(
+      env.DB.prepare(`DELETE FROM tag_plans WHERE user_id = ?`).bind(uid),
+      env.DB.prepare(`INSERT INTO tag_plans (user_id, tag, start_date, end_date)
+        SELECT ?1, key, json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?2)`).bind(uid, JSON.stringify(p)),
     );
   }
   if (stmts.length) {
     stmts.push(audit(env, uid, 'budget', '*', 'update', changed, t));
     try { await env.DB.batch(stmts); } catch (x) { throw dbError(x) || x; }
   }
-  const [b, cb, tb] = await env.DB.batch(settingsQ(env, uid));
-  return json({ settings: settingsOut(b, cb, tb) });
+  const [b, cb, tb, tp, ca] = await env.DB.batch(settingsQ(env, uid));
+  return json({ settings: settingsOut(b, cb, tb, tp, ca) });
 }
 
 /* ---------------- 월마감 ---------------- */

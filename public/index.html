@@ -11,6 +11,8 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#151312,#efebe6);--mute:light-dark(#6b655e,#a39c94);--line:light-dark(#d9d4cd,#36312d);--acc:light-dark(#c8371e,#ef6a4f);--inc:light-dark(#0d6e78,#5bbcc6);--side:#151312;--soft:light-dark(#f3f1ed,#2a2622);--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:18px;--fs-xl:22px;--fs-2xl:32px;--r-sm:8px;--r-md:12px;--r-lg:16px;--h:44px;--h-sm:36px;--pad:20px;--cta:light-dark(#c8371e,#d0432a);--inc-t:light-dark(#dff0f1,#16302f);--spl-t:light-dark(#f6e8d8,#3a2a1a);--font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 설정에서 고른 화면 모드. data-theme(아티팩트 뷰어가 붙임)보다 먼저 */
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs-md)/1.5 var(--font);letter-spacing:-.01em;font-feature-settings:"tnum" 0;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -446,9 +448,11 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
 .seg2 button[aria-pressed=true]{background:light-dark(#fff,#4a433d);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
 .seg2.per{flex:none}.seg2.per button{min-height:var(--h-sm);min-width:48px}
 .seg2.fixed{min-width:44px;min-height:38px;align-items:center;justify-content:center;font-size:var(--fs-sm);font-weight:600;color:var(--mute)}
-.seg2.wide{display:flex}.seg2.wide button{flex:1}
+.seg2.wide{display:flex}.seg2.wide button{flex:1}.seg2.md button{min-height:var(--h-sm);padding:0 6px;white-space:nowrap}
 @media(max-width:600px){.brw{grid-template-columns:minmax(0,1fr) auto}.brw input,.brw output{grid-column:1/-1}}
 </style>
+<!-- 저장한 화면 모드를 그리기 전에 적용(깜빡임 방지). login.html과 같은 코드 -->
+<script>try{const m=JSON.parse(localStorage.getItem('erp.mode'));if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch{}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1456,6 +1460,10 @@ function pjChart(N,o){const td=today(),ses=[...o.es].sort((a,b)=>a.date.localeCo
 // 설정 화면의 접는 목록: 펼친 그룹은 기기에 기억해 둔다
 const mOpen=new Set(ls.get('mopen',[]));
 const grpBox=(key,title,count,right,body)=>`<details class="grp" data-g="${key}" ${mOpen.has(key)?'open':''}><summary><span class="gt">${title} <small>${count}</small></span>${right}<svg class="chev" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><div class="gb">${body}</div></details>`;
+// 화면 모드: 기기마다 저장. ''이면 브라우저 설정을 따른다
+const MODES=[['light','라이트 모드'],['dark','다크 모드'],['','브라우저 설정']],modeOf=()=>{const m=ls.get('mode','');return m==='light'||m==='dark'?m:''};
+function setMode(){const m=modeOf(),d=document.documentElement;if(m)d.dataset.mode=m;else delete d.dataset.mode;$$('[data-mode-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modeSet===m))}
+addEventListener('storage',ev=>{if(ev.key==='erp.mode')setMode()});
 function rManage(){
  const arow=a=>{const gp=isGrp(a.code);return `<div class="arow click${a.closed?' off':''}${isKid(a.code,S.coa)?' kid':''}" data-acc="${esc(a.code)}" tabindex="0"><span class="dot">${ico(icoName(a.code))}</span><span class="an"><b>${esc(a.name)}</b><span><span class="code">${esc(a.code)}</span>${gp?'<span class="tag">묶음</span>':''}${a.pay?'<span class="tag">결제수단</span>':''}${a.party?'<span class="tag">거래처관리</span>':''}${a.closed?'<span class="tag">사용중지</span>':''}</span>${a.note?`<span class="note">${esc(a.note)}</span>`:''}</span></div>`};
  const accG=cl=>{const list=accs(a=>a.cls===cl);
@@ -1468,6 +1476,8 @@ function rManage(){
  <div class="s4 col">
   <div class="card"><div class="ch"><h2>관리센터 <small>${S.cc.size}개</small></h2><div class="acts"><button class="btn sm pri" data-act="newCc">+ 센터 추가</button></div></div>
    <div class="grps">${['P','C'].map(ccG).join('')}</div></div>
+  <div class="card"><div class="ch"><h2>화면 모드 <small>이 기기에만 적용</small></h2></div>
+   <div class="seg2 wide md" role="group" aria-label="화면 모드">${MODES.map(([k,t])=>`<button type="button" data-mode-set="${k}" aria-pressed="${k===modeOf()}">${t}</button>`).join('')}</div></div>
   <div class="card"><div class="ch"><h2>데이터 <small>전표 ${S.je.size}건</small></h2></div>
    <div class="acts"><button class="btn" data-act="exportJson">JSON 백업 받기</button><button class="btn" data-act="importJson">JSON 가져오기</button></div></div>
  </div>${secHtml()}${visitHtml()}<p class="ver">PAaS v${VERSION}</p>`}
@@ -1969,6 +1979,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const ccr=t.closest('[data-cc]');if(ccr){const c=S.cc.get(ccr.dataset.cc);if(c)ccForm(c);return}
  const cp_=t.closest('[data-cper]');if(cp_){S.cper=cp_.dataset.cper;render();return}
  const ac=t.closest('[data-acc]');if(ac){const a=acct(ac.dataset.acc);if(a)accForm(a);return}
+ const ms=t.closest('[data-mode-set]');if(ms){ls.set('mode',ms.dataset.modeSet);setMode();return}
  const lp=t.closest('[data-lper]');if(lp){S.lper=lp.dataset.lper;rBooks();return}
  const ld=t.closest('[data-led]');if(ld){S.lacc=ld.dataset.led;ls.set('lacc',S.lacc);S.lcc=ld.dataset.lcc||'';ls.set('lcc',S.lcc);if(ld.dataset.lcc||S.view==='budget')S.lper=S.cper;S.book='ledger';ls.set('book','ledger');if(S.view!=='books')location.hash='books';else{rBooks();window.scrollTo(0,0)}return}
  const m=t.closest('[data-m]');if(m){S.m=m.dataset.m;render();return}

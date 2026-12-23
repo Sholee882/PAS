@@ -29,8 +29,8 @@
 | `src/api.js` | 장부 API: 전표·계정·관리센터·예산·월마감·동기화·가져오기 (D1) |
 | `src/auth.js` | 패스키 등록·인증, 세션, 복구 코드, 시도 제한 |
 | `wrangler.jsonc` | Workers·D1·Cron 설정 |
-| `db/migrations/` | D1 스키마 (`0001_initial.sql` 장부, `0002_auth.sql` 로그인, `0003_data_api.sql` 동기화·마감 보강, `0004_account_icon.sql` 계정 아이콘, `0005_budget_tags.sql` 예산·프로젝트 태그, `0006_prepaid_account.sql` 선불금 계정 이름, `0007_budget_tree.sql` 예산 단위·프로젝트 일정, `0008_cc_assign.sql` 비용중심점 배정(성과평가), `0009_dashboard.sql` 대시보드 배치) |
-| `db/seed.sql` | 신규 사용자 기본 계정과목·관리센터 (네 자리 코드 체계) |
+| `db/migrations/` | D1 스키마 (`0001_initial.sql` 장부, `0002_auth.sql` 로그인, `0003_data_api.sql` 동기화·마감 보강, `0004_account_icon.sql` 계정 아이콘, `0005_budget_tags.sql` 예산·프로젝트 태그, `0006_prepaid_account.sql` 선불금 계정 이름, `0007_budget_tree.sql` 예산 단위·프로젝트 일정, `0008_cc_assign.sql` 비용중심점 배정(성과평가), `0009_dashboard.sql` 대시보드 배치, `0010_item_period.sql` 계정·센터 생성일과 사용 중지일) |
+| `db/seed.sql` | 신규 사용자 최소 기본 계정과목 12개·관리센터 2개 (네 자리 코드 체계) |
 | `db/reset-ledger.sql` | 장부 데이터 초기화 + 새 기본 데이터 (로그인 유지, [배포 문서](docs/deploy.md) 참고) |
 | `db/queries.sql` | 보고서 쿼리 (시산표, 손익, 관리센터 손익, 성과평가(배정 포함), 원장, 거래처 잔액, 일별 현금흐름, 예산, 프로젝트)와 월마감 쿼리 |
 | `docs/cloudflare-storage-design.md` | Cloudflare(Workers + D1 + R2) 이전 설계 |

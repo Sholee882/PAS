@@ -6,7 +6,7 @@
 <title>PAaS</title>
 <link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="claude:search" content="복식부기 기반의 개인 자산·수입·지출 관리 ERP 웹앱입니다. 지출처와 결제수단만 골라 간편하게 입력하면 차변·대변 전표가 자동으로 만들어지고, 전표를 직접 입력할 수도 있습니다. 분개장, 총계정원장, 합계잔액시산표, 재무상태표·손익계산서, Raw 데이터와 1/n 사후정산 미수금, 카드 미지급금 관리를 제공합니다. 돌색 바탕에 검은 사이드바의 표 중심 화면이며, 모바일에서는 하단 탭으로 씁니다. Personal accounting ledger, double-entry bookkeeping, household ERP.">
+<meta name="claude:search" content="복식부기 기반의 개인 자산·수입·지출 관리 ERP 웹앱입니다. 지출처와 결제수단만 골라 간편하게 입력하면 차변·대변 전표가 자동으로 만들어지고, 전표를 직접 입력할 수도 있습니다. 분개장, 총계정원장, 합계잔액시산표, 재무상태표·손익계산서, Raw 데이터와 사후정산 미수금, 카드 미지급금 관리를 제공합니다. 돌색 바탕에 검은 사이드바의 표 중심 화면이며, 모바일에서는 하단 탭으로 씁니다. Personal accounting ledger, double-entry bookkeeping, household ERP.">
 <link rel="stylesheet" href="fonts/pretendard.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#151312,#efebe6);--mute:light-dark(#6b655e,#a39c94);--line:light-dark(#d9d4cd,#36312d);--acc:light-dark(#c8371e,#ef6a4f);--inc:light-dark(#0d6e78,#5bbcc6);--side:#151312;--soft:light-dark(#f3f1ed,#2a2622);--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:18px;--fs-xl:22px;--fs-2xl:32px;--r-sm:8px;--r-md:12px;--r-lg:16px;--h:44px;--h-sm:36px;--pad:20px;--exp-t:light-dark(#fbe7e2,#3d221c);--inc-t:light-dark(#dff0f1,#16302f);--spl-t:light-dark(#f6e8d8,#3a2a1a);--font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -534,7 +534,7 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
      <button class="chip" data-t="exp" aria-pressed="false">지출</button>
      <button class="chip" data-t="inc" aria-pressed="false">수입</button>
      <button class="chip" data-t="xfer" aria-pressed="false">이체</button>
-     <button class="chip" data-t="split" aria-pressed="false">1/n·정산</button>
+     <button class="chip" data-t="split" aria-pressed="false">정산</button>
      <button class="chip" data-t="manual" aria-pressed="false">직접 전표</button>
     </div>
     <div class="sum" id="txsum"></div>
@@ -613,7 +613,7 @@ const SYS=[['1100','현금','A','p'],['1200','보통예금','A','p'],['1300','�
 ['5400','쇼핑·생활','X'],['5401','쇼핑','X'],['5402','생활용품','X'],['5500','건강·교육','X'],['5501','의료·건강','X'],['5502','교육','X'],['5600','여가','X'],['5601','문화·여가','X'],['5602','여행','X'],
 ['5700','경조·보험','X'],['5701','경조사','X'],['5702','보험료','X'],['5800','세금·금융','X'],['5801','세금·공과','X'],['5802','이자비용','X'],['5803','평가손실','X'],['5900','기타','X'],['5901','기타비용','X']];
 const SYSM=new Map(SYS.map(([code,name,cls,f=''])=>[code,{code,name,cls,pay:f.includes('p'),party:f.includes('r'),sys:true,closed:false,note:''}]));
-const KIND={exp:['지출','지'],inc:['수입','수'],xfer:['이체','이'],split:['1/n 정산','N'],settle:['정산 입금','정'],manual:['직접 전표','전'],open:['기초잔액','기'],val:['평가','평'],rev:['역분개','역']};
+const KIND={exp:['지출','지'],inc:['수입','수'],xfer:['이체','이'],split:['정산','N'],settle:['정산 입금','정'],manual:['직접 전표','전'],open:['기초잔액','기'],val:['평가','평'],rev:['역분개','역']};
 const SIMPLE=['exp','inc','xfer','split','settle'];
 const VERSION='0.1.1';document.getElementById('sver').textContent='PAaS v'+VERSION;
 const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'자금관리',budget:'예산 및 평가',books:'회계관리',manage:'설정'};
@@ -1481,7 +1481,7 @@ function txForm(e,preset={}){
   <label data-s="settle">거래처<input id="party" list="plist" maxlength="40" value="${esc(d.party)}" autocomplete="off"><datalist id="plist">${[...new Set(partyBal().filter(o=>o.bal).map(o=>o.party))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>
   <label data-s="xfer">받는 계정<select id="to"></select></label></div>
  <div class="two"><label data-s="exp inc split"><span id="cL">비용 계정</span><select id="cat"></select></label><label data-s="settle">정산 계정<select id="rcv2"></select></label><label><span id="pL">결제수단</span><select id="pay"></select></label></div>
- <div data-s="split" class="f"><label>함께한 사람 (쉼표로 구분, 나는 빼고)<input id="people" value="${esc(d.people)}" placeholder="예: 민수, 지영, 현우" autocomplete="off"></label><label class="chk"><input type="checkbox" id="me" ${d.me?'checked':''}> 나도 부담 (끄면 전액을 대신 낸 것으로 처리)</label><label class="chk"><input type="checkbox" id="cust" ${d.each?'checked':''}> 금액 직접 입력 (끄면 1/n)</label><div class="alloc" id="alloc" hidden></div><span class="hint" id="shareH"></span></div>
+ <div data-s="split" class="f"><label>함께한 사람 (쉼표로 구분, 나는 빼고)<input id="people" value="${esc(d.people)}" placeholder="예: 민수, 지영, 현우" autocomplete="off"></label><label class="chk"><input type="checkbox" id="me" ${d.me?'checked':''}> 나도 부담 (끄면 전액을 대신 낸 것으로 처리)</label><label class="chk"><input type="checkbox" id="cust" ${d.each?'checked':''}> 금액 직접 입력 (끄면 똑같이 나눔)</label><div class="alloc" id="alloc" hidden></div><span class="hint" id="shareH"></span></div>
  <div class="two"><label data-s="exp inc split">관리센터<select id="cc">${optCc(d.cc||'')}</select></label><label>적요 (선택)<input id="memo" maxlength="80" value="${esc(d.memo)}" placeholder="예: 12월 제주 여행 숙박"></label></div>
  ${tagField('tg',e?.tags||preset.tags)}
  <div class="pv" id="pv"></div>

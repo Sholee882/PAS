@@ -41,7 +41,7 @@ export const READ_PROMPT = `한국의 거래 증빙 사진에서 거래 정보�
 - month, day: 거래한 날짜의 월과 일. 사진에 날짜가 없으면 둘 다 null.
 - year: 사진에 연도가 적혀 있을 때만 네 자리로. 적혀 있지 않으면 null.
 - total: 실제로 결제하거나 이체한 최종 금액(원). 누적 금액, 잔액, 할인 전 금액, 공급가액, 부가세가 아닙니다.
-- supply, vat: 공급가액과 부가세가 따로 적혀 있으면 그 금액, 없으면 null.
+- supply, vat: 공급가액과 부가세가 따로 적혀 있으면 그 금액, 없으면 null. 승인금액이나 매입금액은 공급가액이 아닙니다.
 - method: 결제한 카드 이름이나 출금(입금)한 은행 이름. 현금이면 "현금".
 - flow: 결제나 출금은 "out", 결제 취소는 "cancel", 입금은 "in".
 - items: 산 물건이나 이체 메모를 20자 안으로. 안 보이면 null.
@@ -78,10 +78,11 @@ export function resolveDate(o, today) {
   return seen && seen !== near && isDate(seen) && seen <= max ? [seen, near] : [near];
 }
 
-// 공급가액을 합계로 잘못 읽는 일이 있어 공급가액 + 부가세로 다시 맞춘다
+// 공급가액을 합계로 잘못 읽는 일이 있어 공급가액 + 부가세로 다시 맞춘다.
+// 부가세가 공급가액의 10%일 때만 더한다. 합계의 1/11(약 9.1%)이면 이미 포함된 금액이라 그대로 둔다.
 export function resolveAmount(o) {
   const t = num(o.total), s = num(o.supply), v = num(o.vat);
-  return v && s && v < s && (t === s || !t) ? s + v : t;
+  return v && s && Math.abs(v * 10 - s) <= s * 0.04 && (t === s || !t) ? s + v : t;
 }
 
 export function normalizeRead(o, today) {

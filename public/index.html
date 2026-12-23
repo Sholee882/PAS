@@ -36,7 +36,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .codes{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0;padding:16px;background:var(--soft);border-radius:var(--r-md);font:600 var(--fs-md)/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em;list-style:none}
 main{--ml:clamp(16px,3vw,40px);--mr:var(--ml);padding:0 var(--mr) 120px var(--ml);max-width:1240px;width:100%}
 /* 상단 줄(제목·기간·입력 버튼): 화면 위에 고정. --top은 이 줄의 실제 높이(스크립트가 채움), 휴대폰은 .off로 감춘다 */
-html{scroll-padding-top:var(--top,78px)}
+html{scroll-padding-top:var(--top,78px);overscroll-behavior-y:none}/* 끝까지 내렸을 때 화면 전체가 튕기면서 고정된 상단 줄·하단 메뉴까지 밀리지 않게 한다 */
 #settle,#books,#manage{scroll-margin-top:100vh}/* 주소의 #이름과 같은 id: 새로고침 때 브라우저가 그 자리로 내려가지 않게 */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;position:sticky;top:0;z-index:31;margin:0 calc(-1*var(--mr)) 10px calc(-1*var(--ml));padding:20px var(--mr) 14px var(--ml)}
 .top::before{content:"";position:absolute;inset:0 -100vw 0 0;z-index:-1;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .15s}
@@ -226,7 +226,7 @@ details.grp .gb{padding:0 0 8px}
 .ov[hidden]{display:none}
 .sheet{background:var(--panel);border-radius:var(--r-lg);width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px}
 .sheet.wide{width:min(860px,100%)}
-.sheet{--sp:24px}.sheet .foot{position:sticky;bottom:0;z-index:2;display:grid;gap:8px;margin:0 calc(-1*var(--sx,24px));padding:12px var(--sx,24px) var(--sp);background:var(--panel);border-top:1px solid var(--line)}.sheet:has(.foot){padding-bottom:0}.sheet .foot .acts{margin:0}.sheet .foot .err:empty{display:none}
+.sheet{--sp:24px;overscroll-behavior-y:none}.sheet .foot{position:sticky;bottom:0;z-index:2;display:grid;gap:8px;margin:0 calc(-1*var(--sx,24px));padding:12px var(--sx,24px) var(--sp);background:var(--panel);border-top:1px solid var(--line)}.sheet:has(.foot){padding-bottom:0}.sheet .foot .acts{margin:0}.sheet .foot .err:empty{display:none}
 .ask{position:absolute;z-index:3;display:grid;gap:16px;width:min(320px,calc(100% - 32px));padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 16px 48px rgba(0,0,0,.35);font-size:var(--fs-lg)}.ask div{display:flex;justify-content:flex-end;gap:8px}.ask .btn{font-size:var(--fs-md)}
 .sheet h3{font-size:var(--fs-xl);font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 @media(max-width:600px){.ov{align-items:flex-end;padding:0}.sheet,.sheet.wide{border-radius:var(--r-lg) var(--r-lg) 0 0;max-height:94vh;max-height:94dvh;padding:20px 16px calc(20px + env(safe-area-inset-bottom));--sx:16px;--sp:calc(16px + env(safe-area-inset-bottom))}.ask{align-self:center}.sheet .foot .btn{padding:0 12px}}
@@ -1007,7 +1007,7 @@ function rDash(){const el=$('#dash');TVC=new Map();if(DDR)return;
  document.body.toggleAttribute('data-dedit',!!DE);$('#dbar').hidden=!DE;$('#title').textContent=DE?'대시보드 편집':VIEWS.dashboard;
  if(!DE){$('#dpn').hidden=true;$('#dpn').innerHTML='';
   if(!S.je.size){el.innerHTML=`<div class="grid"><div class="welcome"><div class="acts"><a class="btn pri" href="#manage">계정 추가</a><button class="btn" data-act="tx">거래 입력</button></div></div></div>`;return}
-  const P=DNR.matches;el.innerHTML=`<div class="dg">${dTiles().map(t=>tile(t,P)+tEnd()).join('')}</div>${R.on?'':'<div class="dft"><button type="button" class="btn" data-act="dedit">대시보드 편집</button></div>'}`;return}
+  const P=DNR.matches;el.innerHTML=`<div class="dg">${dTiles().map(t=>tile(t,P)+tEnd()).join('')}</div><div class="dft"><button type="button" class="btn" data-act="dedit">대시보드 편집</button></div>`;return}
  const P=DNR.matches;
  el.innerHTML=`<div class="dg ed">${DE.tiles.map(t=>tile(t,P,t.id===DE.sel)+`<button type="button" class="tov" data-dt="${t.id}" data-dk="t${t.id}" aria-pressed="${t.id===DE.sel}" aria-label="${esc(tName(t))} 타일"></button>`+tEnd(true)).join('')||'<div class="empty z-w">타일 없음</div>'}</div>`;
  rPanel(P)}
@@ -1015,8 +1015,7 @@ function rDash(){const el=$('#dash');TVC=new Map();if(DDR)return;
 /* ---------- 대시보드 편집 ---------- */
 let DDR=null; // 끌고 있는 타일
 const withId=a=>a.map(t=>({...tFix(t),id:++DE.id}));
-// 서버(R.on)에는 배치를 저장할 곳이 아직 없어 편집을 열지 않는다
-function dStart(){if(R.on)return;if(S.ro){toast('이 화면에서는 저장할 수 없어요.');return}if(S.base&&!S.setReady){toast('설정을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');return}
+function dStart(){if(S.ro){toast('이 화면에서는 저장할 수 없어요.');return}if(S.base&&!S.setReady){toast('설정을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');return}
  DE={id:0,sel:0,add:false,tab:'rec',tiles:[]};DE.tiles=withId(dTiles());$('.top').classList.remove('off');render();window.scrollTo(0,0)}
 function dStop(){DE=null;document.body.removeAttribute('data-dedit');$('#dbar').hidden=true;$('#dpn').hidden=true;$('#dpn').innerHTML='';$('#dash').style.paddingBottom=''}
 async function dDone(){if(busy)return;const t=DE.tiles.map(tFix);if(!tSame(t,dTiles())){busy=true;$('#dok').disabled=true;const ok=await saveCfg({dash:tSame(t,DDEF)?null:t});busy=false;$('#dok').disabled=false;if(!ok)return;toast('대시보드를 저장했어요')}

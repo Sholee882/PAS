@@ -39,9 +39,13 @@ html{scroll-padding-top:var(--top,78px)}
 .top::before{content:"";position:absolute;inset:0 -100vw 0 0;z-index:-1;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .15s}
 .top.stuck::before{border-color:var(--line)}
 .top h1{font-size:clamp(var(--fs-xl),3vw,var(--fs-2xl));font-weight:700;margin-right:auto}
-.month{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md)}
-.month button{width:var(--h);height:var(--h);border:0;background:none;cursor:pointer;font-size:var(--fs-lg);border-radius:var(--r-md)}
-.month span{min-width:110px;text-align:center;font-weight:700}
+.month{position:relative;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md)}
+.month>button{width:var(--h);height:var(--h);border:0;background:none;cursor:pointer;font-size:var(--fs-lg);border-radius:var(--r-md)}
+.month>#mLbl{width:auto;min-width:110px;padding:0 4px;font-size:inherit;font-weight:700}.month>button:hover,.month>[aria-expanded=true]{background:var(--soft)}
+.mpk{position:absolute;top:calc(100% + 8px);right:0;z-index:5;width:288px;max-width:calc(100vw - 32px);padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 12px 32px rgba(0,0,0,.22)}.mpk[hidden]{display:none}
+.mpk .my{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700}.mpk button{border:0;background:none;border-radius:var(--r-sm);min-height:var(--h);cursor:pointer}.mpk .my button{width:var(--h);font-size:var(--fs-lg)}.mpk button:hover{background:var(--soft)}
+.mpk .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.mpk .mg button{position:relative;font-weight:600;font-size:var(--fs-sm)}.mpk .mg .has::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.55}
+.mpk .mg [aria-current]{box-shadow:inset 0 0 0 1px var(--line)}.mpk .mg [aria-pressed=true]{background:var(--ink);color:var(--bg)}.mpk .mt{width:100%;margin-top:8px;font-weight:700;font-size:var(--fs-sm);border-top:1px solid var(--line)!important;border-radius:0 0 var(--r-sm) var(--r-sm)!important}
 .btn{min-height:var(--h);padding:0 18px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -219,14 +223,16 @@ details.grp .gb{padding:0 0 8px}
  .gear svg{width:20px;height:20px}
  :root{--pad:16px}
 }
-@media(max-width:420px){.top{column-gap:8px}.month button{width:36px}.month span{min-width:92px}}
+@media(max-width:420px){.top{column-gap:8px}.month>button{width:36px}.month>#mLbl{min-width:96px;padding:0}}
 @media(max-width:340px){.gear{order:1}.top .month{order:2}}
 .ov{position:fixed;inset:0;background:rgba(10,9,8,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
 .ov[hidden]{display:none}
 .sheet{background:var(--panel);border-radius:var(--r-lg);width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px}
 .sheet.wide{width:min(860px,100%)}
+.sheet{--sp:24px}.sheet .foot{position:sticky;bottom:0;z-index:2;display:grid;gap:8px;margin:0 calc(-1*var(--sx,24px));padding:12px var(--sx,24px) var(--sp);background:var(--panel);border-top:1px solid var(--line)}.sheet:has(.foot){padding-bottom:0}.sheet .foot .acts{margin:0}.sheet .foot .err:empty{display:none}
+.ask{position:absolute;z-index:3;display:grid;gap:16px;width:min(320px,calc(100% - 32px));padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 16px 48px rgba(0,0,0,.35);font-size:var(--fs-lg)}.ask div{display:flex;justify-content:flex-end;gap:8px}.ask .btn{font-size:var(--fs-md)}
 .sheet h3{font-size:var(--fs-xl);font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-@media(max-width:600px){.ov{align-items:flex-end;padding:0}.sheet,.sheet.wide{border-radius:var(--r-lg) var(--r-lg) 0 0;max-height:94vh;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.ov{align-items:flex-end;padding:0}.sheet,.sheet.wide{border-radius:var(--r-lg) var(--r-lg) 0 0;max-height:94vh;max-height:94dvh;padding:20px 16px calc(20px + env(safe-area-inset-bottom));--sx:16px;--sp:calc(16px + env(safe-area-inset-bottom))}.ask{align-self:center}.sheet .foot .btn{padding:0 12px}}
 .f{display:grid;gap:16px}
 .f [hidden]{display:none}
 .f .kpis{grid-column:auto}
@@ -512,7 +518,7 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
  <main>
   <div class="top">
    <h1 id="title">대시보드</h1>
-   <div class="month" id="month"><button id="mPrev" aria-label="이전 달">‹</button><span id="mLbl"></span><button id="mNext" aria-label="다음 달">›</button></div>
+   <div class="month" id="month"><button id="mPrev" aria-label="이전 달">‹</button><button id="mLbl" aria-haspopup="dialog" aria-expanded="false" aria-controls="mpk" title="월 선택"></button><button id="mNext" aria-label="다음 달">›</button><div class="mpk" id="mpk" role="dialog" aria-label="월 선택" hidden></div></div>
    <a href="#manage" class="gear" aria-label="설정" title="설정"><svg aria-hidden="true"><use href="#i-man"/></svg></a>
    <button class="btn add" id="addJe">전표 입력</button>
    <button class="btn acc add" id="addTop">+ 거래 추가</button>
@@ -1456,10 +1462,21 @@ $('#manage').addEventListener('toggle',ev=>{const d=ev.target;if(!d.matches?.('d
 let busy=false;
 document.addEventListener('submit',ev=>{if(busy){ev.preventDefault();ev.stopImmediatePropagation()}},true);
 const guard=fn=>async(...a)=>{if(busy)return;busy=true;$$('#sheet button').forEach(b=>b.disabled=true);try{return await fn(...a)}finally{busy=false;$$('#sheet button').forEach(b=>b.disabled=false)}};
-function open(html,wide){const s=$('#sheet');s.className='sheet'+(wide?' wide':'');s.innerHTML=html;$('#ov').hidden=false;setTimeout(()=>{if(!s.contains(document.activeElement))s.querySelector('[autofocus]')?.focus()},30)}
-function close(){$('#ov').hidden=true;$('#sheet').innerHTML=''}
-$('#ov').addEventListener('click',ev=>{if(ev.target.id==='ov')close()});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#ov').hidden)close()});
+function open(html,wide){const s=$('#sheet');s.className='sheet'+(wide?' wide':'');s.innerHTML=html;s.scrollTop=0;dirty=false;$('#ask')?.remove();s.inert=false;
+ const ac=[...s.querySelectorAll('.acts')].pop();if(ac){const ft=document.createElement('div'),er=ac.previousElementSibling;ft.className='foot';ac.before(ft);if(er?.classList.contains('err'))ft.append(er);ft.append(ac)}// 오류 문구와 버튼은 창 아래에 고정
+ $('#ov').hidden=false;setTimeout(()=>{if(!s.contains(document.activeElement))s.querySelector('[autofocus]')?.focus()},30)}
+function close(){$('#ov').hidden=true;$('#sheet').innerHTML='';$('#ask')?.remove();$('#sheet').inert=false;dirty=false}
+// 바깥을 누르거나 Esc: 입력한 내용이 있으면 물어보고 닫는다(취소 버튼은 바로 닫음)
+function dismiss(){if(busy)return;if($('#ask')){askBack();return}if(!dirty){close();return}
+ const from=document.activeElement,d=document.createElement('div');d.id='ask';d.className='ask';d.setAttribute('role','alertdialog');d.setAttribute('aria-labelledby','askT');
+ d.innerHTML='<b id="askT">입력한 내용을 버릴까요?</b><div><button type="button" class="btn danger" id="askN">버리기</button><button type="button" class="btn pri" id="askY">계속 입력</button></div>';
+ $('#ov').append(d);$('#sheet').inert=true;askBack=()=>{d.remove();$('#sheet').inert=false;from?.focus?.({preventScroll:true})};$('#askN').onclick=close;$('#askY').onclick=()=>askBack();$('#askY').focus()}
+let dirty=false,askBack=()=>{},ovDown=false;
+for(const t of ['input','change'])$('#sheet').addEventListener(t,()=>{dirty=true});
+$('#sheet').addEventListener('click',ev=>{if(ev.target.closest('.tgs .chip,.icg button,#bavg,[data-bu],.je .x'))dirty=true});
+$('#ov').addEventListener('pointerdown',ev=>{ovDown=ev.target.id==='ov'});
+$('#ov').addEventListener('click',ev=>{if(ev.target.id==='ov'&&ovDown)dismiss()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#ov').hidden)dismiss()});
 const amtBlur=i=>i.addEventListener('blur',()=>{const v=parseAmt(i.value);i.value=v?n0(v):''});
 const selOpts=(list,v)=>list.map(a=>`<option value="${esc(a.code)}" ${a.code===v?'selected':''}>${esc(a.name)}</option>`).join('');
 const payList=v=>accs(a=>(a.cls==='A'||a.cls==='L')&&a.pay&&post(a)&&(!a.closed||a.code===v));
@@ -1517,7 +1534,7 @@ function txForm(e,preset={}){
  if($('#ty'))$('#ty').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;k=b.dataset.k;fill()};
  $('#vendor').addEventListener('change',()=>{const m=vm.get($('#vendor').value.trim());if(!m||(m.k==='inc')!==(k==='inc'))return;if(m.cat&&[...$('#cat').options].some(o=>o.value===m.cat))$('#cat').value=m.cat;if(m.pay&&[...$('#pay').options].some(o=>o.value===m.pay))$('#pay').value=m.pay;if(m.cc!==undefined&&!ccTouched)$('#cc').value=m.cc||ccOf(acct($('#cat').value));pv()});
  $('#cx').onclick=close;
- $('#toJe').onclick=()=>{const f=read();jeForm({id:e?.id,date:$('#dt').value,memo:f.memo||f.vendor||f.party,lines:build(k,f).map(l=>({...l,amt:l.amt||0})),kind:e?.kind||'manual',no:e?.no,ts:e?.ts,tags:parseTags($('#tg').value)},true)};
+ $('#toJe').onclick=()=>{const f=read(),dt=dirty;jeForm({id:e?.id,date:$('#dt').value,memo:f.memo||f.vendor||f.party,lines:build(k,f).map(l=>({...l,amt:l.amt||0})),kind:e?.kind||'manual',no:e?.no,ts:e?.ts,tags:parseTags($('#tg').value)},true);dirty=dt};
  async function save(keep){const f=read(),err=$('#err'),date=$('#dt').value;
   if(!(f.amt>0)){err.textContent='금액을 입력해 주세요.';amt.focus();return}if(!date){err.textContent='날짜를 골라 주세요.';return}if(isLocked(date)){err.textContent=lockMsg();return}
   if(!f.pay){err.textContent='결제수단(입금 계정)을 골라 주세요. 설정에서 결제수단을 추가할 수 있어요.';return}
@@ -1530,7 +1547,7 @@ function txForm(e,preset={}){
   const id=isNew?uid():e.id,no=!isNew&&e.date===date&&e.no?e.no:nextNo(date,e?.id);
   try{await saveJe(id,{date,no,kind:k,memo:f.memo||f.vendor||f.party,lines,f,ts:e?.ts||Date.now(),tags});if(k==='exp'||k==='split')ls.set('last',{pay:f.pay});
    toast(`${KIND[k][0]} ${won(f.amt)} 저장 · ${no}`);
-   if(keep){amt.value='';$('#memo').value='';$('#vendor').value='';$('#people').value='';av.clear();$('#cust').checked=false;rAlloc();err.textContent='';pv();amt.focus()}else{close();if(date.slice(0,7)!==S.m){S.m=date.slice(0,7);render()}}}catch(x){fail(x)}}
+   if(keep){amt.value='';$('#memo').value='';$('#vendor').value='';$('#people').value='';av.clear();$('#cust').checked=false;rAlloc();err.textContent='';pv();dirty=false;amt.focus()}else{close();if(date.slice(0,7)!==S.m){S.m=date.slice(0,7);render()}}}catch(x){fail(x)}}
  const gs=guard(save);$('#txf').onsubmit=ev=>{ev.preventDefault();gs(false)};if($('#more'))$('#more').onclick=()=>gs(true);
  if(!isNew){$('#del').onclick=()=>delJe(e);$('#rev').onclick=()=>revForm(e);$('#dup').onclick=()=>txForm(null,{k,f:{...f0,amt:f0.amt},tags:e.tags})}}
 
@@ -1964,6 +1981,18 @@ document.addEventListener('keydown',ev=>{const li=ev.target.closest?.('.ext [rol
   case'ArrowLeft':if(ex==='true')tog();else go(li.parentElement.closest('[role=treeitem]'));break;
   case'Enter':case' ':li.querySelector('.exn').click();break;default:return}
  ev.preventDefault()});
+// 월 선택: 가운데 달을 누르면 연도와 월을 바로 고른다. 점 = 전표가 있는 달
+const mpk={y:0,open(){this.y=+S.m.slice(0,4);$('#mpk').hidden=false;$('#mLbl').setAttribute('aria-expanded','true');this.draw(S.m)},
+ close(f){if($('#mpk').hidden)return;$('#mpk').hidden=true;$('#mLbl').setAttribute('aria-expanded','false');if(f)$('#mLbl').focus({preventScroll:true})},
+ pick(m){S.m=m;this.close(true);render()},
+ draw(f){const has=new Set([...S.je.values()].map(e=>(e.date||'').slice(0,7))),t=today().slice(0,7),y=this.y;
+  $('#mpk').innerHTML=`<div class="my"><button type="button" data-my="-1" aria-label="이전 해">‹</button><span aria-live="polite">${y}년</span><button type="button" data-my="1" aria-label="다음 해">›</button></div><div class="mg">${Array.from({length:12},(_,i)=>{const m=y+'-'+pad(i+1);return `<button type="button" data-mm="${m}" class="${has.has(m)?'has':''}" aria-pressed="${m===S.m}"${m===t?' aria-current="date"':''} aria-label="${mLabel(m)}${has.has(m)?', 전표 있음':''}">${i+1}월</button>`}).join('')}</div><button type="button" class="mt" data-mm="${t}">이번 달</button>`;
+  if(f)$(`#mpk .mg [data-mm="${f}"]`)?.focus({preventScroll:true})}};
+$('#mLbl').onclick=()=>$('#mpk').hidden?mpk.open():mpk.close();
+$('#mpk').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.my){mpk.y+=+b.dataset.my;const d=b.dataset.my;mpk.draw();$(`#mpk [data-my="${d}"]`).focus()}else mpk.pick(b.dataset.mm)};
+$('#mpk').onkeydown=ev=>{const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[ev.key],m=document.activeElement.dataset?.mm;if(ev.key==='Escape'){ev.stopPropagation();mpk.close(true)}else if(k&&m&&document.activeElement.closest('.mg')){ev.preventDefault();const n=addM(m,k);mpk.y=+n.slice(0,4);mpk.draw(n)}};
+document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#month'))mpk.close()});
+document.addEventListener('focusin',ev=>{if(!ev.target.closest('#month'))mpk.close()});
 $('#mPrev').onclick=()=>{S.m=addM(S.m,-1);render()};$('#mNext').onclick=()=>{S.m=addM(S.m,1);render()};
 $('#addTop').onclick=()=>txForm();$('#fab').onclick=()=>txForm();$('#addJe').onclick=()=>jeForm();$('#addJe2').onclick=()=>jeForm();
 $('#q').oninput=ev=>{S.q=ev.target.value;rTx()};
@@ -1978,7 +2007,7 @@ function route(){const v=location.hash.slice(1);S.view=VIEWS[v]?v:'dashboard';do
  // 화면 끝에서 튕기는 스크롤(iOS)은 방향 전환으로 치지 않게 범위를 자른다. run = 같은 방향으로 움직인 거리
  const onS=()=>{const y=Math.max(0,Math.min(scrollY,root.scrollHeight-innerHeight)),d=y-last;last=y;top.classList.toggle('stuck',y>4);
   if(y<=top.offsetHeight){run=0;top.classList.remove('off');return}
-  if(!d)return;run=Math.sign(d)===Math.sign(run)?run+d:d;if(run>10)top.classList.add('off');else if(run<-6)top.classList.remove('off')};
+  if(!d||!$('#mpk').hidden)return;run=Math.sign(d)===Math.sign(run)?run+d:d;if(run>10)top.classList.add('off');else if(run<-6)top.classList.remove('off')};
  addEventListener('scroll',onS,{passive:true})}
 addEventListener('hashchange',route);route();
 

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>질문 시험</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#131519);--card:light-dark(#fff,#1d2026);--line:light-dark(#dfe2e8,#343944);--sub:light-dark(#5c6470,#a2aab8);--ok:light-dark(#14713d,#6fd29a);--no:light-dark(#b3261e,#ff9d94);--pri:light-dark(#2457c5,#8fb1ff)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 60px}h1{font-size:21px;margin:0 0 4px}
+p{margin:0;color:var(--sub)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#10131a);font-weight:600}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--sub);font-size:13px;white-space:nowrap}td:first-child{white-space:nowrap}td:nth-child(2){min-width:200px}td:nth-child(3){min-width:280px;overflow-wrap:anywhere}td:nth-child(4){white-space:nowrap;text-align:right}
+small{display:block;color:var(--sub)}.ok{color:var(--ok)}.no{color:var(--no)}
+</style>
+<main>
+<h1>질문 시험</h1>
+<p>지어낸 이름과 질문만 전송 · 내 장부는 읽지 않음</p>
+<section class="card">
+  <div class="bar"><button id="run" class="pri">시험 시작</button><button id="stop" hidden>멈추기</button><button id="copy" hidden>결과 복사</button></div>
+  <p id="msg" role="status" style="margin-top:10px"></p>
+  <p id="sum"></p>
+</section>
+<section class="card scroll"><table><thead><tr><th>분류</th><th>질문</th><th>고른 답</th><th>시간</th></tr></thead><tbody id="rows"></tbody></table></section>
+</main>
+<script type="module">
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const qs = await (await fetch('/questions')).json();
+let stop = false;
+
+for (const q of qs) { q.cell = el('td'); q.time = el('td'); $('#rows').append(el('tr', {}, el('td', { textContent: q.group }), el('td', {}, q.text, ...(q.note ? [el('small', { textContent: q.note })] : [])), q.cell, q.time)); }
+const say = (t, bad) => { $('#msg').textContent = t; $('#msg').className = bad ? 'no' : ''; };
+const done = () => qs.filter(q => q.r && !q.r.error);
+
+function sum() {
+  const d = done(); if (!d.length) return '';
+  const ms = d.map(q => q.r.ms).sort((a, b) => a - b), by = Object.entries(Object.groupBy(d, q => q.group)).map(([g, l]) => `${g} ${l.filter(q => q.r.right).length}/${l.length}`);
+  return `${d.filter(q => q.r.right).length}/${d.length} 정답 · 중간 ${(ms[Math.floor(ms.length / 2)] / 1000).toFixed(1)}초 · ${Math.round(d.reduce((s, q) => s + q.r.neurons, 0)).toLocaleString('ko-KR')}뉴런(추정) · ${by.join(' · ')}`;
+}
+function show(q) {
+  const r = q.r;
+  q.cell.className = r.error || !r.right ? 'no' : 'ok';
+  q.cell.textContent = r.error ? '오류: ' + r.error : (r.right ? '✓ ' : '✗ ') + r.got;
+  q.time.textContent = r.error ? '' : (r.ms / 1000).toFixed(1) + '초' + (r.calls > 1 ? ` (${r.calls}번)` : '');
+  $('#sum').textContent = sum();
+}
+
+// 하나씩 보낸다: 앞 질문과 같은 앞부분을 다시 계산하지 않아 한도를 아낀다
+$('#run').onclick = async () => {
+  if (qs.every(q => q.r && !q.r.error)) for (const q of qs) { delete q.r; q.cell.textContent = q.time.textContent = ''; }
+  const todo = qs.filter(q => !q.r || q.r.error); stop = false; $('#run').disabled = true; $('#stop').hidden = false;
+  for (const [i, q] of todo.entries()) {
+    if (stop) break;
+    say(`${i + 1}/${todo.length}번째 질문`);
+    try { q.r = await (await fetch('/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: q.id }) })).json(); } catch { q.r = { error: '시험 서버에 연결할 수 없음' }; }
+    show(q);
+    if (/4006/.test(q.r.error)) { say('오늘의 무료 사용량을 다 썼어요. 오전 9시부터 이어서 할 수 있어요.', true); stop = 'limit'; }
+  }
+  const left = qs.filter(q => !q.r || q.r.error).length;
+  if (stop !== 'limit') say(left ? `${left}개가 남았어요. "시험 시작"을 누르면 남은 것만 시험해요.` : '끝났어요.', left);
+  $('#run').disabled = false; $('#stop').hidden = true; $('#copy').hidden = !done().length;
+};
+$('#stop').onclick = () => { stop = true; };
+$('#copy').onclick = async () => {
+  const text = [sum(), ...done().filter(q => !q.r.right).map(q => `✗ ${q.text} → ${q.r.got}`)].join('\n');
+  try { await navigator.clipboard.writeText(text); say('결과를 복사했어요.'); } catch { say('복사하지 못했어요. 표를 직접 옮겨 주세요.', true); }
+};
+</script>
+</html>

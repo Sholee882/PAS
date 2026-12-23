@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "test:receipt": "wrangler dev -c tools/receipt-test/wrangler.jsonc",
+    "test:ask": "wrangler dev -c tools/ask-test/wrangler.jsonc",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "deploy": "wrangler deploy"

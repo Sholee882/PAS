@@ -1,0 +1,10 @@
+{
+  // AI매니저 질문 시험. 내 PC에서만 쓰고 배포하지 않는다. 사용법은 README.md
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "pas-ask-test",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./page" },
+  "ai": { "binding": "AI", "remote": true },
+  "dev": { "port": 8789 }
+}

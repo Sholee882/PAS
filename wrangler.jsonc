@@ -17,6 +17,7 @@
       "migrations_dir": "db/migrations"
     }
   ],
+  "ai": { "binding": "AI", "remote": true },   // AI매니저: Workers AI (무료 10,000뉴런/일)
   "triggers": { "crons": ["23 18 * * *"] },   // 매일 03:23 KST 만료 세션 정리
   "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }]
 }

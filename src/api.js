@@ -15,6 +15,7 @@
 //   · 전표 목록 JSON은 D1(SQLite)이 만들고 Worker는 이어 붙이기만 한다. 무료 플랜의 요청당 CPU 10ms를 넘지 않게 하기 위해서다.
 //   · 금액·거래처·적요는 로그에 남기지 않는다.
 
+import { aiCleanup, handleAi } from './ai.js';
 import { json } from './util.js';
 
 const DAY = 24 * 3600e3;
@@ -878,6 +879,7 @@ export async function handleApi(req, env, s, url) {
       try { body = raw ? JSON.parse(raw) : {}; } catch { throw bad('JSON 형식이 올바르지 않아요.'); }
       if (!body || typeof body !== 'object') throw bad('JSON 형식이 올바르지 않아요.');
     }
+    if (path.startsWith('/api/ai/')) return await handleAi(env, uid, method, path, body);
     const m = path.match(/^\/api\/(entries|accounts|cost-centers|closes)\/([^/]+)$/);
     let key = '';
     if (m) { try { key = decodeURIComponent(m[2]); } catch { throw bad('주소가 올바르지 않아요.'); } }
@@ -910,4 +912,5 @@ export async function handleApi(req, env, s, url) {
 
 export async function apiCleanup(env) {
   await env.DB.prepare(`DELETE FROM deleted_rows WHERE at < ?`).bind(Date.now() - TOMBSTONE_KEEP).run();
+  await aiCleanup(env);
 }

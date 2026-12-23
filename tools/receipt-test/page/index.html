@@ -72,8 +72,7 @@ function truthCell(d, k) {
     const s = el('select', { ariaLabel: '정답 구분', onchange: () => { d.truth.flow = s.value; changed(d); } }, ...Object.entries(FLOW).map(([v, t]) => el('option', { value: v, textContent: t })));
     s.value = d.truth.flow; return s;
   }
-  const i = el('input', { type: k === 'date' ? 'date' : 'text', inputMode: k === 'amount' ? 'numeric' : 'text', value: d.truth[k], ariaLabel: '정답 ' + FIELDS.find(f => f[0] === k)[1],
-    placeholder: { merchant: '스타벅스 역삼점', amount: '6500', method: '신한카드' }[k] ?? '' });
+  const i = el('input', { type: k === 'date' ? 'date' : 'text', inputMode: k === 'amount' ? 'numeric' : 'text', value: d.truth[k], ariaLabel: '정답 ' + FIELDS.find(f => f[0] === k)[1] });
   i.oninput = () => { d.truth[k] = k === 'amount' ? i.value.replace(/[^\d]/g, '') : i.value.trim(); changed(d); };
   return i;
 }

@@ -697,7 +697,7 @@ const SYS=[['1100','현금','A','p'],['1200','보통예금','A','p'],['1300','�
 const SYSM=new Map(SYS.map(([code,name,cls,f=''])=>[code,{code,name,cls,pay:f.includes('p'),party:f.includes('r'),sys:true,closed:false,note:''}]));
 const KIND={exp:['지출','지'],inc:['수입','수'],xfer:['이체','이'],split:['정산','N'],settle:['정산 입금','정'],manual:['직접 전표','전'],open:['기초잔액','기'],val:['평가','평'],rev:['역분개','역']};
 const SIMPLE=['exp','inc','xfer','split','settle'];
-const VERSION='0.1.1';document.getElementById('sver').textContent='PAaS v'+VERSION;
+const VERSION='0.2.0';document.getElementById('sver').textContent='PAaS v'+VERSION;
 const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'자금관리',budget:'예산 및 평가',books:'회계관리',manage:'설정'};
 
 const CCT={P:'책임중심점',C:'비용중심점'};

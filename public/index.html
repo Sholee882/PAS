@@ -36,7 +36,11 @@ h1,h2,h3{margin:0;line-height:1.1}
 .codes{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0;padding:16px;background:var(--soft);border-radius:var(--r-md);font:600 var(--fs-md)/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em;list-style:none}
 main{--ml:clamp(16px,3vw,40px);--mr:var(--ml);padding:0 var(--mr) 120px var(--ml);max-width:1240px;width:100%}
 /* 상단 줄(제목·기간·입력 버튼): 화면 위에 고정. --top은 이 줄의 실제 높이(스크립트가 채움), 휴대폰은 .off로 감춘다 */
-html{scroll-padding-top:var(--top,78px);overscroll-behavior-y:none}/* 끝까지 내렸을 때 화면 전체가 튕기면서 고정된 상단 줄·하단 메뉴까지 밀리지 않게 한다 */
+html{scroll-padding-top:var(--top,78px);overscroll-behavior-y:none}/* 문서 전체가 튕기면 고정된 줄까지 밀리므로 끈다. 휴대폰은 #scr만 스크롤되고 거기서 튕긴다 */
+.ptr{position:fixed;z-index:1;top:calc(var(--top,78px) + 6px);left:50%;width:36px;height:36px;margin-left:-18px;display:grid;place-items:center;border-radius:50%;background:var(--panel);color:var(--ink);opacity:0;pointer-events:none}
+.ptr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ptr.go svg{animation:ptr .8s linear infinite}@keyframes ptr{to{transform:rotate(360deg)}}
+#scr.back,.ptr.back{transition:transform .22s ease-out,opacity .22s ease-out}
 #settle,#books,#manage{scroll-margin-top:100vh}/* 주소의 #이름과 같은 id: 새로고침 때 브라우저가 그 자리로 내려가지 않게 */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;position:sticky;top:0;z-index:31;margin:0 calc(-1*var(--mr)) 10px calc(-1*var(--ml));padding:20px var(--mr) 14px var(--ml)}
 .top::before{content:"";position:absolute;inset:0 -100vw 0 0;z-index:-1;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .15s}
@@ -206,8 +210,10 @@ details.grp .gb{padding:0 0 8px}
 @media(max-width:900px){
  .app{grid-template-columns:minmax(0,1fr)}
  .side{display:none}
- main{--ml:max(16px,env(safe-area-inset-left));--mr:max(16px,env(safe-area-inset-right));padding-bottom:calc(156px + env(safe-area-inset-bottom))}
- .top{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:10px;transition:transform .22s ease-out}
+ main{--ml:max(16px,env(safe-area-inset-left));--mr:max(16px,env(safe-area-inset-right));padding:0;max-width:none}
+ html,body{height:100%;overflow:hidden}.app{min-height:0}
+ #scr{position:fixed;inset:0;overflow:hidden auto;overscroll-behavior-y:contain;scroll-padding-top:var(--top,68px);-webkit-overflow-scrolling:touch;padding:calc(var(--top,68px) + 10px) var(--mr) calc(156px + env(safe-area-inset-bottom)) var(--ml)}
+ .top{position:fixed;left:0;right:0;margin:0;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:10px;transition:transform .22s ease-out}
  .top.off{transform:translateY(-100%)}
  .top:has(:focus-visible){transform:none}
  .top .add{display:none}
@@ -590,6 +596,8 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
    <button class="btn acc add" id="addTop">+ 거래 추가</button>
    <div class="dbar" id="dbar" hidden><button type="button" class="btn ghost" id="ddf">기본 배치로</button><button type="button" class="btn" id="dcx">취소</button><button type="button" class="btn pri" id="dok">완료</button></div>
   </div>
+  <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 3v5h-5"/></svg></div>
+  <div id="scr">
   <div id="banner" role="status"></div>
   <div id="mig"></div>
 
@@ -639,6 +647,7 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
   </section>
 
   <section class="view" id="v-manage" hidden><div class="grid" id="manage"></div></section>
+  </div>
  </main>
 </div>
 
@@ -888,7 +897,10 @@ function tFix(t){const type=TIT[t?.type]?t.type:'num',item=TIT[type].test(t.item
  const z=tSizes(o);if(!z.includes(o.size))o.size=o.size==='w'&&z.includes('b')?'b':o.size==='s'?z[0]:z.includes('h')?'h':z[0];return o}
 const tNorm=a=>Array.isArray(a)?a.filter(t=>t&&typeof t==='object'&&TIT[t.type]?.test(t.item||'')).slice(0,TMAX).map(tFix):null;
 const tSame=(a,b)=>JSON.stringify(a.map(tFix))===JSON.stringify(b.map(tFix));
-const DNR=matchMedia('(max-width:900px)');DNR.addEventListener('change',()=>{if(S.view==='dashboard')render()});
+const DNR=matchMedia('(max-width:900px)');
+// 스크롤되는 곳: 휴대폰은 가운데 내용(#scr), 데스크톱은 문서
+const scr=()=>DNR.matches?$('#scr'):document.scrollingElement,toTop=()=>scr().scrollTo(0,0);
+DNR.addEventListener('change',()=>{if(S.view==='dashboard')render()});
 const clsOf=l=>acct(l.acc)?.cls||'A',lv=l=>(l.dc==='D')===isDn(l.acc)?+l.amt||0:-(+l.amt||0);
 /* 숫자·추이가 고를 수 있는 항목. f = 분개 한 줄이 이 값에 더하는 금액, at = 잔액(처음부터 누적) / 아니면 기간 합계 */
 function tVar(k){const cl=c=>l=>clsOf(l)===c?lv(l):0,pay=c=>l=>clsOf(l)===c&&acct(l.acc)?.pay?lv(l):0,pty=c=>l=>clsOf(l)===c&&acct(l.acc)?.party&&!acct(l.acc).pay?lv(l):0,A=cl('A'),Lb=cl('L'),Rv=cl('R'),X=cl('X');
@@ -1016,10 +1028,10 @@ function rDash(){const el=$('#dash');TVC=new Map();if(DDR)return;
 let DDR=null; // 끌고 있는 타일
 const withId=a=>a.map(t=>({...tFix(t),id:++DE.id}));
 function dStart(){if(S.ro){toast('이 화면에서는 저장할 수 없어요.');return}if(S.base&&!S.setReady){toast('설정을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');return}
- DE={id:0,sel:0,add:false,tab:'rec',tiles:[]};DE.tiles=withId(dTiles());$('.top').classList.remove('off');render();window.scrollTo(0,0)}
+ DE={id:0,sel:0,add:false,tab:'rec',tiles:[]};DE.tiles=withId(dTiles());$('.top').classList.remove('off');render();toTop()}
 function dStop(){DE=null;document.body.removeAttribute('data-dedit');$('#dbar').hidden=true;$('#dpn').hidden=true;$('#dpn').innerHTML='';$('#dash').style.paddingBottom=''}
 async function dDone(){if(busy)return;const t=DE.tiles.map(tFix);if(!tSame(t,dTiles())){busy=true;$('#dok').disabled=true;const ok=await saveCfg({dash:tSame(t,DDEF)?null:t});busy=false;$('#dok').disabled=false;if(!ok)return;toast('대시보드를 저장했어요')}
- dStop();render();window.scrollTo(0,0)}
+ dStop();render();toTop()}
 // 고를 수 있는 항목 목록
 const og=(l,a,v)=>a.length?`<optgroup label="${esc(l)}">${a.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`:'';
 function tOpts(t){const v=t.item,ac=c=>accs(a=>a.cls===c&&(!a.closed||'a'+a.code===v)).map(a=>['a'+a.code,(isKid(a.code,S.coa)?nb2:'')+a.name]),cc=(ty,f=()=>true)=>[...S.cc.values()].filter(c=>c.type===ty&&(!c.closed||'c'+c.code===v)&&f(c)).map(c=>['c'+c.code,(isKid(c.code,S.cc)?nb2:'')+c.name]),N=pjData(),pj=f=>[...N.values()].filter(o=>f(o)||'t'+o.tag===v).map(o=>['t'+o.tag,'#'+o.tag]);
@@ -1054,7 +1066,7 @@ function rPanel(P){const pn=$('#dpn'),t=DE.tiles.find(x=>x.id===DE.sel),fk=docum
  $('#dash').style.paddingBottom=P?pn.offsetHeight+'px':'';
  if(fk)$(`[data-dk="${CSS.escape(fk)}"]`)?.focus({preventScroll:true});
  // 고른 타일이 가려져 있으면 보이는 곳까지 옮긴다
- if(t){const b=$(`.tov[data-dt="${t.id}"]`).getBoundingClientRect(),lo=$('.top').offsetHeight+4,hi=P?innerHeight-pn.offsetHeight-8:innerHeight-16;if(b.top<lo||b.bottom>hi)window.scrollBy(0,b.bottom>hi&&b.height<hi-lo?b.bottom-hi:b.top-lo)}}
+ if(t){const b=$(`.tov[data-dt="${t.id}"]`).getBoundingClientRect(),lo=$('.top').offsetHeight+4,hi=P?innerHeight-pn.offsetHeight-8:innerHeight-16;if(b.top<lo||b.bottom>hi)scr().scrollBy(0,b.bottom>hi&&b.height<hi-lo?b.bottom-hi:b.top-lo)}}
 function dAdd(t){if(DE.tiles.length>=TMAX){toast(`타일은 ${TMAX}개까지 둘 수 있어요.`);return}const o={...tFix(t),id:++DE.id};DE.tiles.push(o);DE.sel=o.id;DE.add=false;render()}
 function dMove(from,to){const a=DE.tiles;a.splice(to,0,a.splice(from,1)[0])}
 // 편집 화면의 클릭. 처리했으면 true
@@ -1068,14 +1080,14 @@ function dClick(t){let b;if(!DE)return false;
  if(b=t.closest('[data-de]')){const a=b.dataset.de;if(a==='shut'){DE.sel=0;DE.add=false}else if(a==='add')DE.add=true;else if(i>=0){if(a==='del'){DE.tiles.splice(i,1);DE.sel=0}if(a==='prev'&&i)dMove(i,i-1);if(a==='next'&&i<DE.tiles.length-1)dMove(i,i+1)}render();return true}
  return false}
 $('#dpn').addEventListener('change',ev=>{if(ev.target.id!=='dsel')return;const i=DE.tiles.findIndex(x=>x.id===DE.sel);DE.tiles[i]={...tFix({...DE.tiles[i],item:ev.target.value}),id:DE.sel};render()});
-$('#dok').onclick=()=>dDone();$('#dcx').onclick=()=>{dStop();render();window.scrollTo(0,0)};$('#ddf').onclick=()=>{DE.tiles=withId(DDEF);DE.sel=0;DE.add=false;render()};
+$('#dok').onclick=()=>dDone();$('#dcx').onclick=()=>{dStop();render();toTop()};$('#ddf').onclick=()=>{DE.tiles=withId(DDEF);DE.sel=0;DE.add=false;render()};
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DE&&!DDR&&$('#ov').hidden&&(DE.sel||DE.add)){DE.sel=0;DE.add=false;render()}});
 // 끌어서 순서 바꾸기(마우스·펜). 터치는 화면 스크롤과 겹치므로 앞으로·뒤로 버튼을 쓴다
 let dSkip=false;
 $('#dash').addEventListener('pointerdown',ev=>{const b=ev.target.closest('.tov');dSkip=false;if(!DE||!b||ev.button||ev.pointerType==='touch')return;
- const card=b.closest('.tl'),x0=ev.clientX,y0=ev.clientY,s0=scrollY;let over=null,mx=x0,my=y0,raf=0;
- const draw=()=>{card.style.transform=`translate(${mx-x0}px,${my-y0+scrollY-s0}px)`;const h=document.elementsFromPoint(mx,my).map(q=>q.closest('#dash .tl')).find(q=>q&&q!==card)||null;if(h!==over){over?.classList.remove('drop');over=h;over?.classList.add('drop')}};
- const auto=()=>{const t=$('.top').offsetHeight,d=my<t+30?-12:my>innerHeight-50?12:0;if(d){scrollBy(0,d);draw()}raf=requestAnimationFrame(auto)};
+ const card=b.closest('.tl'),x0=ev.clientX,y0=ev.clientY,s0=scr().scrollTop;let over=null,mx=x0,my=y0,raf=0;
+ const draw=()=>{card.style.transform=`translate(${mx-x0}px,${my-y0+scr().scrollTop-s0}px)`;const h=document.elementsFromPoint(mx,my).map(q=>q.closest('#dash .tl')).find(q=>q&&q!==card)||null;if(h!==over){over?.classList.remove('drop');over=h;over?.classList.add('drop')}};
+ const auto=()=>{const t=$('.top').offsetHeight,d=my<t+30?-12:my>innerHeight-50?12:0;if(d){scr().scrollBy(0,d);draw()}raf=requestAnimationFrame(auto)};
  const mv=e=>{mx=e.clientX;my=e.clientY;if(!DDR){if(Math.abs(mx-x0)+Math.abs(my-y0)<6)return;DDR=card;card.classList.add('drag');raf=requestAnimationFrame(auto)}draw()};
  const end=ok=>()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',no);cancelAnimationFrame(raf);if(!DDR)return;DDR=null;dSkip=true;setTimeout(()=>dSkip=false,0);
   if(DE&&ok&&over){const ix_=q=>DE.tiles.findIndex(t=>t.id===+q.querySelector('.tov').dataset.dt);dMove(ix_(card),ix_(over))}render()},up=end(true),no=end(false);
@@ -2213,14 +2225,14 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const bvw=t.closest('[data-bview]');if(bvw){S.bview=bvw.dataset.bview;ls.set('bview',S.bview);render();return}
  const bpj=t.closest('[data-bproj]');if(bpj){S.bproj=!S.bproj;ls.set('bproj',S.bproj);render();return}
  const tpr=t.closest('[data-tper]');if(tpr){S.tper=tpr.dataset.tper;render();return}
- const tgo=t.closest('[data-tag]');if(tgo){pjSel(tgo.dataset.tag);S.bud='tag';ls.set('bud','tag');if(!$('#ov').hidden)close();if(S.view!=='budget')location.hash='budget';else{const inD=!!tgo.closest('.pjd');render();if(WIDE.matches){xTop('.pjd');xRe(t)}else if(!inD)window.scrollTo(0,0)}return}
+ const tgo=t.closest('[data-tag]');if(tgo){pjSel(tgo.dataset.tag);S.bud='tag';ls.set('bud','tag');if(!$('#ov').hidden)close();if(S.view!=='budget')location.hash='budget';else{const inD=!!tgo.closest('.pjd');render();if(WIDE.matches){xTop('.pjd');xRe(t)}else if(!inD)toTop()}return}
  const cg=t.closest('[data-ccgo]');if(cg){S.fc=cg.dataset.ccgo;S.ft='all';$$('#ft .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t==='all'));location.hash='entries';return}
  const ccr=t.closest('[data-cc]');if(ccr){const c=S.cc.get(ccr.dataset.cc);if(c)ccForm(c);return}
  const cp_=t.closest('[data-cper]');if(cp_){S.cper=cp_.dataset.cper;render();return}
  const ac=t.closest('[data-acc]');if(ac){const a=acct(ac.dataset.acc);if(a)accForm(a);return}
  const ms=t.closest('[data-mode-set]');if(ms){ls.set('mode',ms.dataset.modeSet);setMode();return}
  const lp=t.closest('[data-lper]');if(lp){S.lper=lp.dataset.lper;rBooks();return}
- const ld=t.closest('[data-led]');if(ld){S.lacc=ld.dataset.led;ls.set('lacc',S.lacc);S.lcc=ld.dataset.lcc||'';ls.set('lcc',S.lcc);if(ld.dataset.lcc||S.view==='budget')S.lper=S.cper;S.book='ledger';ls.set('book','ledger');if(S.view!=='books')location.hash='books';else{rBooks();window.scrollTo(0,0)}return}
+ const ld=t.closest('[data-led]');if(ld){S.lacc=ld.dataset.led;ls.set('lacc',S.lacc);S.lcc=ld.dataset.lcc||'';ls.set('lcc',S.lcc);if(ld.dataset.lcc||S.view==='budget')S.lper=S.cper;S.book='ledger';ls.set('book','ledger');if(S.view!=='books')location.hash='books';else{rBooks();toTop()}return}
  const m=t.closest('[data-m]');if(m){S.m=m.dataset.m;render();return}
  const cp=t.closest('[data-cardpay]');if(cp){const c=cp.dataset.cardpay;txForm(null,{k:'xfer',amt:nbal(c,agg(null,null)[c]),to:c,pay:mainBank()||'1200',memo:aName(c)+' 대금 납부'});return}
  const cs=t.closest('[data-csv]');if(cs){const es=jeList().filter(e=>cs.dataset.csv==='all'||e.date?.slice(0,7)===S.m).sort(jeSort),s=csv(es);const show=()=>{const ta=$('#csv');ta.hidden=false;ta.value=s;ta.select();toast('자동 복사가 막혀 있어요. 아래 내용을 직접 복사해 주세요.')};try{navigator.clipboard.writeText(s).then(()=>toast(`${rawRows(es).length}행을 복사했어요`),show)}catch{show()}return}
@@ -2265,15 +2277,35 @@ $('#fbtn').onclick=()=>{const o=!$('#fx').classList.contains('open');$('#fx').cl
 $('#ft').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;S.ft=b.dataset.t;$$('#ft .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));rTx()};
 function route(){const v=location.hash.slice(1);if(DE)dStop();S.view=VIEWS[v]?v:'dashboard';document.body.dataset.view=S.view;
  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+S.view);$$('[data-v]').forEach(a=>a.dataset.v===S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- $('#title').textContent=VIEWS[S.view];render();window.scrollTo(0,0)}
+ $('#title').textContent=VIEWS[S.view];render();toTop()}
 /* 상단 줄: 데스크톱은 늘 고정. 휴대폰은 내리면 감추고, 조금이라도 올리면 다시 보인다(모양은 CSS .top.off) */
 {const top=$('.top'),root=document.documentElement;let last=0,run=0;
  new ResizeObserver(()=>{if(top.offsetHeight)root.style.setProperty('--top',top.offsetHeight+'px')}).observe(top,{box:'border-box'});
  // 화면 끝에서 튕기는 스크롤(iOS)은 방향 전환으로 치지 않게 범위를 자른다. run = 같은 방향으로 움직인 거리
- const onS=()=>{const y=Math.max(0,Math.min(scrollY,root.scrollHeight-innerHeight)),d=y-last;last=y;top.classList.toggle('stuck',y>4);
+ const onS=()=>{const el=scr(),y=Math.max(0,Math.min(el.scrollTop,el.scrollHeight-el.clientHeight)),d=y-last;last=y;top.classList.toggle('stuck',y>4);
   if(y<=top.offsetHeight){run=0;top.classList.remove('off');return}
   if(!d||!$('#mpk').hidden)return;run=Math.sign(d)===Math.sign(run)?run+d:d;if(run>10)top.classList.add('off');else if(run<-6)top.classList.remove('off')};
- addEventListener('scroll',onS,{passive:true})}
+ addEventListener('scroll',onS,{passive:true});$('#scr').addEventListener('scroll',onS,{passive:true});
+ DNR.addEventListener('change',()=>{const y=last;requestAnimationFrame(()=>{scr().scrollTop=y})});
+ // iOS: 키보드가 닫힌 뒤 화면이 밀린 채 남지 않게 한다
+ document.addEventListener('focusout',()=>{if(DNR.matches)setTimeout(()=>{if(!document.activeElement?.matches('input,select,textarea'))window.scrollTo(0,0)},60)})}
+/* 당겨서 새로고침: 맨 위에서 아래로 당긴다. 브라우저 기본 기능은 문서가 스크롤될 때만 되므로 직접 만든다 */
+{const el=$('#scr'),ic=$('#ptr'),sv=ic.firstElementChild,MIN=64;let y0=0,x0=0,st=0,d=0; // st 0 대기 · 1 손을 댐 · 2 당기는 중 · 3 새로고침 중
+ const put=v=>{d=v;el.style.transform=v?`translateY(${v}px)`:'';ic.style.opacity=Math.min(1,v/MIN);ic.style.transform=v?`translateY(${Math.max(0,(v-48)/2)}px)`:'';sv.style.transform=st===2?`rotate(${v/MIN*270}deg)`:''};
+ const back=v=>{el.classList.add('back');ic.classList.add('back');put(v);setTimeout(()=>{el.classList.remove('back');ic.classList.remove('back')},240)};
+ // 손가락 아래에 따로 스크롤되는 목록이 있고 맨 위가 아니면 그 목록을 움직이게 둔다
+ const inner=t=>{for(;t&&t!==el;t=t.parentElement)if(t.scrollTop>0)return true;return false};
+ el.addEventListener('touchstart',ev=>{if(st===3)return;st=!DE&&ev.touches.length===1&&scr().scrollTop<=0&&$('#ov').hidden&&$('#mpk').hidden&&!inner(ev.target)?1:0;x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
+ el.addEventListener('touchmove',ev=>{if(st!==1&&st!==2)return;const t=ev.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
+  if(st===1){if(!dy&&!dx)return;if(ev.touches.length>1||dy<=dx||!ev.cancelable){st=0;return}st=2;ic.style.left=(r=>r.left+r.width/2+'px')($('main').getBoundingClientRect())}
+  if(ev.cancelable)ev.preventDefault();put(dy>0?Math.round(120*(1-Math.exp(-dy/180))):0)},{passive:false});
+ const end=ok=>async()=>{if(st!==2){if(st===1)st=0;return}if(!ok||d<MIN){st=0;back(0);return}
+  st=3;back(52);ic.classList.add('go');
+  if(R.on&&navigator.onLine){try{sessionStorage.setItem('erp.m',S.m)}catch{}setTimeout(()=>location.reload(),200);return}
+  // 아티팩트는 늘 최신 내용을 받고 있어 화면만 다시 그린다
+  await new Promise(z=>setTimeout(z,600));if(R.on)toast('인터넷에 연결되어 있지 않아요.');else render();ic.classList.remove('go');st=0;back(0)};
+ el.addEventListener('touchend',end(true));el.addEventListener('touchcancel',end(false))}
+try{const m=sessionStorage.getItem('erp.m');sessionStorage.removeItem('erp.m');if(/^\d{4}-\d{2}$/.test(m))S.m=m}catch{} // 당겨서 새로고침하기 전에 보던 달
 addEventListener('hashchange',route);route();
 
 /* ---------- 이전 버전 기록 변환 ---------- */

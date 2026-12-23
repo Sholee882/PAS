@@ -2,8 +2,8 @@
 //
 // 앱 화면이 쓰는 형태 그대로 주고받는다.
 //   전표   {id, date, no, kind, memo, lines:[{acc, dc, amt, party, desc, cc}], f, ts, rev, tags:[프로젝트 태그]}
-//   계정   {code, name, cls, pay, party, closed, note, dcc, sys}
-//   센터   {code, name, type, closed, note, sys}
+//   계정   {code, name, cls, pay, party, closed, closedOn, created, note, dcc, sys}
+//   센터   {code, name, type, closed, closedOn, created, note, sys}
 //   마감   {period, lines, entries, d, c, at}
 //   설정   {budgets: {계정코드: 월 금액}, ccBudgets: {관리센터코드: 금액}, ccPer: {관리센터코드: 'y'},
 //           tagBudgets: {태그: 총액}, tagPlans: {태그: [시작일, 종료일]}, ccAssign: {비용중심점: 책임중심점 | '-'}}
@@ -100,33 +100,36 @@ const INSERT_LINES = `INSERT INTO journal_lines
          NULLIF(json_extract(l.value, '$.cc'), ''), json_extract(l.value, '$.party'), json_extract(l.value, '$.desc')
   FROM json_each(?2) e, json_each(e.value, '$.lines') l`;
 
-// ?1 user_id, ?2 now, ?3 [계정] JSON (DB 열 이름). 기존 계정의 분류(cls)와 시스템 여부는 바꾸지 않는다.
+// ?1 user_id, ?2 now, ?3 [계정] JSON (DB 열 이름). 기존 계정의 분류(cls)·생성일·고정 여부는 바꾸지 않는다.
 const UPSERT_ACCOUNTS = `INSERT INTO accounts
-  (user_id, code, name, cls, is_pay, is_party, default_cc, closed, note, icon, updated_at)
+  (user_id, code, name, cls, is_pay, is_party, default_cc, closed, closed_on, created_on, is_system, note, icon, updated_at)
   SELECT ?1, json_extract(value, '$.code'), json_extract(value, '$.name'), json_extract(value, '$.cls'),
          json_extract(value, '$.is_pay'), json_extract(value, '$.is_party'), json_extract(value, '$.default_cc'),
-         json_extract(value, '$.closed'), json_extract(value, '$.note'), json_extract(value, '$.icon'), ?2
+         json_extract(value, '$.closed'), json_extract(value, '$.closed_on'), json_extract(value, '$.created_on'),
+         json_extract(value, '$.is_system'), json_extract(value, '$.note'), json_extract(value, '$.icon'), ?2
   FROM json_each(?3) WHERE true
   ON CONFLICT (user_id, code) DO UPDATE SET
     name = excluded.name, is_pay = excluded.is_pay, is_party = excluded.is_party, default_cc = excluded.default_cc,
-    closed = excluded.closed, note = excluded.note, icon = excluded.icon, updated_at = excluded.updated_at`;
+    closed = excluded.closed, closed_on = excluded.closed_on, note = excluded.note, icon = excluded.icon, updated_at = excluded.updated_at`;
 
-const UPSERT_CCS = `INSERT INTO cost_centers (user_id, code, name, type, closed, note, updated_at)
+const UPSERT_CCS = `INSERT INTO cost_centers (user_id, code, name, type, closed, closed_on, created_on, note, updated_at)
   SELECT ?1, json_extract(value, '$.code'), json_extract(value, '$.name'), json_extract(value, '$.type'),
-         json_extract(value, '$.closed'), json_extract(value, '$.note'), ?2
+         json_extract(value, '$.closed'), json_extract(value, '$.closed_on'), json_extract(value, '$.created_on'),
+         json_extract(value, '$.note'), ?2
   FROM json_each(?3) WHERE true
   ON CONFLICT (user_id, code) DO UPDATE SET
-    name = excluded.name, closed = excluded.closed, note = excluded.note, updated_at = excluded.updated_at`;
+    name = excluded.name, closed = excluded.closed, closed_on = excluded.closed_on, note = excluded.note, updated_at = excluded.updated_at`;
 
-const ACCOUNT_COLS = `code, name, cls, is_pay, is_party, default_cc, is_system, closed, note, icon`;
-const CC_COLS = `code, name, type, is_system, closed, note`;
+const ACCOUNT_COLS = `code, name, cls, is_pay, is_party, default_cc, is_system, closed_on, created_on, note, icon`;
+const CC_COLS = `code, name, type, is_system, closed_on, created_on, note`;
 const CLOSE_COLS = `period, line_count, entry_count, debit_total, credit_total, closed_at`;
 
+const span = (r) => ({ closed: !!r.closed_on, closedOn: r.closed_on || '', created: r.created_on || '' });
 const accountOut = (r) => ({
-  code: r.code, name: r.name, cls: r.cls, pay: !!r.is_pay, party: !!r.is_party, closed: !!r.closed, note: r.note,
+  code: r.code, name: r.name, cls: r.cls, pay: !!r.is_pay, party: !!r.is_party, ...span(r), note: r.note,
   sys: !!r.is_system, icon: r.icon || '', ...(r.cls === 'R' || r.cls === 'X' ? { dcc: r.default_cc || '' } : {}),
 });
-const ccOut = (r) => ({ code: r.code, name: r.name, type: r.type, closed: !!r.closed, note: r.note, sys: !!r.is_system });
+const ccOut = (r) => ({ code: r.code, name: r.name, type: r.type, ...span(r), note: r.note, sys: !!r.is_system });
 const closeOut = (r) => ({
   period: r.period, lines: r.line_count, entries: r.entry_count, d: r.debit_total, c: r.credit_total, at: r.closed_at,
 });
@@ -237,6 +240,20 @@ function normTags(v) {
 }
 const entryOut = (e) => ({ ...e, f: e.f == null ? null : JSON.parse(e.f) });
 
+// 앱이 직접 쓰는 고정 계정: 현금(기본 결제수단)·미수금(정산)·기초순자산(기초잔액의 상대 계정)
+const CASH = '1100', RECV = '1500', FIXED = new Set([CASH, RECV, '3100']);
+// 세계 어느 시간대에서든 이미 시작된 날까지 (UTC+14 기준)
+const latestDay = () => new Date(Date.now() + 14 * 3600e3).toISOString().slice(0, 10);
+const todayKr = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+// 생성일과 사용 중지일. 날짜 없이 closed만 온 것(예전 화면·백업)은 오늘 중지한 것으로 본다
+function normSpan(b) {
+  const closed_on = b.closedOn ? String(b.closedOn) : b.closed ? todayKr() : null;
+  if (closed_on && (!validDate(closed_on) || closed_on > latestDay())) throw bad('사용 중지일은 오늘까지의 날짜로 골라 주세요.');
+  const created_on = b.created ? String(b.created) : todayKr();
+  if (!validDate(created_on)) throw bad('생성일이 올바르지 않아요.');
+  return { closed: bool(closed_on), closed_on, created_on };
+}
+
 function normAccount(b, code, prevCls) {
   if (!CODE.test(String(code || ''))) throw bad('계정코드는 네 자리 숫자로 적어 주세요.');
   const cls = prevCls || String(b.cls || '');
@@ -251,8 +268,8 @@ function normAccount(b, code, prevCls) {
   const icon = b.icon == null ? '' : String(b.icon);
   if (!/^[a-z0-9-]{0,24}$/.test(icon)) throw bad('아이콘 이름이 올바르지 않아요.');
   return {
-    code, name, cls, is_pay: bool(bl && b.pay), is_party: bool(bl && b.party), default_cc: dcc || null,
-    closed: bool(b.closed), note: text(b.note, 80, '메모'), icon,
+    code, name, cls, is_pay: bool(bl && (b.pay || code === CASH)), is_party: bool(bl && (b.party || code === RECV)), default_cc: dcc || null,
+    is_system: bool(FIXED.has(code)), ...normSpan(b), note: text(b.note, 80, '메모'), icon,
   };
 }
 
@@ -264,7 +281,7 @@ function normCc(b, code, prevType) {
   if (!prevType && code[0] !== FIRST[type]) throw bad(`${type === 'P' ? '책임중심점' : '비용중심점'} 코드는 ${FIRST[type]}로 시작해요.`);
   const name = text(b.name, 30, '센터명').trim();
   if (!name) throw bad('센터명을 적어 주세요.');
-  return { code, name, type, closed: bool(b.closed), note: text(b.note, 80, '메모') };
+  return { code, name, type, ...normSpan(b), note: text(b.note, 80, '메모') };
 }
 
 // 새로 만드는 세부 코드(XYZZ)의 상위(XY00)가 있는지 확인한다. extra = 같은 요청으로 함께 만드는 코드
@@ -288,6 +305,42 @@ async function checkRefs(env, uid, entries) {
   ]);
   if (a.results.length) throw bad(`없는 계정코드예요: ${a.results.map((r) => r.code).slice(0, 5).join(', ')}`);
   if (c.results.length) throw bad(`없는 관리센터 코드예요: ${c.results.map((r) => r.code).slice(0, 5).join(', ')}`);
+}
+
+// 사용 중지일보다 뒤 날짜의 전표에는 쓸 수 없다 (중지일 당일까지는 된다. 역분개는 부르지 않는다)
+async function checkOpen(env, uid, e) {
+  const q = (table) => env.DB.prepare(
+    `SELECT name, closed_on FROM ${table} WHERE user_id = ?1 AND closed_on < ?2 AND code IN (SELECT value FROM json_each(?3)) LIMIT 1`);
+  const [a, c] = await env.DB.batch([
+    q('accounts').bind(uid, e.date, JSON.stringify(e.lines.map((l) => l.acc))),
+    q('cost_centers').bind(uid, e.date, JSON.stringify(e.lines.map((l) => l.cc).filter(Boolean))),
+  ]);
+  const x = a.results[0] || c.results[0];
+  if (x) throw bad(`${x.name}은(는) ${x.closed_on}에 사용 중지됐어요. 날짜를 확인하거나 다른 항목을 골라 주세요.`);
+}
+
+// 사용 중지·다시 사용을 할 수 있는지 확인한다. prev = 저장된 행(없으면 새 항목), x = 저장할 행
+async function checkSpan(env, uid, table, prev, x) {
+  const acc = table === 'accounts', what = acc ? '계정' : '센터', kids = acc ? '세부계정' : '세부 센터', up = parentOf(x.code);
+  if (!x.closed_on) {
+    if (!up || (prev && !prev.closed_on)) return;
+    const p = await env.DB.prepare(`SELECT closed_on FROM ${table} WHERE user_id = ? AND code = ?`).bind(uid, up).first();
+    if (p?.closed_on) throw conflict(`상위 ${what} ${up}이(가) 사용 중지 상태예요. 상위부터 다시 사용해 주세요.`);
+    return;
+  }
+  if (acc && FIXED.has(x.code)) throw conflict('현금·미수금·기초순자산은 사용 중지할 수 없어요.');
+  if (prev && prev.closed_on === x.closed_on) return;
+  const [kidR, lastR, balR] = await env.DB.batch([
+    env.DB.prepare(`SELECT 1 AS x FROM ${table} WHERE user_id = ? AND code GLOB ? AND code <> ? AND closed_on IS NULL LIMIT 1`).bind(uid, kidsGlob(x.code), x.code),
+    env.DB.prepare(`SELECT MAX(l.entry_date) AS d FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id
+                    WHERE l.user_id = ?1 AND l.${acc ? 'account' : 'cc'} = ?2 AND e.kind <> 'rev'`).bind(uid, x.code),
+    env.DB.prepare(`SELECT COALESCE(SUM(CASE dc WHEN 'D' THEN amount ELSE -amount END), 0) AS v FROM journal_lines WHERE user_id = ? AND account = ?`)
+      .bind(uid, acc && 'ALQ'.includes(x.cls) ? x.code : ''),
+  ]);
+  if (x.code.slice(2) === '00' && kidR.results.length) throw conflict(`사용 중인 ${kids}이(가) 있어요. ${kids}부터 사용 중지해 주세요.`);
+  if (balR.results[0].v) throw conflict('잔액이 남아 있어요. 잔액을 0원으로 만든 뒤 사용 중지해 주세요.');
+  const d = lastR.results[0].d;
+  if (d && d > x.closed_on) throw conflict(`${d}에 쓴 전표가 있어요. 사용 중지일을 그날이나 그 뒤로 골라 주세요.`);
 }
 
 async function nextNo(env, uid, date, taken) {
@@ -382,6 +435,7 @@ async function putEntry(env, uid, id, body) {
     if (e.date < o.entry_date) throw bad('역분개 날짜는 원전표 날짜보다 빠를 수 없어요.');
   }
   await checkRefs(env, uid, [e]);
+  if (e.kind !== 'rev') await checkOpen(env, uid, e);
   if (!e.no || dupR.results.length) e.no = await nextNo(env, uid, e.date);
   if (prev) e.ts = prev.created_at;
 
@@ -436,9 +490,11 @@ async function deleteEntry(env, uid, id) {
 /* ---------------- 계정·관리센터·설정 ---------------- */
 
 async function putAccount(env, uid, code, body) {
-  const prev = await env.DB.prepare(`SELECT cls FROM accounts WHERE user_id = ? AND code = ?`).bind(uid, code).first();
+  const prev = await env.DB.prepare(`SELECT cls, closed_on, created_on FROM accounts WHERE user_id = ? AND code = ?`).bind(uid, code).first();
   const a = normAccount(body || {}, code, prev?.cls);
   if (!prev) await checkParents(env, uid, 'accounts', [code]);
+  await checkSpan(env, uid, 'accounts', prev, a);
+  if (prev?.created_on) a.created_on = prev.created_on;
   const t = Date.now();
   await env.DB.batch([
     env.DB.prepare(UPSERT_ACCOUNTS).bind(uid, t, JSON.stringify([a])),
@@ -451,14 +507,14 @@ async function putAccount(env, uid, code, body) {
 
 async function deleteAccount(env, uid, code) {
   const [aR, useR, kidR] = await env.DB.batch([
-    env.DB.prepare(`SELECT is_system FROM accounts WHERE user_id = ? AND code = ?`).bind(uid, code),
+    env.DB.prepare(`SELECT code FROM accounts WHERE user_id = ? AND code = ?`).bind(uid, code),
     env.DB.prepare(`SELECT 1 AS x FROM journal_lines WHERE user_id = ? AND account = ? LIMIT 1`).bind(uid, code),
     env.DB.prepare(`SELECT 1 AS x FROM accounts WHERE user_id = ? AND code GLOB ? AND code <> ? LIMIT 1`).bind(uid, kidsGlob(code), code),
   ]);
   const a = aR.results[0];
   if (a && code.slice(2) === '00' && kidR.results.length) throw conflict('세부계정이 있는 계정은 삭제할 수 없어요.');
   if (!a) return json({ ok: true, deleted: false });
-  if (a.is_system) throw conflict('기본 계정은 삭제할 수 없어요. 사용 중지를 켜 주세요.');
+  if (FIXED.has(code)) throw conflict('현금·미수금·기초순자산은 삭제할 수 없어요.');
   if (useR.results.length) throw conflict('전표에 쓰인 계정은 삭제할 수 없어요. 사용 중지를 켜 주세요.');
   const t = Date.now();
   try {
@@ -473,9 +529,11 @@ async function deleteAccount(env, uid, code) {
 }
 
 async function putCc(env, uid, code, body) {
-  const prev = await env.DB.prepare(`SELECT type FROM cost_centers WHERE user_id = ? AND code = ?`).bind(uid, code).first();
+  const prev = await env.DB.prepare(`SELECT type, closed_on, created_on FROM cost_centers WHERE user_id = ? AND code = ?`).bind(uid, code).first();
   const c = normCc(body || {}, code, prev?.type);
   if (!prev) await checkParents(env, uid, 'cost_centers', [code]);
+  await checkSpan(env, uid, 'cost_centers', prev, c);
+  if (prev?.created_on) c.created_on = prev.created_on;
   const t = Date.now();
   await env.DB.batch([
     env.DB.prepare(UPSERT_CCS).bind(uid, t, JSON.stringify([c])),
@@ -488,14 +546,13 @@ async function putCc(env, uid, code, body) {
 
 async function deleteCc(env, uid, code) {
   const [cR, useR, kidR] = await env.DB.batch([
-    env.DB.prepare(`SELECT is_system FROM cost_centers WHERE user_id = ? AND code = ?`).bind(uid, code),
+    env.DB.prepare(`SELECT code FROM cost_centers WHERE user_id = ? AND code = ?`).bind(uid, code),
     env.DB.prepare(`SELECT 1 AS x FROM journal_lines WHERE user_id = ? AND cc = ? LIMIT 1`).bind(uid, code),
     env.DB.prepare(`SELECT 1 AS x FROM cost_centers WHERE user_id = ? AND code GLOB ? AND code <> ? LIMIT 1`).bind(uid, kidsGlob(code), code),
   ]);
   const c = cR.results[0];
   if (c && code.slice(2) === '00' && kidR.results.length) throw conflict('세부 센터가 있는 센터는 삭제할 수 없어요.');
   if (!c) return json({ ok: true, deleted: false });
-  if (c.is_system) throw conflict('기본 관리센터는 삭제할 수 없어요. 사용 중지를 켜 주세요.');
   if (useR.results.length) throw conflict('전표에 쓰인 센터는 삭제할 수 없어요. 사용 중지를 켜 주세요.');
   const t = Date.now();
   await env.DB.batch([
@@ -742,6 +799,7 @@ async function importData(env, uid, body) {
     ]);
     const cls = new Map(pa.results.map((r) => [r.code, r.cls])), typ = new Map(pc.results.map((r) => [r.code, r.type]));
     const A = coa.map((a) => normAccount(a || {}, str(a && a.code), cls.get(str(a && a.code))));
+    for (const a of A) if (FIXED.has(a.code)) { a.closed = 0; a.closed_on = null; }
     const C = cc.map((c) => normCc(c || {}, str(c && c.code), typ.get(str(c && c.code))));
     await checkParents(env, uid, 'accounts', A.filter((a) => !cls.has(a.code)).map((a) => a.code), new Set(A.map((a) => a.code)));
     await checkParents(env, uid, 'cost_centers', C.filter((c) => !typ.has(c.code)).map((c) => c.code), new Set(C.map((c) => c.code)));

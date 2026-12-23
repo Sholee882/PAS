@@ -1840,11 +1840,11 @@ const aiAuto=cs=>{const l=cs.filter(c=>!c.asked&&!c.one&&(c.st==='ready'||c.st==
 function aiCur(){for(const cs of aiBatches().reverse()){const au=aiAuto(cs),c=cs.find(x=>aiOpen(x)&&!au.includes(x))||cs.find(aiOpen);if(c)return c}return null}
 // 다음에 그릴 때 이 대화가 보이게 스크롤한다
 const aiTo=c=>{AI.stick=true;AI.on=c?.id||''};
-async function aiSave(c){if(c.st==='read'||S.ro)return;const{wait,...d}=JSON.parse(JSON.stringify(c));
+async function aiSave(c){if(c.st==='read'||S.ro)return;const{wait,busy,...d}=JSON.parse(JSON.stringify(c));
  try{if(S.base)await S.base.collection('chat').doc(c.id).set(d);else if(R.on)await api('/api/ai/cases/'+enc(c.id),'PUT',d)}catch(e){if(e?.code!=='auth')toast('대화를 저장하지 못했어요. 이 화면에서는 계속할 수 있어요.')}}
-// 저장된 대화를 받아 합친다. 이 화면에서 진행 중인 것은 건드리지 않는다
-function aiTake(list){const old=Date.now()-AI_KEEP;for(const d of list){if(!d?.id||!d.f||!Array.isArray(d.log))continue;if(d.at<old){if(S.base)S.base.collection('chat').doc(d.id).delete().catch(()=>{});continue}
-  const c=AI.m.get(d.id);if(!c)AI.m.set(d.id,d);else if(!c.wait&&c.st!=='read'){for(const k in c)if(!(k in d))delete c[k];Object.assign(c,d)}}
+// 저장된 대화를 받아 합친다. 아티팩트가 주는 값은 읽기 전용이라 사본을 쓰고, 이 화면에서 진행 중인 것은 건드리지 않는다
+function aiTake(list){const old=Date.now()-AI_KEEP;for(const x of list){if(!x?.id||!x.f||!Array.isArray(x.log))continue;const{busy,...d}=structuredClone(x);if(d.at<old){if(S.base)S.base.collection('chat').doc(d.id).delete().catch(()=>{});continue}
+  const c=AI.m.get(d.id);if(!c)AI.m.set(d.id,d);else if(!c.wait&&!c.busy&&c.st!=='read'){for(const k in c)if(!(k in d))delete c[k];Object.assign(c,d)}}
  if(S.view==='ai')rAi()}
 async function aiLoad(){if(!R.on)return;try{await R.ready;const d=await api('/api/ai/state');AI.alias=d.alias;aiTake(d.cases)}catch(e){if(e?.code!=='auth')toast(e.msg||'지난 대화를 불러오지 못했어요.')}}
 

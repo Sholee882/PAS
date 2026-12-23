@@ -550,6 +550,10 @@ body[data-view=ai] main{padding-bottom:24px}body[data-view=ai] :is(#month,.fab){
 .aif label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}.aif label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 .aif>input{flex:1;min-width:0;height:var(--h);border:1px solid var(--line);border-radius:22px;padding:0 16px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .aix{background:var(--panel);border-radius:var(--r-lg);padding:var(--pad);overflow:auto}.aix h2{margin-bottom:12px}.aix .f{gap:12px}.aix .none{color:var(--mute)}.aix :is(input,select).need{border-style:dashed;border-color:var(--mute)}
+.aiv{flex:none;display:flex;gap:12px;overflow:auto hidden;padding:12px 14px 4px;background:var(--panel);border-top:1px solid var(--line);scrollbar-width:thin}.aiv[hidden]{display:none}.aiv:not([hidden])+.aif{border-top:0}
+.aiv>span{flex:none;position:relative;width:72px;height:72px}.aiv .th{display:block;width:100%;height:100%;padding:0;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--soft);cursor:pointer}.aiv img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.aiv .off{position:absolute;top:-6px;right:-6px;width:24px;height:24px;padding:0;border:2px solid var(--panel);border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;cursor:pointer}.aiv .off::before{content:"";position:absolute;inset:-6px}.aiv .off svg{width:12px;height:12px}
+.aibig{display:block;max-width:100%;max-height:60vh;margin:12px auto 16px;border:1px solid var(--line);border-radius:var(--r-md)}
 .aic.drop{outline:3px dashed var(--ink);outline-offset:-6px}.btn[hidden]{display:none}
 @media(max-width:1100px){.aiw{grid-template-columns:minmax(0,1fr)}.aix{display:none}}
 @media(max-width:900px){
@@ -656,6 +660,7 @@ body[data-view=ai] main{padding-bottom:24px}body[data-view=ai] :is(#month,.fab){
 
   <section class="view" id="v-ai" hidden><div class="aiw">
    <div class="aic" id="aiChat"><div class="ail" id="aiLog" tabindex="0" role="region" aria-label="대화"></div>
+    <div class="aiv" id="aiTray" role="group" aria-label="보낼 사진" hidden></div>
     <form class="aif" id="aiForm"><label aria-label="사진 추가" title="사진 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="aiFile" accept="image/*" multiple aria-label="사진 추가"></label><input id="aiIn" aria-label="메시지" placeholder="메시지 입력" maxlength="500" autocomplete="off" enterkeyhint="send"><button aria-label="보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>
    <aside class="aix" id="aiX" aria-label="전표 초안"></aside><div class="vh" id="aiLive" aria-live="polite"></div></div></section>
 
@@ -1995,10 +2000,21 @@ async function aiRun(c){let u=AI.pic.get(c.id);c.st='read';c.log=c.log.filter(l=
   if(!aiMerge(c,rs.map(x=>x.r))){c.st='err';c.bad=true;aiSay(c,'글자가 흐려서 읽지 못했어요. 더 가까이, 밝은 곳에서 찍어 주세요.')}
   else{c.bad=false;c.r={vendor:c.f.vendor||c.alt.vendor?.join(' / ')||'',amt:c.f.amt?won(c.f.amt):(c.alt.amt||[]).map(won).join(' / '),date:c.f.date||c.alt.date?.join(' / ')||'',pay:(c.raw.pays||[]).join(' / '),w:[!c.f.vendor&&'vendor',!c.f.amt&&'amt',!c.f.date&&'date'].filter(Boolean)}}}
  catch(e){if(e?.code==='auth')return;c.st='err';c.bad=false;aiSay(c,aiErrT(e))}}
-async function aiAdd(files){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));if(!files.length)return;if(S.ro){toast('이 화면에서는 저장할 수 없어요.');return}
- if(files.length>10){toast('사진은 한 번에 10장까지 올릴 수 있어요.');files=files.slice(0,10)}
- const b=uid(),cs=files.map(()=>aiNew('photo',b));aiTo(cs[0]);rAi();let i=0;
- const run=async()=>{while(i<cs.length){const k=i++,c=cs[k];try{AI.pic.set(c.id,await aiShrink(files[k]))}catch{c.st='err';c.bad=true;aiSay(c,'이 사진은 열 수 없어요. 다른 사진을 올려 주세요.');rAi();continue}rAi();await aiRun(c);if(S.view==='ai')rAi()}};
+// 고른 사진을 입력칸 위에 모아 보여 준다. 보내기를 눌러야 AI가 읽는다. x: {id, p 줄인 사진(약속), u 줄인 사진}
+const aiTr=[];let aiTq=Promise.resolve();
+function aiPick(files){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));if(!files.length)return;if(S.ro){toast('이 화면에서는 저장할 수 없어요.');return}
+ if(aiTr.length+files.length>10){toast('사진은 한 번에 10장까지 올릴 수 있어요.');files=files.slice(0,10-aiTr.length)}
+ for(const f of files){const x={id:uid(),u:''};x.p=aiTq=aiTq.then(()=>aiShrink(f)).then(u=>x.u=u,()=>'').then(u=>{const i=aiTr.indexOf(x);if(i<0)return u;if(!u){aiTr.splice(i,1);toast('이 사진은 열 수 없어요. 다른 사진을 올려 주세요.')}rTray();return u});aiTr.push(x)}
+ rTray();if(matchMedia('(pointer:fine)').matches)$('#aiIn').focus()}
+function rTray(){const w=$('#aiTray'),l=$('#aiLog'),end=l.scrollHeight-l.scrollTop-l.clientHeight<60,n=aiTr.length,i=$('#aiIn');w.hidden=!n;
+ w.innerHTML=aiTr.map((x,k)=>`<span><button type="button" class="th" data-tv="${x.id}" aria-label="사진 ${k+1} 크게 보기">${x.u?`<img src="${x.u}" alt="">`:''}</button><button type="button" class="off" data-tr="${x.id}" aria-label="사진 ${k+1} 빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`).join('');
+ i.placeholder=n?'적요 (선택)':'메시지 입력';i.setAttribute('aria-label',n?'적요':'메시지');i.maxLength=n?80:500;if(end)l.scrollTop=l.scrollHeight}
+function aiDrop(id){const i=aiTr.findIndex(x=>x.id===id);if(i<0)return;aiTr.splice(i,1);rTray();($$('#aiTray .off')[Math.min(i,aiTr.length-1)]||$('#aiIn')).focus()}
+$('#aiTray').addEventListener('click',ev=>{const b=ev.target.closest('button'),x=b&&aiTr.find(x=>x.id===(b.dataset.tv||b.dataset.tr));if(!x)return;if(b.dataset.tr){aiDrop(x.id);return}if(!x.u)return;
+ open(`<h2>사진 확인</h2><img class="aibig" src="${x.u}" alt="보낼 사진"><div class="acts"><button type="button" class="btn" id="tvR">빼기</button><button type="button" class="btn pri" id="tvC" autofocus>닫기</button></div>`);$('#tvR').onclick=()=>{close();aiDrop(x.id)};$('#tvC').onclick=close});
+// 함께 적은 글은 사진마다 적요로 넣는다
+async function aiAdd(ps,memo){const b=uid(),cs=ps.map(()=>aiNew('photo',b));if(memo){cs[0].cap=memo;for(const c of cs)c.f.memo=memo}aiTo(cs[0]);rAi();let i=0;
+ const run=async()=>{while(i<cs.length){const k=i++,c=cs[k];const u=await ps[k].p;if(u)AI.pic.set(c.id,u);else{c.st='err';c.bad=true;aiSay(c,'이 사진은 열 수 없어요. 다른 사진을 올려 주세요.');rAi();continue}rAi();await aiRun(c);if(S.view==='ai')rAi()}};
  await Promise.all([run(),run()]);
  await Promise.all(cs.map(c=>c.st==='read'?aiGo(c):aiSave(c)));rAi()}
 async function aiRetry(c){if(!AI.pic.has(c.id)){$('#aiFile').click();return}c.st='read';aiTo(c);rAi();await aiRun(c);if(c.st==='read')await aiGo(c);else{rAi();aiSave(c)}}
@@ -2115,7 +2131,7 @@ function aiCase(c){const r=c.r,f=c.f;let h='';
  if(c.st==='saved'){const e=S.je.get(c.je);h+=`<div class="ak"><h3><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>${e?'저장했어요':'저장 후 삭제한 전표'}</span></h3><p>${e?`전표 ${esc(e.no)} · `:''}${esc(f.vendor||f.memo)} ${n0(f.amt)}원 · ${esc(aiSum(f))}</p>${e?`<div class="acts">${aiBtn('undo',c,'되돌리기')}${aiBtn('view',c,'전표 보기')}</div>`:''}</div>`}
  return h}
 function aiBatch(cs){let h='';const ph=cs.filter(c=>c.src==='photo');
- if(ph.length){const ps=ph.map(c=>AI.pic.get(c.id)).filter(Boolean);h+=`<div class="am"><time>${aiT(cs[0].at)}</time><span class="aip${ps.length>1?' m':''}" style="--c:${Math.min(ps.length||1,ps.length>4?3:2)}">${ps.map(u=>`<img src="${u}" alt="올린 사진">`).join('')||`<em>사진 ${ph.length}장 · 저장하지 않음</em>`}</span></div>`}
+ if(ph.length){const ps=ph.map(c=>AI.pic.get(c.id)).filter(Boolean);h+=`<div class="am"><time>${aiT(cs[0].at)}</time><span class="aip${ps.length>1?' m':''}" style="--c:${Math.min(ps.length||1,ps.length>4?3:2)}">${ps.map(u=>`<img src="${u}" alt="올린 사진">`).join('')||`<em>사진 ${ph.length}장 · 저장하지 않음</em>`}</span></div>`;const cap=ph.find(c=>c.cap)?.cap;if(cap)h+=aiMe(cap)}
  const rd=cs.filter(c=>c.st==='read').length;if(rd)return h+aiDots(cs.length>1?`사진을 읽고 있어요 ${cs.length-rd}/${cs.length}`:'사진을 읽고 있어요');
  let rest=cs;const tx=!ph.length,got=tx?`거래 ${cs.length}건을 적었어요.`:`${cs.length}장을 읽었어요.`;
  if(cs.length>1){const au=aiAuto(cs);
@@ -2163,17 +2179,19 @@ $('#v-ai').addEventListener('click',ev=>{const w=ev.target.closest('[data-at]'),
  const td=today();S.m=(t.to&&t.to<td?t.to:t.from>td?t.from:td).slice(0,7);S.lper=S.cper=aiYr(t.from||'',t.to||'')?'y':'m'},true);
 $('#aiLog').addEventListener('scroll',ev=>{const l=ev.target;if(!AI.more||l.scrollTop>300)return;const h=l.scrollHeight-l.scrollTop;AI.max+=30;rAi();l.scrollTop=l.scrollHeight-h});
 $('#v-ai').addEventListener('change',async ev=>{const t=ev.target;
- if(t.id==='aiFile'){const l=[...t.files];t.value='';aiAdd(l);return}
+ if(t.id==='aiFile'){const l=[...t.files];t.value='';aiPick(l);return}
  if(t.dataset.aic){t.checked?AI.skip.delete(t.dataset.aic):AI.skip.add(t.dataset.aic);rAi();return}
  if(t.dataset.aip){const c=AI.m.get(t.dataset.aip),v=t.value;if(!c?.q||(!v&&c.q.k!=='cc'))return;aiAnswer(c,v,c.q.k==='date'?aiDay(v):c.q.k==='cc'?ccName(v):aName(v));return}
  if(t.dataset.axk){const c=AI.m.get($('#aiX').dataset.id);if(!c||c.wait)return;const k=t.dataset.axk,v=k==='amt'?parseAmt(t.value):t.value.trim(),q=c.q;AI.xok=true;aiPatch(c,{[k]:v});
   // 칸을 비우면 다시 묻고, 지금 질문과 관계없는 칸이면 질문을 되풀이하지 않는다
   if(q&&(k!==q.k&&!(q.k==='near'&&k==='vendor')&&v!=='')){rAi();AI.xok=true;rAiX();aiSave(c);return}await aiGo(c);AI.xok=true;rAiX()}});
-$('#aiForm').addEventListener('submit',async ev=>{ev.preventDefault();const i=$('#aiIn'),t=i.value.trim().slice(0,500);if(!t||S.ro)return;i.value='';if(!await aiSend(t))i.value=t});
+$('#aiForm').addEventListener('submit',async ev=>{ev.preventDefault();const i=$('#aiIn'),t=i.value.trim().slice(0,500);if(S.ro)return;
+ if(aiTr.length){const ps=aiTr.splice(0);i.value='';rTray();aiAdd(ps,t.slice(0,80));return}
+ if(!t)return;i.value='';if(!await aiSend(t))i.value=t});
 {const w=$('#aiChat'),img=d=>[...(d?.files||[])].filter(f=>/^image\//.test(f.type));
- document.addEventListener('paste',ev=>{if(S.view!=='ai'||!$('#ov').hidden)return;const l=img(ev.clipboardData);if(l.length){ev.preventDefault();aiAdd(l)}});
+ document.addEventListener('paste',ev=>{if(S.view!=='ai'||!$('#ov').hidden)return;const l=img(ev.clipboardData);if(l.length){ev.preventDefault();aiPick(l)}});
  w.addEventListener('dragover',ev=>{if([...ev.dataTransfer.types].includes('Files')){ev.preventDefault();w.classList.add('drop')}});w.addEventListener('dragleave',ev=>{if(!w.contains(ev.relatedTarget))w.classList.remove('drop')});
- w.addEventListener('drop',ev=>{ev.preventDefault();w.classList.remove('drop');aiAdd(img(ev.dataTransfer))});
+ w.addEventListener('drop',ev=>{ev.preventDefault();w.classList.remove('drop');aiPick(img(ev.dataTransfer))});
  // 휴대폰 키보드가 올라오면 입력 줄을 그 위로 올린다
  const vv=window.visualViewport;if(vv){const f=()=>{const k=S.view==='ai'?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty('--kb',k+'px');$('#aiChat').classList.toggle('kb',k>80);const l=$('#aiLog');if(k>80&&document.activeElement?.id==='aiIn')l.scrollTop=l.scrollHeight};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}}
 

@@ -163,7 +163,7 @@ button.tag{border:0;cursor:pointer;font-family:inherit}
 .card .kpis.in{margin-bottom:16px}
 .tag.lock{background:var(--ink);color:var(--bg)}.tag.rv{background:light-dark(#f3e3df,#3a221d);color:var(--acc)}
 .dot.rev{background:var(--soft);color:var(--mute)}
-.cl td .btn{margin:-4px 0}.cl td:first-child{white-space:nowrap}@media (max-width:640px){.cl .hm{display:none}}.cl tr.next td{background:var(--soft)}
+.cl td .btn{margin:-4px 0}.cl td:first-child{white-space:nowrap}@media (max-width:640px){.led.cl{min-width:0}.cl .hm{display:none}.cl th,.cl td{padding-inline:6px}}.cl tr.next td{background:var(--soft)}
 .tag{display:inline-block;font-size:var(--fs-xs);padding:1px 8px;border-radius:var(--r-md);background:var(--soft);color:var(--mute);margin-left:6px;font-weight:600;white-space:nowrap}
 textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:var(--r-md);padding:10px;background:var(--soft);font-size:var(--fs-sm);font-family:ui-monospace,monospace}
 .note{font-size:var(--fs-sm);color:var(--mute);margin:8px 0 0}
@@ -177,7 +177,9 @@ details.party summary b{font-size:var(--fs-md)}
 .cft .dd{font-weight:700;white-space:nowrap}.cft .mu,.cft .wd,.cfm .wd{color:var(--mute);font-weight:400}.cft .r{white-space:nowrap}
 .cfm{display:none}.cfd{border-top:1px solid var(--line);padding:12px 0 6px}.cfd h3{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-sm);font-weight:700;margin-bottom:4px}
 .cfd button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:3px 0;border:0;background:none;text-align:left;cursor:pointer;font-size:var(--fs-sm)}.cfd button>span:first-child>*{display:block;overflow-wrap:anywhere}.cfd small{font-size:var(--fs-xs);color:var(--mute)}.cfd button>span:last-child{white-space:nowrap}
-@media(max-width:760px){.cft{display:none}.cfm{display:block}}
+.dcv{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}.cfm .cfs{border-top:0;padding-top:0}.cfm .cft2{border-top:2px solid var(--ink);font-size:var(--fs-sm)}.dcs{display:flex;justify-content:flex-end;align-items:center;gap:6px 16px;padding:4px 0;font-weight:700}.dcs .wd{margin-right:auto}
+.tbd{padding:0;border:0}.tbd h3{margin:0;padding:9px 10px;background:var(--soft)}.cfd .tbl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}.tbl small{display:block}.cfd .tbl .code{display:inline}.tbl.gs{font-weight:700}.tbl.gs small{font-weight:400}.cfd .tbl.kd{padding-left:24px}
+@media(max-width:760px){.cft,.wo{display:none}.cfm{display:block}}
 details.party .in{padding:0 4px 12px;font-size:var(--fs-sm)}
 .prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .prow .pn{min-width:0}.prow .pn b{display:block;overflow-wrap:anywhere}.prow .pn span{display:block;font-size:var(--fs-xs);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow>b{white-space:nowrap}
@@ -997,22 +999,33 @@ function rBooks(){if(S.book==='mgmt')S.book='fs';$$('#bnav .chip').forEach(c=>c.
   const rows=q.rows.map(({e,l})=>{const v=+l.amt||0;if(l.dc==='D')D+=v;else C+=v;bal+=l.dc==='D'?(dn?v:-v):(dn?-v:v);
    const other=[...new Set((e.lines||[]).filter(x=>x.dc!==l.dc).map(x=>aName(x.acc)))];
    return `<tr class="click" data-je="${esc(e.id)}"><td>${esc(e.date)}</td>${showAcc?`<td>${esc(aName(l.acc))} <span class="code">${esc(l.acc)}</span></td>`:''}<td>${esc(l.desc||e.memo||'')}${l.party?` <span class="tag">${esc(l.party)}</span>`:''}</td>${A?`<td>${esc(other.length>1?'제좌':other[0]||'')}</td>`:''}${showCc?`<td>${l.cc?esc(ccName(l.cc)):''}</td>`:''}<td class="r">${l.dc==='D'?n0(v):''}</td><td class="r">${l.dc==='C'?n0(v):''}</td>${A?`<td class="r"><b>${n0(bal)}</b></td>`:''}</tr>`}).join('');
+  // 휴대폰: 날짜별 목록. 한 계정이면 날짜 줄에 그날 마지막 잔액
+  let mb='';{const G=new Map();let b=nb(q.pd,q.pc);for(const o of q.rows){const v=+o.l.amt||0;b+=o.l.dc==='D'?(dn?v:-v):(dn?-v:v);let g=G.get(o.e.date);if(!g)G.set(o.e.date,g={x:[]});g.x.push(o);g.b=b}
+   const hd=(t,k,v)=>`<h3><span>${t}</span>${v===undefined?'':`<span>${k?`<span class="wd">${k}</span> `:''}${n0(v)}</span>`}</h3>`,dc=(k,v)=>`<span class="dcv"><span class="dc ${k}">${k}</span>${n0(v)}</span>`;
+   if(A)mb+=`<div class="cfd cfs">${hd(yr?'전년이월':'전기이월','잔액',nb(q.pd,q.pc))}</div>`;
+   for(const[d,g]of G)mb+=`<div class="cfd">${hd(`${dLabel(d).replace(/ \S+$/,'')} <span class="wd">${dLabel(d).split(' ').pop()[0]}</span>`,A?'잔액':'',A?g.b:undefined)}${g.x.map(({e,l})=>{const other=[...new Set((e.lines||[]).filter(x=>x.dc!==l.dc).map(x=>aName(x.acc)))],t=l.desc||e.memo||l.party||KIND[e.kind]?.[0]||'';
+     return `<button type="button" data-je="${esc(e.id)}"><span><span>${esc(t)}</span><small>${esc([l.party&&l.party!==t?l.party:'',showAcc?aName(l.acc):'',A?(other.length>1?'제좌':other[0]||''):'',showCc&&l.cc?ccName(l.cc):''].filter(Boolean).join(' · '))}</small></span>${dc(l.dc,+l.amt||0)}</button>`}).join('')}</div>`;
+   mb+=`<div class="cfd cft2">${hd(A?(yr?'누계':'월계')+' · 차기이월':`합계 ${q.rows.length}행`,A?'잔액':'',A?b:undefined)}<div class="dcs">${dc('D',D)}${dc('C',C)}</div></div>`}
   const lead=2+(showAcc?1:0)+(A?1:0)+(showCc?1:0),per=yr?S.m.slice(0,4)+'년 1월~'+Number(S.m.slice(5))+'월 누계':esc(mLabel(S.m));
   const head=`<tr><th>일자</th>${showAcc?'<th>계정</th>':''}<th>적요</th>${A?'<th>상대계정</th>':''}${showCc?'<th>관리센터</th>':''}<th class="r">차변</th><th class="r">대변</th>${A?'<th class="r">잔액</th>':''}</tr>`;
   const body=A?`<tr><td></td><td colspan="${lead-1}"><b>${yr?'전년이월':'전기이월'}</b></td><td></td><td></td><td class="r"><b>${n0(nb(q.pd,q.pc))}</b></td></tr>${rows}<tr class="tot"><td colspan="${lead}">${yr?'누계':'월계'} · 차기이월</td><td class="r">${n0(D)}</td><td class="r">${n0(C)}</td><td class="r">${n0(bal)}</td></tr>`
    :rows?`${rows}<tr class="tot"><td colspan="${lead}">합계 ${q.rows.length}행</td><td class="r">${n0(D)}</td><td class="r">${n0(C)}</td></tr>`:'';
   el.innerHTML=`<div class="card"><h2><span>총계정원장 <small>${per}</small></span>${perSeg('lper',yr?'y':'m')}</h2>
    <div class="lf"><select class="sel" id="lacc" aria-label="계정 선택">${optAccQ(A)}</select><select class="sel" id="lcc" aria-label="관리센터 선택">${optCcQ(Cc)}</select></div>
-   ${body?`<div class="scroll"><table class="led" style="min-width:${480+(showAcc?140:0)+(showCc?100:0)}px"><thead>${head}</thead><tbody>${body}</tbody></table></div>`:'<div class="empty">조건에 맞는 분개 없음</div>'}
+   ${body?`<div class="scroll wo"><table class="led" style="min-width:${480+(showAcc?140:0)+(showCc?100:0)}px"><thead>${head}</thead><tbody>${body}</tbody></table></div><div class="cfm">${mb}</div>`:'<div class="empty">조건에 맞는 분개 없음</div>'}
    </div>`;
   $('#lcc').onchange=ev=>{S.lcc=ev.target.value;ls.set('lcc',S.lcc);rBooks()};
   $('#lacc').onchange=ev=>{S.lacc=ev.target.value;ls.set('lacc',S.lacc);rBooks()}}
  else if(S.book==='tb'){const g=agg(null,me);let tD=0,tC=0,bD=0,bC=0;
   for(const k in g){if(!acct(k))continue;const o=g[k],b=o.d-o.c;tD+=o.d;tC+=o.c;if(b>0)bD+=b;else bC-=b}
+  const dc=(k,v)=>`<span class="dcv"><span class="dc ${k}">${k}</span>${n0(v)}</span>`;
+  const tbm=(c,n,v,k,nl)=>{const gs=k==='sub gsum',o=gs?roll(g,c):g[c],b=o.d-o.c;return `<${nl?'div':'button type="button"'} class="tbl${gs?' gs':k==='sub2'?' kd':''}"${nl?'':` data-led="${esc(c)}"`}><span><span>${esc(n)} <span class="code">${esc(c)}</span></span><small>차변 ${n0(o.d)} · 대변 ${n0(o.c)}</small></span>${b?dc(b>0?'D':'C',Math.abs(b)):'<span class="dcv">0</span>'}</${nl?'div':'button'}>`};
   const tbr=(c,n,v,k,nl)=>{const gs=k==='sub gsum',o=gs?roll(g,c):g[c],b=o.d-o.c;return `<tr class="${gs?'gsum':k==='sub2'?'kid':''}${nl?'':` click" data-led="${esc(c)}`}"><td class="r">${b>0?n0(b):''}</td><td class="r">${n0(o.d)}</td><td class="c">${k==='sub2'?'· ':''}${esc(n)} <span class="code">${esc(c)}</span></td><td class="r">${n0(o.c)}</td><td class="r">${b<0?n0(-b):''}</td></tr>`};
   const rows=['A','L','Q','R','X'].map(cl=>{const r=treeRows(cl,[g],tbr,(c,o)=>o?o.d+o.c:0);return r?`<tr class="grp"><td colspan="5">${CLS[cl][0]}</td></tr>`+r:''}).join('');
+  const mrows=['A','L','Q','R','X'].map(cl=>{const r=treeRows(cl,[g],tbm,(c,o)=>o?o.d+o.c:0);return r?`<div class="cfd tbd"><h3>${CLS[cl][0]}</h3>${r}</div>`:''}).join('');
+  const tbOk=tD===tC&&bD===bC?'<span class="ok-t">일치</span>':'<span class="bad-t">불일치</span>';
   const unk=Object.keys(g).filter(k=>!acct(k));
-  el.innerHTML=`<div class="card"><h2>합계잔액시산표 <small>${esc(mLabel(S.m))} 말 누적</small></h2>${rows?`<div class="scroll"><table class="led" style="min-width:600px"><thead><tr><th class="r">차변 잔액</th><th class="r">차변 합계</th><th class="c">계정과목</th><th class="r">대변 합계</th><th class="r">대변 잔액</th></tr></thead><tbody>${rows}<tr class="tot"><td class="r">${n0(bD)}</td><td class="r">${n0(tD)}</td><td class="c">합계 ${tD===tC&&bD===bC?'<span class="ok-t">일치</span>':'<span class="bad-t">불일치</span>'}</td><td class="r">${n0(tC)}</td><td class="r">${n0(bC)}</td></tr></tbody></table></div>`:'<div class="empty">전표 없음</div>'}${unk.length?`<p class="note bad-t">계정과목표에 없는 코드: ${unk.map(esc).join(', ')}</p>`:''}</div>`}
+  el.innerHTML=`<div class="card"><h2>합계잔액시산표 <small>${esc(mLabel(S.m))} 말 누적</small></h2>${rows?`<div class="scroll wo"><table class="led" style="min-width:600px"><thead><tr><th class="r">차변 잔액</th><th class="r">차변 합계</th><th class="c">계정과목</th><th class="r">대변 합계</th><th class="r">대변 잔액</th></tr></thead><tbody>${rows}<tr class="tot"><td class="r">${n0(bD)}</td><td class="r">${n0(tD)}</td><td class="c">합계 ${tbOk}</td><td class="r">${n0(tC)}</td><td class="r">${n0(bC)}</td></tr></tbody></table></div><div class="cfm">${mrows}<div class="cfd cft2"><h3><span>합계 ${tbOk}</span></h3><div class="dcs"><span class="wd">잔액</span>${dc('D',bD)}${dc('C',bC)}</div><div class="dcs"><span class="wd">발생</span>${dc('D',tD)}${dc('C',tC)}</div></div></div>`:'<div class="empty">전표 없음</div>'}${unk.length?`<p class="note bad-t">계정과목표에 없는 코드: ${unk.map(esc).join(', ')}</p>`:''}</div>`}
  else if(S.book==='fs'){const bs=sums(null,me),y0=S.m.slice(0,4)+'-01-01',is=sums(ms,me),ytd=sums(y0,me),re=bs.s.R-bs.s.X;
   const lk=(c,nl)=>nl?'':` click" data-led="${esc(c)}`;
   const sec=cl=>treeRows(cl,[bs.g],(c,n,v,k,nl)=>`<tr class="${k}${lk(c,nl)}"><td>${esc(n)} <span class="code">${esc(c)}</span></td><td class="r">${n0(v[0])}</td></tr>`);

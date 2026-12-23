@@ -1,4 +1,4 @@
-// 공통 도우미: base64url, 해시, 쿠키, JSON 응답
+// 공통 도우미: base64url, 해시, 쿠키, JSON 응답, 받은 값 다듬기
 
 const enc = new TextEncoder();
 
@@ -54,3 +54,15 @@ export function setCookie(name, value, maxAgeSec) {
 
 export const clientIp = (req) => req.headers.get('cf-connecting-ip') || '';
 export const userAgent = (req) => (req.headers.get('user-agent') || '').slice(0, 200);
+
+export const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(d + 'T00:00:00Z').toJSON()?.slice(0, 10) === d;
+// 모델이 돌려준 글: 제어 문자를 지우고 "없음" 같은 말은 빈 값으로 본다
+export const str = (v, n = 60) => {
+  const s = v == null ? '' : String(v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+  return /^(null|none|없음|미상|알 수 없음|n\/a)$/i.test(s) ? '' : s.slice(0, n);
+};
+// 모델이 돌려준 금액: "12,000원" → 12000. 못 읽으면 0
+export const num = (v) => {
+  const n = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[^\d.-]/g, ''));
+  return Number.isFinite(n) && Math.abs(n) <= 1e13 ? Math.round(Math.abs(n)) : 0;
+};

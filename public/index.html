@@ -538,6 +538,7 @@ body[data-view=ai] main{padding-bottom:24px}body[data-view=ai] :is(#month,.fab){
 .ait{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}.ait input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ink)}.ait>span{flex:1;min-width:0}.ait b{display:block;font-weight:600}.ait em{font-style:normal;color:var(--mute);font-size:var(--fs-sm)}.ait>strong{flex:none}.ait>strong.inc{color:var(--inc)}
 .aiq{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}.aiq :is(button,label){position:relative;min-height:var(--h);padding:0 16px;border-radius:22px;border:1px solid var(--mute);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}.aiq .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .aiq label :is(select,input){position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.aiq label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.ab{white-space:pre-line}.aivw ul{list-style:none;margin:8px 0 0;padding:0}.aivw li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.aivw li span{min-width:0}.aivw li em{display:block;font-style:normal;color:var(--mute);font-size:var(--fs-sm)}.aivw li b{flex:none;font-weight:600}.aivw .tt :is(span,b){font-weight:700}.aivw .tt em{font-weight:400}.aivw .nn{margin-top:8px}
 .aiz{display:inline-flex;gap:4px;margin-left:8px}.aiz i{width:6px;height:6px;border-radius:50%;background:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.aiz i{animation:aiz 1s infinite alternate}.aiz i:nth-child(2){animation-delay:.25s}.aiz i:nth-child(3){animation-delay:.5s}@keyframes aiz{to{opacity:.25}}}
 .aif{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);margin:0}
@@ -651,7 +652,7 @@ body[data-view=ai] main{padding-bottom:24px}body[data-view=ai] :is(#month,.fab){
 
   <section class="view" id="v-ai" hidden><div class="aiw">
    <div class="aic" id="aiChat"><div class="ail" id="aiLog" tabindex="0" role="region" aria-label="대화"></div>
-    <form class="aif" id="aiForm"><label aria-label="사진 추가" title="사진 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="aiFile" accept="image/*" multiple aria-label="사진 추가"></label><input id="aiIn" aria-label="메시지" placeholder="답하거나 고칠 내용 입력" maxlength="500" autocomplete="off" enterkeyhint="send"><button aria-label="보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>
+    <form class="aif" id="aiForm"><label aria-label="사진 추가" title="사진 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="aiFile" accept="image/*" multiple aria-label="사진 추가"></label><input id="aiIn" aria-label="메시지" placeholder="메시지 입력" maxlength="500" autocomplete="off" enterkeyhint="send"><button aria-label="보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>
    <aside class="aix" id="aiX" aria-label="전표 초안"></aside><div class="vh" id="aiLive" aria-live="polite"></div></div></section>
 
   <section class="view" id="v-entries" hidden>
@@ -1835,8 +1836,16 @@ async function aiRead(img,i){if(!aiDemo())return Promise.all([0,1].map(reader=>a
  const kn=[...vendorMap().keys()].find(v=>aiKnown(v,'exp')),la=recent(60).find(e=>e.kind==='exp'&&e.f?.vendor);
  return[two({vendor:'버거하우스 연희점',amt:13500,dates:[yd],items:'버거 세트'}),kn?two({vendor:kn,amt:24800}):two({vendor:'동네마트',amt:24800}),two({vendor:'토담식당',amt:55000,dates:[],pay:'현대카드'},{vendor:'토당식당'}),
   la?two({vendor:la.f.vendor,amt:la.f.amt,dates:[la.date]}):two({vendor:'다모아문구',amt:4000})][i%4]}
-async function aiAsk(c,text){const f=c?.f;if(!aiDemo())return api('/api/ai/ask','POST',{text,today:today(),draft:f?{...f,items:c.raw?.items}:null});
- await aiNap();if(!text)return{set:{},cats:aiSug(f.k).slice(0,2),ccs:[]};
+// 이어 묻기("지난달은?")를 알아듣도록 30분 안의 대화 글을 함께 보낸다
+const aiPast=()=>{const a=[...AI.m.values()].filter(c=>c.at>Date.now()-18e5&&c.st==='talk').flatMap(c=>c.log.filter(l=>l.t));if(a.at(-1)?.w==='me')a.pop();return a.slice(-6).map(l=>({w:l.w,t:l.t}))};
+// 미리보기용 답: 화면이 쓰는 계산을 그대로 쓴다
+function aiDemoQ(t){if(!/[?？]|얼마|잔액|예산|알려|보여|합계/.test(t))return null;const ym=/지난\s*달/.test(t)?addM(today().slice(0,7),-1):today().slice(0,7),W=v=>won(v);
+ if(/예산/.test(t)){const b=S.m;S.m=ym;TVC=new Map();const l=tBuds();S.m=b;TVC=new Map();return{reply:l.length?`${mLabel(ym)} 예산은 ${l.length}개 센터에 있어요. 예산에 비해 가장 많이 쓴 곳은 ‘${l[0].n}’ 센터예요.`:'정한 예산이 없어요.',views:l.length?[{t:'예산 · 남은 금액',s:mLabel(ym),r:l.map(o=>[o.n,Math.round(o.b-o.a),`${n0(o.a)} / ${n0(o.b)} · ${Math.round(o.a/o.b*100)}%`])}]:[]}}
+ if(/잔액|통장|순자산|카드값|현금/.test(t)){const{g,s}=sums(null,mEnd(ym)),r=accs(a=>(a.cls==='A'||a.cls==='L')&&nbal(a.code,g[a.code])).map(a=>[a.name,(a.cls==='L'?-1:1)*nbal(a.code,g[a.code]),a.cls==='L'?'부채':'']);return{reply:`순자산은 ${W(s.A-s.L)}이에요.`,views:[{t:'잔액',s:mLabel(ym)+' 말까지 입력된 전표',r:[...r,['순자산',s.A-s.L,'자산 − 부채']]}]}}
+ const inc=/수입|벌/.test(t),cl=inc?'R':'X',a=accs(a=>a.cls===cl&&t.includes(a.name))[0],g=agg(ym+'-01',mEnd(ym)),r=accs(x=>x.cls===cl&&under(x.code,a?.code||'')&&nbal(x.code,g[x.code])).map(x=>[x.name,nbal(x.code,g[x.code]),'']).sort((x,y)=>y[1]-x[1]),v=r.reduce((s,x)=>s+x[1],0);
+ return{reply:`${mLabel(ym)} ${a?a.name:inc?'수입':'지출'} 합계는 ${W(v)}이에요.`,views:[{t:inc?'수입':'지출',s:mLabel(ym),r:[...r,['합계',v,'']]}]}}
+async function aiAsk(c,text){const f=c?.f;if(!aiDemo())return api('/api/ai/ask','POST',{text,today:today(),draft:f?{...f,items:c.raw?.items}:null,...(text?{history:aiPast()}:{})});
+ await aiNap();if(!text)return{set:{},cats:aiSug(f.k).slice(0,2),ccs:[]};const dq=aiDemoQ(text);if(dq)return{set:{},cats:[],ccs:[],new:false,...dq};
  const set={},hit=(l,w)=>l.filter(x=>text.includes(x.name)&&(!/(센터|계정|카드|현금)/.test(text)||new RegExp(w).test(text))).sort((a,b)=>b.name.length-a.name.length)[0]?.code;
  const cc=hit([...S.cc.values()].filter(x=>!offNow(x)),'센터'),cat=hit(accs(a=>'XR'.includes(a.cls)&&post(a)&&!offNow(a)),'계정'),pay=hit(payList(),'카드|현금'),m=text.match(/([\d,]+)\s*원/);
  if(cc)set.cc=cc;else if(cat)set.cat=cat;if(pay)set.pay=pay;if(m)set.amt=parseAmt(m[1]);if(!f&&m)set.vendor=text.split(/\s+/).find(w=>!/\d/.test(w)&&!pay)||'';
@@ -1914,7 +1923,7 @@ function aiLocal(c,t){const q=c.q;if(!q)return;const n=aiN(t),op=q.opts.find(o=>
  if(q.k==='amt'){const m=t.replace(/[,\s원]/g,'').match(/^(?:(\d+(?:\.\d+)?)만)?(?:(\d+)천)?(\d+)?$/);const v=m&&Math.round((+m[1]||0)*1e4+(+m[2]||0)*1e3+(+m[3]||0));return v||undefined}
  if(q.k==='date'){const w={오늘:0,어제:1,그제:2,그저께:2}[t.trim()];if(w!==undefined)return aiAgo(w);const m=t.trim().match(/^(?:(\d{4})\s*[-.\/년]\s*)?(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*[일.]?$/);if(!m)return;
   const mk_=y=>y+'-'+pad(m[2])+'-'+pad(m[3]),ok=d=>{const x=new Date(d+'T00:00:00');return !isNaN(x)&&x.getDate()===+m[3]},y=+today().slice(0,4),d=mk_(m[1]||y);return !ok(d)?undefined:!m[1]&&d>aiAgo(-1)?mk_(y-1):d}
- if(q.k==='vendor')return t.length<=40&&!/(바꿔|고쳐|아니|변경|센터|계정)/.test(t)?t.trim():undefined;
+ if(q.k==='vendor')return t.length<=40&&!/([?？]|얼마|알려|보여|바꿔|고쳐|아니|변경|센터|계정)/.test(t)?t.trim():undefined;
  if(['dup','near','cancel'].includes(q.k)){const y=/^(네|예|응|맞|그래|같)/.test(t.trim()),x=/^(아니|다른|달라|새)/.test(t.trim());return y?q.opts[0].v:x?q.opts[1].v:undefined}
  const l=q.k==='pay'?payList('',c.f.date).filter(a=>c.f.k!=='inc'||a.cls==='A'):q.k==='cat'?accs(a=>aiCatOk(a.code,c.f.k,c.f.date)):q.k==='cc'?[...S.cc.values()].filter(x=>aiCcOk(x.code,c.f.date)):[];return l.find(x=>aiN(x.name)===n)?.code}
 const aiNew=(src,b,x)=>{const c={id:uid(),at:Date.now(),b,src,st:'read',log:[],f:{k:'exp',amt:0,date:'',vendor:'',pay:'',cat:'',memo:''},alt:{},ok:{},raw:{},...x};AI.m.set(c.id,c);return c};
@@ -1924,7 +1933,7 @@ async function aiSend(t){const c=aiCur();if(c?.wait)return false;AI.stick=true;
  let n=c;if(!n){n=aiNew('text',uid());n.st='talk'}aiSay(n,t,'me');n.wait=true;rAi();
  try{const r=await aiAsk(c,t);n.wait=false;const has=Object.keys(r.set||{}).length;
   if(c&&r.new&&has){aiSay(c,'새 거래로 따로 적을게요.');aiSave(c);n=aiNew('text',uid());n.st='talk'}
-  if(!has||n!==c&&!r.set.amt&&!r.set.vendor){aiSay(n,r.reply||'이해하지 못했어요. 거래처와 금액을 함께 적어 주세요.');rAi();aiSave(n);return true}
+  if(!has||n!==c&&!r.set.amt&&!r.set.vendor){aiSay(n,r.reply||(r.views?.length?'찾아봤어요.':'이해하지 못했어요. 다시 적어 주세요.'));for(const v of r.views||[])n.log.push({w:'v',v});rAi();aiSave(n);return true}
   aiPatch(n,r.set);if(n===c)aiSay(n,r.reply||'바꿨어요.');await aiGo(n)}
  catch(e){n.wait=false;if(e?.code==='auth')return true;aiSay(n,aiErrT(e));rAi();aiSave(n)}return true}
 
@@ -1965,9 +1974,11 @@ function aiQ(c){const q=c.q;if(!q)return '';const f=c.f,pk={date:()=>`<input typ
  return d+(q.opts.length?`<div class="aiq">${q.opts.map((o,i)=>o.pick?`<label>${esc(o.t)}${pk[o.pick]()}</label>`:`<button type="button" data-ai="ans" data-id="${c.id}" data-i="${i}"${i===0?' class="on"':''}>${esc(o.t)}</button>`).join('')}</div>`:'')}
 const aiSel=(c,l)=>`<select data-aip="${c.id}" aria-label="다른 항목"><option value="" hidden></option>${selOpts(l,'')}</select>`;
 const aiBtn=(a,c,t,p)=>`<button type="button" class="btn${p?' pri':''}" data-ai="${a}" data-id="${c.id}">${t}</button>`;
+// 조회 결과 표: 서버가 DB에서 계산한 값을 그대로 보여 준다. 마지막 줄이 합계면 굵게
+const aiV=v=>`<div class="ak aivw"><h3><span>${esc(v.t)}</span></h3><p>${esc(v.s)}</p>${v.r?.length?`<ul>${v.r.map(([n,a,s])=>`<li${/^(합계|순자산|전체|손익|차이)$/.test(n)?' class="tt"':''}><span>${esc(n)}${s?`<em>${esc(s)}</em>`:''}</span><b${a<0?' class="w"':''}>${a==null?'':(a<0?'−':'')+n0(Math.abs(a))+'원'}</b></li>`).join('')}</ul>`:'<p class="nn">내역 없음</p>'}</div>`;
 function aiCase(c){const r=c.r,f=c.f;let h='';
  if(r&&(c.asked||c.st==='err'))h+=`<div class="ak"><h3><span${r.w.includes('vendor')?' class="w"':''}>${esc(r.vendor||'거래처 확인 필요')}</span><b${r.w.includes('amt')?' class="w"':''}>${esc(r.amt||'금액 확인 필요')}</b></h3><dl>${aiRow('날짜',r.date,r.w.includes('date'))}${aiRow('지출수단',r.pay)}</dl></div>`;
- h+=c.log.map((l,i)=>l.w==='me'?aiMe(l.t,c.src==='text'&&!i?c.at:0):aiB(l.t)).join('');
+ h+=c.log.map((l,i)=>l.w==='v'?aiV(l.v):l.w==='me'?aiMe(l.t,c.src==='text'&&!i?c.at:0):aiB(l.t)).join('');
  if(c.wait)return h+aiDots('생각하고 있어요');
  if(c.st==='ask')h+=aiQ(c);
  if(c.st==='err')h+=`<div class="aiq"><button type="button" class="on" data-ai="retry" data-id="${c.id}">${c.bad||!AI.pic.has(c.id)?'다시 찍기':'다시 시도'}</button><button type="button" data-ai="edit" data-id="${c.id}">직접 입력</button></div>`;
@@ -1987,7 +1998,7 @@ function aiBatch(cs){let h='';const ph=cs.filter(c=>c.src==='photo');
  return h}
 function rAi(){const el=$('#aiLog');if(!el)return;const near=AI.stick||el.scrollHeight-el.scrollTop-el.clientHeight<60,y=el.scrollTop,ak=document.activeElement?.closest?.('#aiLog')?1:0;let day='',h=aiDemo()?'<div class="ain">미리보기 · 사진을 읽지 않고 예시로 답함</div>':'';
  const bs=aiBatches();for(const cs of bs){const t=new Date(cs[0].at),d=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());if(d!==day){day=d;h+=`<div class="aid">${dLabel(d)}</div>`}h+=aiBatch(cs)}
- if(!bs.length)h+=aiB('영수증, 카드 결제 알림, 이체 화면을 올리거나 “점심 12,000원 현금”처럼 적어 주세요.');
+ if(!bs.length)h+=aiB('영수증, 카드 결제 알림, 이체 화면을 올리거나 “점심 12,000원 현금”처럼 적어 주세요.')+aiB('“이번 달 식비 얼마 썼어?”, “예산 얼마 남았어?”처럼 물어볼 수도 있어요.');
  el.innerHTML=h;el.scrollTop=near?el.scrollHeight:y;AI.stick=false;if(ak)el.querySelector('.aiq button,.acts .pri')?.focus({preventScroll:true});rAiX()}
 // PC: 오른쪽 전표 초안. 여기서 바로 고칠 수 있다
 function rAiX(){const x=$('#aiX');if(!x||!x.offsetParent)return;const c=aiCur();if(!c){x.innerHTML='<h2>전표 초안</h2><p class="none">확인할 전표 없음</p>';x.dataset.id='';return}

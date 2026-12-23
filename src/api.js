@@ -135,6 +135,7 @@ const kv = (rows) => Object.fromEntries(rows.map((r) => [r.k, r.amount]));
 //  ccBudgets {센터: 금액} + ccPer {센터: 'y'} (연 예산인 센터만. 나머지는 월 예산)
 //  tagPlans {태그: [시작일, 종료일]}
 //  ccAssign {비용중심점: 책임중심점} — '-'는 상위 배정을 따르지 않는 하위 센터(배정 안 함)
+//  dash [타일…] — 대시보드 배치. null이면 기본 배치
 //  budgets(계정별 예산)는 화면에서 더 쓰지 않지만 지난 백업과 맞추려고 그대로 주고받는다.
 const settingsQ = (env, uid) => [
   env.DB.prepare(`SELECT account AS k, amount FROM budgets WHERE user_id = ?`).bind(uid),
@@ -142,14 +143,16 @@ const settingsQ = (env, uid) => [
   env.DB.prepare(`SELECT tag AS k, amount FROM tag_budgets WHERE user_id = ?`).bind(uid),
   env.DB.prepare(`SELECT tag, start_date, end_date FROM tag_plans WHERE user_id = ?`).bind(uid),
   env.DB.prepare(`SELECT cc, owner FROM cc_assign WHERE user_id = ?`).bind(uid),
+  env.DB.prepare(`SELECT layout FROM dashboards WHERE user_id = ?`).bind(uid),
 ];
-const settingsOut = (b, cb, tb, tp, ca) => ({
+const settingsOut = (b, cb, tb, tp, ca, da) => ({
   budgets: kv(b.results),
   ccBudgets: kv(cb.results),
   ccPer: Object.fromEntries(cb.results.filter((r) => r.per === 'y').map((r) => [r.k, 'y'])),
   tagBudgets: kv(tb.results),
   tagPlans: Object.fromEntries(tp.results.map((r) => [r.tag, [r.start_date, r.end_date]])),
   ccAssign: Object.fromEntries(ca.results.map((r) => [r.cc, r.owner || '-'])),
+  dash: da.results[0] ? JSON.parse(da.results[0].layout) : null,
 });
 
 function audit(env, uid, entity, id, action, after, t) {
@@ -301,7 +304,7 @@ async function nextNo(env, uid, date, taken) {
 
 async function bootstrap(env, uid) {
   const t = Date.now();
-  const [a, c, cl, m, b, cb, tb, tp, ca] = await env.DB.batch([
+  const [a, c, cl, m, b, cb, tb, tp, ca, da] = await env.DB.batch([
     env.DB.prepare(`SELECT ${ACCOUNT_COLS} FROM accounts WHERE user_id = ?`).bind(uid),
     env.DB.prepare(`SELECT ${CC_COLS} FROM cost_centers WHERE user_id = ?`).bind(uid),
     env.DB.prepare(`SELECT ${CLOSE_COLS} FROM period_closes WHERE user_id = ? ORDER BY period`).bind(uid),
@@ -313,7 +316,7 @@ async function bootstrap(env, uid) {
     coa: a.results.map(accountOut),
     cc: c.results.map(ccOut),
     close: cl.results.map(closeOut),
-    settings: settingsOut(b, cb, tb, tp, ca),
+    settings: settingsOut(b, cb, tb, tp, ca, da),
     months: m.results.map((r) => [r.ym, r.n]),
   });
 }
@@ -335,7 +338,7 @@ async function changes(env, uid, url) {
   const t = Date.now();
   const since = Number(url.searchParams.get('since'));
   if (!Number.isSafeInteger(since) || since <= 0 || t - since > SYNC_MAX_AGE) return json({ reload: true });
-  const [e, a, c, del, cl, b, cb, tb, tp, ca] = await env.DB.batch([
+  const [e, a, c, del, cl, b, cb, tb, tp, ca, da] = await env.DB.batch([
     env.DB.prepare(`SELECT ${ENTRY_JSON} AS j FROM journal_entries e WHERE e.user_id = ?1 AND e.updated_at > ?2`).bind(uid, since),
     env.DB.prepare(`SELECT ${ACCOUNT_COLS} FROM accounts WHERE user_id = ? AND updated_at > ?`).bind(uid, since),
     env.DB.prepare(`SELECT ${CC_COLS} FROM cost_centers WHERE user_id = ? AND updated_at > ?`).bind(uid, since),
@@ -348,7 +351,7 @@ async function changes(env, uid, url) {
   const rest = {
     cursor: t - CURSOR_MARGIN, deleted,
     coa: a.results.map(accountOut), cc: c.results.map(ccOut), close: cl.results.map(closeOut),
-    settings: settingsOut(b, cb, tb, tp, ca),
+    settings: settingsOut(b, cb, tb, tp, ca, da),
   };
   return rawJson('{"entries":[' + e.results.map((x) => x.j).join(',') + '],' + JSON.stringify(rest).slice(1));
 }
@@ -572,6 +575,33 @@ function normAssign(v, types) {
   return out;
 }
 
+// 대시보드 배치: 타일 배열을 검사하고 아는 항목만 남긴다. 유형별 규칙(크기·기준)은 화면이 다듬는다. 빈 배열도 배치다
+const TILE_ITEM = {
+  num: /^(nw|cash|rev|exp|net|rate|rcv|card|est|[ac][1-9]\d{3})$/,
+  trend: /^(rx|nw|cash|rev|exp|net|rate|rcv|card|est|[ac][1-9]\d{3})$/,
+  comp: /^(exp|rev|ast)$/,
+  bud: /^(all|list|c[1-9]\d{3})$/,
+  list: /^(tx|todo|rcv|[ac][1-9]\d{3})$/,
+};
+const TILE_OPT = { by: ['acc', 'cc', 'ven', 'pay'], tone: ['hero'], cmp: ['none'], per: ['d'], shape: ['line'] };
+function normDash(v) {
+  if (v === null) return null;
+  if (!Array.isArray(v)) throw bad('대시보드 배치가 올바르지 않아요.');
+  if (v.length > 40) throw bad('대시보드 타일은 40개까지 둘 수 있어요.');
+  return v.map((t) => {
+    const re = t && typeof t === 'object' && Object.hasOwn(TILE_ITEM, t.type) ? TILE_ITEM[t.type] : null;
+    const tag = re && (t.type === 'bud' || t.type === 'list') && typeof t.item === 'string' && t.item[0] === 't' && TAG.test(t.item.slice(1));
+    if (!re || typeof t.item !== 'string' || !(re.test(t.item) || tag) || !['s', 'h', 'b', 'w'].includes(t.size)) throw bad('대시보드 타일이 올바르지 않아요.');
+    const o = { type: t.type, item: t.item, size: t.size };
+    for (const [k, ok] of Object.entries(TILE_OPT)) {
+      if (t[k] === undefined) continue;
+      if (!ok.includes(t[k])) throw bad('대시보드 타일이 올바르지 않아요.');
+      o[k] = t[k];
+    }
+    return o;
+  });
+}
+
 // 보낸 맵만 통째로 바꾼다 (빠진 맵은 그대로 둔다). ccPer는 ccBudgets와 함께 보낸다.
 const BUDGET_TABLES = [
   ['budgets', 'budgets', 'account', CODE, '계정코드'],
@@ -616,12 +646,20 @@ async function putSettings(env, uid, body) {
         SELECT ?1, key, json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?2)`).bind(uid, JSON.stringify(p)),
     );
   }
+  if (body && body.dash !== undefined) {
+    const d = normDash(body.dash);
+    changed.dash = d;
+    stmts.push(d
+      ? env.DB.prepare(`INSERT INTO dashboards (user_id, layout, updated_at) VALUES (?1, ?2, ?3)
+          ON CONFLICT (user_id) DO UPDATE SET layout = excluded.layout, updated_at = excluded.updated_at`).bind(uid, JSON.stringify(d), t)
+      : env.DB.prepare(`DELETE FROM dashboards WHERE user_id = ?`).bind(uid));
+  }
   if (stmts.length) {
     stmts.push(audit(env, uid, 'budget', '*', 'update', changed, t));
     try { await env.DB.batch(stmts); } catch (x) { throw dbError(x) || x; }
   }
-  const [b, cb, tb, tp, ca] = await env.DB.batch(settingsQ(env, uid));
-  return json({ settings: settingsOut(b, cb, tb, tp, ca) });
+  const [b, cb, tb, tp, ca, da] = await env.DB.batch(settingsQ(env, uid));
+  return json({ settings: settingsOut(b, cb, tb, tp, ca, da) });
 }
 
 /* ---------------- 월마감 ---------------- */

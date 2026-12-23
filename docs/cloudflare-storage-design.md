@@ -28,6 +28,7 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
        ├─ tag_budgets (프로젝트 총예산) PK (user_id, tag)
        ├─ tag_plans (프로젝트 일정: 시작·끝 날짜) PK (user_id, tag)
        ├─ cc_assign (비용중심점 → 책임중심점 배정, owner NULL = 배정 안 함) PK (user_id, cc)
+       ├─ dashboards (대시보드 배치, 타일 배열 JSON) PK (user_id)
        ├─ period_closes (월마감 이력)   PK (user_id, period)
        │    └─ period_balances (마감 잔액) PK (user_id, period, account, cc, party)
        └─ audit_log (변경 이력)
@@ -47,6 +48,7 @@ users ─┬─ accounts (계정과목)        PK (user_id, code)
 | `meta/settings.budgets` / `.ccBudgets` / `.tagBudgets` | `budgets` / `cc_budgets` / `tag_budgets` |
 | `meta/settings.ccPer` (`{코드: 'y'}`, 연 예산만) / `.tagPlans` (`{태그: [시작, 끝]}`) | `cc_budgets.per` / `tag_plans` |
 | `meta/settings.ccAssign` (`{비용중심점: 책임중심점 \| '-'}`, 하위는 없으면 상위를 따름) | `cc_assign` (`'-'` ↔ `owner` NULL) |
+| `meta/settings.dash` (타일 배열, 없으면 기본 배치) | `dashboards.layout` (JSON 배열) |
 | `je.tags` (프로젝트 태그, `#` 없이, 하위는 `여행/제주`) | `journal_entries.tags` (JSON 배열) |
 | `close/{YYYY-MM}` 문서 (마감월, 행 수, 차변·대변 합계, 계정별 당월 발생액) | `period_closes` 1행. `period_balances`는 옮길 때 `close_period_balances`를 첫 달부터 다시 실행해 만든다. |
 | `je.kind='rev'`, `je.rev` (원 전표 id) | `kind='rev'`, `reverses_id` |
@@ -194,7 +196,7 @@ D1 무료 등급은 "훑어본 행" 기준으로 하루 500만 행을 읽을 수
 `0001_initial.sql`(당시 `schema.sql`), `seed.sql`, `queries.sql`을 로컬 SQLite 3.53으로 실행해 확인했다. D1은 SQLite 기반이다.
 
 - 기본 계정 38개와 관리센터 10개 생성
-- 예시 전표 5건(기초잔액, 급여, 1/n 정산, 정산 입금, 카드대금)으로 시산표, 손익계산서, 관리손익, 원장, 거래처 잔액, 일별 현금흐름, 다음 전표번호 쿼리 결과 확인
+- 예시 전표 5건(기초잔액, 급여, 정산, 정산 입금, 카드대금)으로 시산표, 손익계산서, 관리손익, 원장, 거래처 잔액, 일별 현금흐름, 다음 전표번호 쿼리 결과 확인
 - 없는 계정코드, 잘못된 차대 값, 중복 전표번호는 제약조건으로 거부됨
 - 월마감: 2년 치 가상 분개 10,012행을 23개월 순차 마감한 뒤 `trial_balance_snap`(6개 기준일), `pl_by_month`(월·연누계·관리손익), `net_worth_by_month`, `party_balances_snap` 결과가 스냅샷을 쓰지 않는 원래 쿼리와 모두 일치
 - 마감월 전표의 생성·수정·삭제·마감월로 날짜 이동, 건너뛴 마감, 중간 달 마감 취소, 대차 불일치 달 마감이 모두 거부되고, 실패한 마감 batch는 전부 취소됨

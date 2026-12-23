@@ -517,12 +517,54 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
  .dpn{position:fixed;z-index:40;left:0;right:0;bottom:0;top:auto;height:auto;max-height:70vh;padding:14px 16px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.22)}.dpn.set{gap:8px}.dpn.bar{border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding-top:12px}
  .dpn.set .ds{flex-direction:row;align-items:center;gap:8px}.dpn.set .dl{flex:0 0 52px;font-size:var(--fs-sm);font-weight:400}.dpn.set .dseg,.dpn.set .sel{flex:1;min-width:0}.dseg button{flex-direction:row;gap:7px;min-height:var(--h);padding:0}
  .dpn.gal{top:calc(var(--top,68px) + 4px);max-height:none;padding-bottom:0;background:var(--bg);overflow:hidden}.dtb{display:flex;gap:6px;padding:4px 0}.dtb .chip{flex:1;min-height:var(--h);padding:0}.dgal{flex:1!important;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:4px 16px 24px}}
+/* AI매니저: 메신저 화면. 대화만 스크롤되고 입력 줄은 아래에 고정 */
+.aiw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;height:calc(100vh - var(--top,78px) - 34px);height:calc(100dvh - var(--top,78px) - 34px);min-height:420px}
+body[data-view=ai] main{padding-bottom:24px}body[data-view=ai] :is(#month,.fab){display:none}
+.aib{display:none}
+.aic{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.ail{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:8px;word-break:keep-all;overflow-wrap:anywhere}
+.ail>:first-child{margin-top:auto}.ail>*{flex:none}
+.aid,.ain{align-self:center;color:var(--mute);font-size:var(--fs-xs);text-align:center}.aid{padding:8px 0 2px}
+.am{align-self:flex-end;display:flex;align-items:flex-end;gap:6px;max-width:82%}.am time{flex:none;font-size:var(--fs-xs);color:var(--mute)}
+.am>span{padding:9px 14px;border-radius:18px 18px 4px 18px;background:var(--ink);color:var(--bg)}
+.am .aip{padding:0;overflow:hidden;background:var(--panel);color:var(--ink);border:1px solid var(--line);display:grid;gap:2px;grid-template-columns:repeat(var(--c,1),minmax(0,1fr));width:min(230px,60vw)}
+.aip img{display:block;width:100%;height:100%;max-height:260px;object-fit:cover;object-position:top}.aip.m img{aspect-ratio:1}.aip em{padding:10px 14px;font-style:normal;color:var(--mute);font-size:var(--fs-sm);grid-column:1/-1}
+.ab,.ak{align-self:flex-start;max-width:86%;background:var(--panel);border-radius:18px 18px 18px 4px;padding:10px 14px}.ak{width:min(400px,92%);max-width:none;padding:14px}
+.ak h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:var(--fs-md);margin:0 0 6px}.ak h3 b{white-space:nowrap;font-size:var(--fs-lg)}.ak h3 b.inc{color:var(--inc)}
+.ak dl{margin:0}.ak dl div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.ak dt{flex:none;color:var(--mute)}.ak dd{margin:0;text-align:right;font-weight:600}.ak .w{color:var(--acc)}
+.ak .pv{margin-top:8px}.ak .acts,.aix .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:nowrap}.ak .acts .btn,.aix .acts .btn{flex:1;padding:0 8px}
+.ak p{margin:0;color:var(--mute);font-size:var(--fs-sm)}.ak p.w{color:var(--acc);margin-top:8px}.ak h3 svg{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.ak .aio{padding:10px 12px;border-radius:var(--r-md);background:var(--soft)}.ak .aio+.aio{margin-top:8px}.ak .aio div{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ait{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}.ait input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ink)}.ait>span{flex:1;min-width:0}.ait b{display:block;font-weight:600}.ait em{font-style:normal;color:var(--mute);font-size:var(--fs-sm)}.ait>strong{flex:none}.ait>strong.inc{color:var(--inc)}
+.aiq{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}.aiq :is(button,label){position:relative;min-height:var(--h);padding:0 16px;border-radius:22px;border:1px solid var(--mute);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}.aiq .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.aiq label :is(select,input){position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.aiq label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.aiz{display:inline-flex;gap:4px;margin-left:8px}.aiz i{width:6px;height:6px;border-radius:50%;background:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.aiz i{animation:aiz 1s infinite alternate}.aiz i:nth-child(2){animation-delay:.25s}.aiz i:nth-child(3){animation-delay:.5s}@keyframes aiz{to{opacity:.25}}}
+.aif{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);margin:0}
+.aif :is(button,label){flex:none;position:relative;width:var(--h);height:var(--h);border:0;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}.aif button{background:var(--ink);color:var(--bg)}.aif svg{width:22px;height:22px}
+.aif label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}.aif label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.aif>input{flex:1;min-width:0;height:var(--h);border:1px solid var(--line);border-radius:22px;padding:0 16px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.aix{background:var(--panel);border-radius:var(--r-lg);padding:var(--pad);overflow:auto}.aix h2{margin-bottom:12px}.aix .f{gap:12px}.aix .none{color:var(--mute)}.aix :is(input,select).need{border-style:dashed;border-color:var(--mute)}
+.aic.drop{outline:3px dashed var(--ink);outline-offset:-6px}.btn[hidden]{display:none}
+@media(max-width:1100px){.aiw{grid-template-columns:minmax(0,1fr)}.aix{display:none}}
+@media(max-width:900px){
+ .fab.ai{bottom:calc(142px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg)}.fab.ai svg{width:26px;height:26px}
+ #scr{padding-bottom:calc(224px + env(safe-area-inset-bottom))}
+ body[data-view=ai] .tabs{display:none}
+ .aib{width:var(--h);height:var(--h);margin:0 -8px 0 -12px;place-items:center;color:var(--ink)}body[data-view=ai] .aib{display:grid}.aib svg{width:24px;height:24px}
+ body[data-view=ai] .top::before{background:var(--panel);border-color:var(--line)}
+ .aiw{display:block;position:fixed;top:var(--top,68px);left:0;right:0;bottom:var(--kb,0px);height:auto;min-height:0}
+ .aic{height:100%;border:0;border-radius:0}.ail{padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+ .aif{padding-bottom:calc(8px + env(safe-area-inset-bottom))}.kb .aif{padding-bottom:8px}
+ body[data-view=ai] .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
 </style>
 <!-- 저장한 화면 모드를 그리기 전에 적용(깜빡임 방지). login.html과 같은 코드 -->
 <script>try{const m=JSON.parse(localStorage.getItem('erp.mode'));if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch{}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></symbol>
  <symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
  <symbol id="i-tx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
  <symbol id="i-set" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.5-4 2.8-6 5.5-6s5 2 5.5 6M14 15.5c.8-1 1.8-1.5 3-1.5 2.3 0 4 1.7 4.5 5"/></symbol>
@@ -580,6 +622,7 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
 <div class="app">
  <aside class="side">
   <a href="#dashboard" data-v="dashboard"><svg><use href="#i-dash"/></svg>대시보드</a>
+  <a href="#ai" data-v="ai"><svg><use href="#i-ai"/></svg>AI매니저</a>
   <a href="#entries" data-v="entries"><svg><use href="#i-tx"/></svg>거래 내역</a>
   <a href="#settle" data-v="settle"><svg><use href="#i-set"/></svg>자금관리</a>
   <a href="#budget" data-v="budget"><svg><use href="#i-bud"/></svg>예산 및 평가</a>
@@ -591,6 +634,7 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
  <aside class="dpn" id="dpn" aria-label="타일 추가" hidden></aside>
  <main>
   <div class="top">
+   <a class="aib" id="aiBack" href="#entries" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
    <h1 id="title">대시보드</h1>
    <div class="month" id="month"><button id="mPrev" aria-label="이전 달">‹</button><button id="mLbl" aria-haspopup="dialog" aria-expanded="false" aria-controls="mpk" title="월 선택"></button><button id="mNext" aria-label="다음 달">›</button><div class="mpk" id="mpk" role="dialog" aria-label="월 선택" hidden></div></div>
    <a href="#manage" class="gear" aria-label="설정" title="설정"><svg aria-hidden="true"><use href="#i-man"/></svg></a>
@@ -604,6 +648,11 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
   <div id="mig"></div>
 
   <section class="view" id="v-dashboard"><div id="dash"></div></section>
+
+  <section class="view" id="v-ai" hidden><div class="aiw">
+   <div class="aic" id="aiChat"><div class="ail" id="aiLog" tabindex="0" role="region" aria-label="대화"></div>
+    <form class="aif" id="aiForm"><label aria-label="사진 추가" title="사진 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="aiFile" accept="image/*" multiple aria-label="사진 추가"></label><input id="aiIn" aria-label="메시지" placeholder="답하거나 고칠 내용 입력" maxlength="500" autocomplete="off" enterkeyhint="send"><button aria-label="보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>
+   <aside class="aix" id="aiX" aria-label="전표 초안"></aside><div class="vh" id="aiLive" aria-live="polite"></div></div></section>
 
   <section class="view" id="v-entries" hidden>
    <div class="card">
@@ -661,6 +710,7 @@ tr.ak td{color:var(--mute)}.ba,.bt{min-width:520px}
  <a href="#books" data-v="books"><svg><use href="#i-book"/></svg>회계</a>
 </nav>
 <button class="fab" id="fab" aria-label="거래 추가">+</button>
+<a class="fab ai" href="#ai" aria-label="AI매니저"><svg aria-hidden="true"><use href="#i-ai"/></svg></a>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastB" hidden>되돌리기</button></div>
 
@@ -695,7 +745,7 @@ const SYSM=new Map(SYS.map(([code,name,cls,f=''])=>[code,{code,name,cls,pay:f.in
 const KIND={exp:['지출','지'],inc:['수입','수'],xfer:['이체','이'],split:['정산','N'],settle:['정산 입금','정'],manual:['직접 전표','전'],open:['기초잔액','기'],val:['평가','평'],rev:['역분개','역']};
 const SIMPLE=['exp','inc','xfer','split','settle'];
 const VERSION='0.2.0';document.getElementById('sver').textContent='PAaS v'+VERSION;
-const VIEWS={dashboard:'대시보드',entries:'거래 내역',settle:'자금관리',budget:'예산 및 평가',books:'회계관리',manage:'설정'};
+const VIEWS={dashboard:'대시보드',ai:'AI매니저',entries:'거래 내역',settle:'자금관리',budget:'예산 및 평가',books:'회계관리',manage:'설정'};
 
 const CCT={P:'책임중심점',C:'비용중심점'};
 const CCS=[['1100','본업','P'],['2100','생활','C']];
@@ -877,7 +927,7 @@ async function remoteBoot(){if(!document.querySelector('link[rel=manifest]')){co
  try{await rLoad();banner('')}
  catch(e){if(e.status===404){R.on=false;banner('미리 보기 · 입력한 내용이 저장되지 않음')}
   else if(e.code!=='auth'){S.ro=true;banner('장부를 불러오지 못했어요. 페이지를 다시 열어 주세요.')}go();return}
- go();loadAuth();
+ go();loadAuth();if(S.view==='ai')aiLoad();
  setInterval(()=>{fetch('/api/me',{credentials:'same-origin'}).then(r=>{if(r.status===401)location.replace('/login')}).catch(()=>{})},4*60e3);   // 창이 열려 있는 동안 세션 유지 (닫으면 30분 뒤 만료)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('focus',()=>sync());setInterval(()=>sync(true),5*60e3)}
 async function saveCfg(patch){if(S.base&&!S.setReady){toast('설정을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.');return false}const s={...(S.set||{}),...patch};try{await put('meta','settings',s);return true}catch(e){fail(e);return false}}
@@ -890,7 +940,7 @@ let tT;function toast(t,undo){$('#toastT').textContent=t;const b=$('#toastB');b.
 /* ---------- 렌더 ---------- */
 function render(){$('#mLbl').textContent=mLabel(S.m);
  $('#month').style.visibility=S.view==='manage'?'hidden':'visible';
- ({dashboard:rDash,entries:rTx,settle:rSettle,budget:rBudget,books:rBooks,manage:rManage})[S.view]()}
+ ({dashboard:rDash,ai:rAi,entries:rTx,settle:rSettle,budget:rBudget,books:rBooks,manage:rManage})[S.view]()}
 
 /* ---------- 대시보드 타일 ----------
    타일 = {type 유형, item 항목, size 크기, …선택 설정}. 배치는 설정(dash)에 순서대로 저장하고 PC·휴대폰이 같이 쓴다. 저장한 배치가 없으면 DDEF.
@@ -1751,6 +1801,227 @@ function rManage(){
  </div>${secHtml()}${visitHtml()}<p class="ver">PAaS v${VERSION}</p>`}
 $('#manage').addEventListener('toggle',ev=>{const d=ev.target;if(!d.matches?.('details.grp'))return;d.open?mOpen.add(d.dataset.g):mOpen.delete(d.dataset.g);ls.set('mopen',[...mOpen])},true);
 
+/* ---------- AI매니저 ----------
+   증빙 사진 하나 = 대화 하나(c). 두 모델이 읽은 값을 합치고, 거래처 이력·중복은 앱이 장부에서 직접 찾고, 확실하지 않은 것만 한 가지씩 묻는다.
+   c: {id, at, b 묶음, src 'photo'|'text', st, log [{w 'me'|'ai', t}], f 초안, alt 엇갈린 후보, raw 증빙에 적힌 값, ok 물어본 항목, q 지금 질문, r 처음 읽은 값, je 저장한 전표}
+   st: read 읽는 중 · ask 질문 중 · ready 저장 대기 · saved · drop 만들지 않음 · err 못 읽음 · talk 거래가 아닌 대화
+   글은 30일 보관(다른 기기에서 이어 가기), 사진은 이 화면에만 두고 저장하지 않는다. */
+const AI={m:new Map(),alias:{},pic:new Map(),from:'entries',stick:true,skip:new Set()};
+const AI_KEEP=30*864e5,AI_KNOWN=3;
+const aiN=s=>String(s||'').toLowerCase().normalize('NFC').replace(/\(주\)|㈜|주식회사/g,'').replace(/[^\p{L}\p{N}]/gu,'');
+// 같은 곳으로 볼 만한 이름: 한쪽이 다른 쪽을 포함하거나 한 글자만 다름
+function aiLike(a,b){a=aiN(a);b=aiN(b);if(!a||!b)return false;if(a===b)return true;const s=a.length<b.length?a:b,l=s===a?b:a;if(s.length>=3&&l.includes(s))return true;
+ if(s.length<4||l.length-s.length>1)return false;let i=0;while(i<s.length&&s[i]===l[i])i++;return l.length===s.length?s.slice(i+1)===l.slice(i+1):s.slice(i)===l.slice(i+1)}
+// 받침에 맞는 조사: aiJ('식비','은는') → 식비는. 숫자·영문으로 끝나면 둘 다 적는다
+const aiJ=(w,p)=>{const u=String(w).charCodeAt(String(w).length-1)-0xac00,k=u>=0&&u<11172?u%28:-1,[a,b]=p==='으로'?['으로','로']:[...p];return w+(k<0?(p==='으로'?'(으)로':`${a}(${b})`):k&&!(p==='으로'&&k===8)?a:b)};
+const aiSay=(c,t,w='ai')=>{c.log.push({w,t});if(c.log.length>40)c.log.splice(0,c.log.length-40);if(w==='ai')$('#aiLive').textContent=t};
+const aiOpen=c=>c.st==='ask'||c.st==='ready';
+const aiBatches=()=>{const m=new Map();for(const c of [...AI.m.values()].sort((a,b)=>a.at-b.at)){if(!m.has(c.b))m.set(c.b,[]);m.get(c.b).push(c)}return[...m.values()]};
+// 지금 대화 중인 증빙: 가장 최근 묶음에서 질문 중인 것 → 저장 대기
+function aiCur(){for(const cs of aiBatches().reverse()){const c=cs.find(x=>x.st==='ask')||cs.find(x=>x.st==='ready');if(c)return c}return null}
+async function aiSave(c){if(c.st==='read'||S.ro)return;const{wait,...d}=JSON.parse(JSON.stringify(c));
+ try{if(S.base)await S.base.collection('chat').doc(c.id).set(d);else if(R.on)await api('/api/ai/cases/'+enc(c.id),'PUT',d)}catch(e){if(e?.code!=='auth')toast('대화를 저장하지 못했어요. 이 화면에서는 계속할 수 있어요.')}}
+// 저장된 대화를 받아 합친다. 이 화면에서 진행 중인 것은 건드리지 않는다
+function aiTake(list){const old=Date.now()-AI_KEEP;for(const d of list){if(!d?.id||!d.f||!Array.isArray(d.log))continue;if(d.at<old){if(S.base)S.base.collection('chat').doc(d.id).delete().catch(()=>{});continue}
+  const c=AI.m.get(d.id);if(!c)AI.m.set(d.id,d);else if(!c.wait&&c.st!=='read'){for(const k in c)if(!(k in d))delete c[k];Object.assign(c,d)}}
+ if(S.view==='ai')rAi()}
+async function aiLoad(){if(!R.on)return;try{await R.ready;const d=await api('/api/ai/state');AI.alias=d.alias;aiTake(d.cases)}catch(e){if(e?.code!=='auth')toast(e.msg||'지난 대화를 불러오지 못했어요.')}}
+
+/* 읽기·묻기 요청. 아티팩트에는 AI가 없어서 예시로 답한다 */
+const aiDemo=()=>!R.on,aiNap=()=>new Promise(z=>setTimeout(z,window.__aiFast?5:900));
+const aiSug=k=>{const n={};for(const e of recent(200))if(e.f?.cat&&(e.kind==='inc')===(k==='inc'))n[e.f.cat]=(n[e.f.cat]||0)+1;return Object.keys(n).sort((a,b)=>n[b]-n[a])};
+async function aiRead(img,i){if(!aiDemo())return Promise.all([0,1].map(reader=>api('/api/ai/read','POST',{image:img,reader,today:today()}).then(d=>({r:d.read}),e=>({e}))));
+ await aiNap();const t=today(),y=new Date(Date.now()-864e5),yd=y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate()),o=x=>({vendor:'',dates:[t],amt:0,pay:'신한카드',flow:'out',items:'',...x}),two=(a,b)=>[{r:o(a)},{r:o({...a,...b})}];
+ const kn=[...vendorMap().keys()].find(v=>aiKnown(v,'exp')),la=recent(60).find(e=>e.kind==='exp'&&e.f?.vendor);
+ return[two({vendor:'버거하우스 연희점',amt:13500,dates:[yd],items:'버거 세트'}),kn?two({vendor:kn,amt:24800}):two({vendor:'동네마트',amt:24800}),two({vendor:'토담식당',amt:55000,dates:[],pay:'현대카드'},{vendor:'토당식당'}),
+  la?two({vendor:la.f.vendor,amt:la.f.amt,dates:[la.date]}):two({vendor:'다모아문구',amt:4000})][i%4]}
+async function aiAsk(c,text){const f=c?.f;if(!aiDemo())return api('/api/ai/ask','POST',{text,today:today(),draft:f?{...f,items:c.raw?.items}:null});
+ await aiNap();if(!text)return{set:{},cats:aiSug(f.k).slice(0,2),ccs:[]};
+ const set={},hit=(l,w)=>l.filter(x=>text.includes(x.name)&&(!/(센터|계정|카드|현금)/.test(text)||new RegExp(w).test(text))).sort((a,b)=>b.name.length-a.name.length)[0]?.code;
+ const cc=hit([...S.cc.values()].filter(x=>!offNow(x)),'센터'),cat=hit(accs(a=>'XR'.includes(a.cls)&&post(a)&&!offNow(a)),'계정'),pay=hit(payList(),'카드|현금'),m=text.match(/([\d,]+)\s*원/);
+ if(cc)set.cc=cc;else if(cat)set.cat=cat;if(pay)set.pay=pay;if(m)set.amt=parseAmt(m[1]);if(!f&&m)set.vendor=text.split(/\s+/).find(w=>!/\d/.test(w)&&!pay)||'';
+ const ks=Object.keys(set);return{set,cats:[],ccs:[],new:false,reply:ks.length?ks.map(k=>k==='amt'?won(set.amt):k==='vendor'?set.vendor:k==='cc'?ccName(set.cc):aName(set[k])).map((x,i,l)=>i===l.length-1?aiJ(x,'으로'):x).join(', ')+' 바꿨어요.':'어떤 거래인지 금액과 함께 적어 주세요.'}}
+
+/* 장부에서 찾기 */
+const aiHist=(v,k)=>{const n=aiN(v);return n?jeList().filter(e=>['exp','inc','split'].includes(e.kind)&&(e.kind==='inc')===(k==='inc')&&e.f?.cat&&aiN(e.f.vendor)===n).sort((a,b)=>jeSort(b,a)):[]};
+const aiCatOk=(c,k,d)=>{const a=acct(c);return !!a&&a.cls===(k==='inc'?'R':'X')&&post(a)&&!offAt(a,d)},aiCcOk=(c,d)=>c===''||!!S.cc.get(c)&&!offAt(S.cc.get(c),d);
+// 최근 3번을 모두 같은 계정·센터로 입력한 거래처
+function aiKnown(v,k,d=today()){const h=aiHist(v,k).slice(0,AI_KNOWN);if(h.length<AI_KNOWN)return null;const{cat,cc=''}=h[0].f;
+ return h.every(e=>e.f.cat===cat&&(e.f.cc||'')===cc)&&aiCatOk(cat,k,d)&&aiCcOk(cc,d)?{cat,cc,pay:h.every(e=>e.f.pay===h[0].f.pay)?h[0].f.pay:''}:null}
+const aiAmt=e=>+e.f?.amt||jeTot(e);
+function aiFind(f){const day=d=>Math.abs(Date.parse(d)-Date.parse(f.date))/864e5;
+ return recent(1e9).find(e=>e.date&&!['rev','open','val'].includes(e.kind)&&!revOf(e.id)&&aiAmt(e)===f.amt&&(e.date===f.date||day(e.date)<=1&&aiLike(e.f?.vendor||e.memo,f.vendor)))}
+function aiPay(raw,k,d){const n=aiN(raw);if(!n)return '';const ok=c=>payList('',d).some(a=>a.code===c&&(k!=='inc'||a.cls==='A'));
+ const c=AI.alias[n]||(n==='현금'?'1100':payList('',d).find(a=>aiN(a.name)===n)?.code);return c&&ok(c)?c:''}
+
+/* 두 모델의 답 합치기: 같으면 그대로, 다르거나 한쪽만 읽었으면 후보(alt)로 두고 묻는다 */
+function aiMerge(c,rs){const g=rs.filter(Boolean),f=c.f,alt=c.alt={};if(!g.length||!g.some(x=>x.amt||x.vendor))return false;
+ const[a,b=a]=g;c.one=g.length<2;const uq=l=>[...new Set(l.filter(Boolean))];
+ if(a.amt&&a.amt===b.amt)f.amt=a.amt;else alt.amt=uq([a.amt,b.amt]);
+ const ds=uq([...a.dates,...b.dates]);if(ds.length===1&&a.dates.length&&b.dates.length)f.date=ds[0];else alt.date=ds.sort().reverse();
+ if(aiN(a.vendor)===aiN(b.vendor))f.vendor=a.vendor;else{const vs=uq([a.vendor,b.vendor]),[x,y]=vs,p=vs.length>1&&(aiN(x).includes(aiN(y))||aiN(y).includes(aiN(x)));if(p)f.vendor=x.length>y.length?x:y;else{alt.vendor=vs;f.vendor=''}}
+ c.raw={pays:uq([a.pay,aiN(a.pay)===aiN(b.pay)?'':b.pay]),items:a.items||b.items};
+ const fl=uq([a.flow,b.flow]);f.k=fl[0]==='in'?'inc':'exp';if(fl.length>1)alt.k=fl;else if(fl[0]==='cancel')c.cancel=true;return true}
+
+const aiDay=d=>{const t=today(),df=Math.round((Date.parse(t)-Date.parse(d))/864e5);return (d.slice(0,4)===t.slice(0,4)?'':d.slice(0,4)+'년 ')+dLabel(d)+(df===0?' · 오늘':df===1?' · 어제':'')};
+const aiAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+// 비어 있는 것 하나를 묻거나, 다 찼으면 저장 대기로 둔다
+async function aiStep(c){const f=c.f,alt=c.alt||{},o=c.ok,d=()=>f.date||today();c.q=null;
+ const ask=(k,t,opts,x)=>{c.q={k,opts,...x};c.asked=true;c.st='ask';aiSay(c,t)};
+ if(alt.k&&!o.k)return ask('k','어떤 거래인가요?',[{t:'지출',v:'exp'},{t:'수입',v:'inc'},{t:'결제 취소',v:'cancel'}]);
+ if(!f.amt){const l=alt.amt||[];return ask('amt',l.length>1?'금액이 두 가지로 읽혔어요. 어느 쪽인가요?':l.length?`금액이 ${won(l[0])}이 맞나요? 다르면 금액을 적어 주세요.`:'금액이 보이지 않아요. 얼마인가요?',l.map(v=>({t:l.length>1?won(v):'맞아요',v})))}
+ if(c.cancel&&!o.cancel){f.date||=alt.date?.[0]||today();const e=recent(1e9).find(e=>e.kind!=='rev'&&!revOf(e.id)&&aiAmt(e)===f.amt&&e.date<=f.date&&aiLike(e.f?.vendor||e.memo,f.vendor));
+  if(!e){aiSay(c,`결제 취소 증빙이에요. 가계부에 ${f.vendor?f.vendor+' ':''}${won(f.amt)} 전표가 없어서 새로 입력하지 않았어요.`);c.st='drop';return}
+  c.dup=e.id;return ask('cancel',`결제 취소 증빙이에요. 원래 전표(${e.no}, ${dLabel(e.date)}, ${won(f.amt)})를 지울까요?`,[{t:'전표 삭제',v:1},{t:'그대로 두기',v:0}])}
+ if(!f.date){const l=alt.date||[],q=[...l,...[0,1].map(aiAgo)].filter((x,i,s)=>s.indexOf(x)===i);
+  return ask('date',l.length>1?'날짜가 두 가지로 읽혔어요. 어느 쪽인가요?':l.length?'날짜를 확실히 읽지 못했어요. 언제인가요?':c.src==='text'?'언제 거래했나요?':'사진에 날짜가 안 보여요. 언제 거래했나요?',[...q.map(v=>({t:l.length||q.length>2?aiDay(v):v===today()?'오늘':'어제',v})),{t:'날짜 선택',pick:'date'}])}
+ if(!f.vendor&&!o.vendor){const l=alt.vendor||[],p=l.filter(v=>aiHist(v,f.k).length);
+  return ask('vendor',l.length>1?`거래처가 두 가지로 읽혔어요. 어느 쪽인가요?${p.length===1?` ${aiJ(p[0],'은는')} 전에 입력한 적이 있어요.`:''}`:l.length?`거래처 이름이 ‘${l[0]}’ 맞나요? 다르면 이름을 적어 주세요.`:'거래처가 보이지 않아요. 이름을 적어 주세요.',[...(p.length===1?[p[0],...l.filter(v=>v!==p[0])]:l).map(v=>({t:v,v})),{t:'비워 두기',v:''}])}
+ if(f.vendor&&!o.near){o.near=1;if(!aiHist(f.vendor,f.k).length){const v=[...vendorMap()].filter(([v,m])=>m.k===f.k&&aiLike(v,f.vendor)).map(x=>x[0]).pop();if(v)return ask('near',`전에 입력한 ‘${v}’, 같은 곳인가요?`,[{t:'같은 곳',v},{t:'다른 곳',v:f.vendor}])}}
+ if(!o.dup){o.dup=1;const e=aiFind(f),x=!e&&[...AI.m.values()].find(x=>x!==c&&x.at<=c.at&&aiOpen(x)&&x.b===c.b&&x.f.amt===f.amt&&x.f.date===f.date&&[...AI.m.keys()].indexOf(x.id)<[...AI.m.keys()].indexOf(c.id));
+  if(e||x){c.dup=e?.id||'';return ask('dup',e?'이미 입력한 거래와 같아 보여요. 같은 거래인가요?':`함께 올린 다른 사진(${x.f.vendor||won(x.f.amt)})과 같은 거래로 보여요. 같은 거래인가요?`,[{t:'같은 거래',v:1},{t:'다른 거래',v:0}],{dup:c.dup})}}
+ const kn=!c.kn&&!f.cat&&aiKnown(f.vendor,f.k,d());
+ if(!f.pay){const raws=c.raw?.pays||[];for(const r of raws)f.pay||=aiPay(r,f.k,d());if(!f.pay&&!raws.length&&kn)f.pay=kn.pay;
+  if(!f.pay){const l=payList('',d()).filter(a=>f.k!=='inc'||a.cls==='A');return ask('pay',raws.length?`${aiJ(raws.join(' / '),'은는')} 어느 ${f.k==='inc'?'계좌':'지출수단'}인가요?`:f.k==='inc'?'어느 계좌로 받았나요?':'무엇으로 결제했나요?',[...l.slice(0,l.length>6?5:6).map(a=>({t:a.name,v:a.code})),...(l.length>6?[{t:'다른 지출수단',pick:'pay'}]:[])])}}
+ if(kn){f.cat=kn.cat;f.cc=kn.cc;c.kn=true;aiSay(c,`지난 ${AI_KNOWN}번 모두 ${aName(kn.cat)}·${aiJ(ccName(kn.cc),'으로')} 입력한 거래처라 같게 채웠어요.`)}
+ const h=aiHist(f.vendor,f.k);
+ if(!f.cat){let l=h.map(e=>e.f.cat);if(!l.length){if(!c.sug){c.wait=true;c.st='ask';if(S.view==='ai')rAi();try{c.sug=await aiAsk(c,'')}catch{c.sug={}}c.wait=false}l=[...(c.sug.cats||[]),...aiSug(f.k)]}
+  l=[...new Set([...l,...accs(()=>true).map(a=>a.code)])].filter(x=>aiCatOk(x,f.k,d()));if(!l.length){c.st='ready';return}
+  return ask('cat',(h.length?'':f.vendor?'처음 보는 거래처예요. ':'')+(f.k==='inc'?'어떤 수입인가요?':'어느 계정으로 기록할까요?'),[...l.slice(0,l.length>4?3:4).map(v=>({t:aName(v),v})),...(l.length>4?[{t:'다른 계정',pick:'cat'}]:[])])}
+ if(f.cc===undefined){const a=ccAt(acct(f.cat),d());if(a)f.cc=a;else{const n={};for(const e of recent(300))if(e.f?.cat===f.cat&&e.f.cc)n[e.f.cc]=(n[e.f.cc]||0)+1;
+  const l=[...new Set([...h.map(e=>e.f.cc),...Object.keys(n).sort((x,y)=>n[y]-n[x]),...(c.sug?.ccs||[]),...[...S.cc.values()].sort((x,y)=>(x.type===(f.k==='inc'?'P':'C')?0:1)-(y.type===(f.k==='inc'?'P':'C')?0:1)).map(x=>x.code)])].filter(x=>x&&aiCcOk(x,d()));
+  if(!l.length)f.cc='';else return ask('cc','관리센터는 어디인가요?',[...l.slice(0,l.length>4?3:4).map(v=>({t:ccName(v),v})),...(l.length>4?[{t:'다른 센터',pick:'cc'}]:[]),{t:'미지정',v:''}])}}
+ c.st='ready'}
+async function aiGo(c){try{await aiStep(c)}catch(e){c.wait=false;c.st='err';aiSay(c,'초안을 만들지 못했어요. 직접 입력해 주세요.')}AI.stick=true;if(S.view==='ai')rAi();aiSave(c)}
+
+// 초안 고치기 (말·옆 칸 공통)
+function aiPatch(c,s){const f=c.f;if(s.kind&&s.kind!==f.k){f.k=s.kind;f.cat='';delete f.cc;if(f.k==='inc'&&acct(f.pay)?.cls!=='A')f.pay=''}
+ for(const k of['amt','date','vendor','pay','cat','cc','memo'])if(k in s)f[k]=s[k];
+ if(f.cat&&acct(f.cat))f.k=acct(f.cat).cls==='R'?'inc':'exp';
+ if('amt'in s||'date'in s||'vendor'in s)delete c.ok.dup;if('vendor'in s)c.ok.vendor=c.ok.near=1;if('cat'in s)c.kn=true}
+async function aiAnswer(c,v,label){const q=c.q;if(!q||c.wait)return;aiSay(c,label,'me');const f=c.f,k=q.k;c.q=null;
+ if(k==='k'){c.ok.k=1;if(v==='cancel')c.cancel=true;else{c.cancel=false;f.k=v}}
+ else if(k==='dup'||k==='cancel'){c.ok[k]=1;if(k==='dup'&&v){aiSay(c,'전표를 새로 만들지 않았어요.');c.st='drop'}
+  if(k==='cancel'){c.st='drop';const e=S.je.get(c.dup);if(v&&e){if(isLocked(e.date))aiSay(c,lockMsg());else try{await del('je',e.id);aiSay(c,`전표를 지웠어요(${e.no}).`)}catch(x){fail(x);aiSay(c,'전표를 지우지 못했어요.')}}else aiSay(c,'전표를 그대로 두었어요.')}
+  if(c.st==='drop'){AI.stick=true;rAi();aiSave(c);return}}
+ else if(k==='pay'){f.pay=v;const raws=(c.raw?.pays||[]).filter(r=>aiN(r));if(raws.length){for(const r of raws)aiRemember(aiN(r),v);aiSay(c,`기억했어요. 다음부터 ${aiJ(raws.join(', '),'은는')} ${aiJ(aName(v),'으로')} 채울게요.`)}}
+ else{if(k==='vendor')c.ok.vendor=c.ok.near=1;f[k==='near'?'vendor':k]=v}
+ await aiGo(c)}
+async function aiRemember(n,acc){n=n.slice(0,40);AI.alias[n]=acc;try{if(S.base)await S.base.collection('chat').doc('_alias').set({m:{...AI.alias}});else if(R.on)await api('/api/ai/alias','PUT',{alias:n,acc})}catch(e){if(e?.code!=='auth')toast('지출수단 이름을 기억하지 못했어요. 다음에 다시 물어볼게요.')}}
+
+/* 글로 답하기: 지금 질문에 바로 맞는 답이면 AI를 부르지 않는다 */
+function aiLocal(c,t){const q=c.q;if(!q)return;const n=aiN(t),op=q.opts.find(o=>!o.pick&&aiN(o.t)===n);if(op)return op.v;
+ if(q.k==='amt'){const m=t.replace(/[,\s원]/g,'').match(/^(?:(\d+(?:\.\d+)?)만)?(?:(\d+)천)?(\d+)?$/);const v=m&&Math.round((+m[1]||0)*1e4+(+m[2]||0)*1e3+(+m[3]||0));return v||undefined}
+ if(q.k==='date'){const w={오늘:0,어제:1,그제:2,그저께:2}[t.trim()];if(w!==undefined)return aiAgo(w);const m=t.trim().match(/^(?:(\d{4})\s*[-.\/년]\s*)?(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*[일.]?$/);if(!m)return;
+  const mk_=y=>y+'-'+pad(m[2])+'-'+pad(m[3]),ok=d=>{const x=new Date(d+'T00:00:00');return !isNaN(x)&&x.getDate()===+m[3]},y=+today().slice(0,4),d=mk_(m[1]||y);return !ok(d)?undefined:!m[1]&&d>aiAgo(-1)?mk_(y-1):d}
+ if(q.k==='vendor')return t.length<=40&&!/(바꿔|고쳐|아니|변경|센터|계정)/.test(t)?t.trim():undefined;
+ if(['dup','near','cancel'].includes(q.k)){const y=/^(네|예|응|맞|그래|같)/.test(t.trim()),x=/^(아니|다른|달라|새)/.test(t.trim());return y?q.opts[0].v:x?q.opts[1].v:undefined}
+ const l=q.k==='pay'?payList('',c.f.date).filter(a=>c.f.k!=='inc'||a.cls==='A'):q.k==='cat'?accs(a=>aiCatOk(a.code,c.f.k,c.f.date)):q.k==='cc'?[...S.cc.values()].filter(x=>aiCcOk(x.code,c.f.date)):[];return l.find(x=>aiN(x.name)===n)?.code}
+const aiNew=(src,b,x)=>{const c={id:uid(),at:Date.now(),b,src,st:'read',log:[],f:{k:'exp',amt:0,date:'',vendor:'',pay:'',cat:'',memo:''},alt:{},ok:{},raw:{},...x};AI.m.set(c.id,c);return c};
+const aiErrT=e=>e?.msg||(e?.code==='unavailable'?'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.':'AI가 응답하지 않았어요. 잠시 후 다시 시도해 주세요.');
+async function aiSend(t){const c=aiCur();if(c?.wait)return false;AI.stick=true;
+ if(c?.st==='ask'){const v=aiLocal(c,t);if(v!==undefined){aiAnswer(c,v,t);return true}}
+ let n=c;if(!n){n=aiNew('text',uid());n.st='talk'}aiSay(n,t,'me');n.wait=true;rAi();
+ try{const r=await aiAsk(c,t);n.wait=false;const has=Object.keys(r.set||{}).length;
+  if(c&&r.new&&has){aiSay(c,'새 거래로 따로 적을게요.');aiSave(c);n=aiNew('text',uid());n.st='talk'}
+  if(!has||n!==c&&!r.set.amt&&!r.set.vendor){aiSay(n,r.reply||'이해하지 못했어요. 거래처와 금액을 함께 적어 주세요.');rAi();aiSave(n);return true}
+  aiPatch(n,r.set);if(n===c)aiSay(n,r.reply||'바꿨어요.');await aiGo(n)}
+ catch(e){n.wait=false;if(e?.code==='auth')return true;aiSay(n,aiErrT(e));rAi();aiSave(n)}return true}
+
+/* 사진 올리기 */
+async function aiShrink(file){const b=await createImageBitmap(file);let max=1600,q=.9,u='';
+ for(let i=0;i<4;i++){const s=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
+  u=c.toDataURL('image/jpeg',q);if(u.length<1.3e6)break;q=.75;if(i)max=Math.round(max*.75)}b.close?.();return u}
+async function aiRun(c){let u=AI.pic.get(c.id);c.st='read';c.log=c.log.filter(l=>l.w==='me');
+ try{const rs=await aiRead(u,Math.max(0,[...AI.m.values()].filter(x=>x.src==='photo').indexOf(c))),es=rs.filter(x=>x.e).map(x=>x.e);
+  if(es.length===rs.length)throw es[0];
+  if(!aiMerge(c,rs.map(x=>x.r))){c.st='err';c.bad=true;aiSay(c,'글자가 흐려서 읽지 못했어요. 더 가까이, 밝은 곳에서 찍어 주세요.')}
+  else{c.bad=false;c.r={vendor:c.f.vendor||c.alt.vendor?.join(' / ')||'',amt:c.f.amt?won(c.f.amt):(c.alt.amt||[]).map(won).join(' / '),date:c.f.date||c.alt.date?.join(' / ')||'',pay:(c.raw.pays||[]).join(' / '),w:[!c.f.vendor&&'vendor',!c.f.amt&&'amt',!c.f.date&&'date'].filter(Boolean)}}}
+ catch(e){if(e?.code==='auth')return;c.st='err';c.bad=false;aiSay(c,aiErrT(e))}}
+async function aiAdd(files){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));if(!files.length)return;if(S.ro){toast('이 화면에서는 저장할 수 없어요.');return}
+ if(files.length>10){toast('사진은 한 번에 10장까지 올릴 수 있어요.');files=files.slice(0,10)}
+ const b=uid(),cs=files.map(()=>aiNew('photo',b));AI.stick=true;rAi();let i=0;
+ const run=async()=>{while(i<cs.length){const k=i++,c=cs[k];try{AI.pic.set(c.id,await aiShrink(files[k]))}catch{c.st='err';c.bad=true;aiSay(c,'이 사진은 열 수 없어요. 다른 사진을 올려 주세요.');rAi();continue}rAi();await aiRun(c);if(S.view==='ai')rAi()}};
+ await Promise.all([run(),run()]);
+ await Promise.all(cs.map(c=>c.st==='read'?aiGo(c):aiSave(c)));rAi()}
+async function aiRetry(c){if(!AI.pic.has(c.id)){$('#aiFile').click();return}c.st='read';AI.stick=true;rAi();await aiRun(c);if(c.st==='read')await aiGo(c);else{rAi();aiSave(c)}}
+
+/* 저장·되돌리기 */
+const aiF=f=>({amt:f.amt,vendor:f.vendor||'',party:'',cat:f.cat,pay:f.pay,to:'',rcv:'1500',people:[],me:true,each:null,memo:f.memo||'',cc:f.cc||''});
+async function aiCommit(c,quiet){if(c.st!=='ready'||c.busy)return false;const f=aiF(c.f),date=c.f.date,k=c.f.k,lines=build(k,f),v=isLocked(date)?lockMsg():validLines(lines)||offErr(date,lines);if(v){toast(v);return false}
+ c.busy=true;const id=uid(),no=nextNo(date);try{await saveJe(id,{date,no,kind:k,memo:f.memo||f.vendor,lines,f,ts:Date.now(),tags:[]});aiDone(c,id,quiet);return true}catch(e){pendNo.delete(no);fail(e);return false}finally{delete c.busy}}
+function aiDone(c,id,quiet){c.st='saved';c.je=id;AI.stick=true;$('#aiLive').textContent='저장했어요';if(S.view==='ai'&&!quiet)rAi();aiSave(c)}
+async function aiUndo(c){const e=S.je.get(c.je);if(e){if(isLocked(e.date)){toast(lockMsg());return}if(revOf(e.id)){toast('역분개 전표가 연결돼 있어요. 역분개 전표를 먼저 지워 주세요.');return}try{await del('je',c.je)}catch(x){fail(x);return}}c.je='';c.st='ready';AI.stick=true;rAi();aiSave(c)}
+const aiForm=c=>txForm(null,{k:c.f.k||'exp',date:c.f.date||today(),f:{...aiF(c.f),pay:c.f.pay||'',cc:c.f.cc},done:(id,k,date,f)=>{const x=AI.m.get(c.id)||c;x.q=null;x.f={k:k==='inc'?'inc':'exp',amt:f.amt,date,vendor:f.vendor||'',pay:f.pay,cat:f.cat,cc:f.cc||'',memo:f.memo||''};aiDone(x,id)}});
+
+/* 그리기 */
+const aiT=at=>new Date(at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+const aiMe=(t,at)=>`<div class="am">${at?`<time>${aiT(at)}</time>`:''}<span>${esc(t)}</span></div>`,aiB=t=>`<div class="ab">${esc(t)}</div>`,aiDots=t=>`<div class="ab">${t}<span class="aiz" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+const aiSum=f=>[f.date?Number(f.date.slice(5,7))+'/'+Number(f.date.slice(8)):'',f.k==='inc'?'수입':'',f.pay&&aName(f.pay),f.cat&&aName(f.cat),f.cc&&ccName(f.cc)].filter(Boolean).join(' · ');
+const aiAmtH=f=>f.amt?`<b class="${f.k==='inc'?'inc':''}">${f.k==='inc'?'+':''}${n0(f.amt)}원</b>`:'';
+const aiRow=(k,v,w)=>v||w?`<div><dt>${k}</dt><dd${w?' class="w"':''}>${esc(v||'확인 필요')}</dd></div>`:'';
+function aiQ(c){const q=c.q;if(!q)return '';const f=c.f,pk={date:()=>`<input type="date" data-aip="${c.id}" aria-label="날짜 선택" max="${aiAgo(-1)}">`,pay:()=>aiSel(c,payList('',f.date).filter(a=>f.k!=='inc'||a.cls==='A')),cat:()=>aiSel(c,accs(a=>aiCatOk(a.code,f.k,f.date))),cc:()=>`<select data-aip="${c.id}" aria-label="다른 센터">${optCc('',f.date)}</select>`};
+ const e=q.k==='dup'&&S.je.get(q.dup),d=e?`<div class="ak"><div class="aio"><p>이번 증빙</p><div><span>${esc(f.vendor||'거래처 없음')}</span><span>${n0(f.amt)}원</span></div><p>${esc([aiSum({date:f.date}),...(c.raw?.pays||[])].join(' · '))}</p></div><div class="aio"><p>저장된 전표 ${esc(e.no)}</p><div><span>${esc(e.f?.vendor||e.memo||aName(txAcc(e)))}</span><span>${n0(aiAmt(e))}원</span></div><p>${esc(aiSum({date:e.date,pay:e.f?.pay,cat:e.f?.cat||txAcc(e),cc:e.f?.cc}))}</p></div></div>`:'';
+ return d+(q.opts.length?`<div class="aiq">${q.opts.map((o,i)=>o.pick?`<label>${esc(o.t)}${pk[o.pick]()}</label>`:`<button type="button" data-ai="ans" data-id="${c.id}" data-i="${i}"${i===0?' class="on"':''}>${esc(o.t)}</button>`).join('')}</div>`:'')}
+const aiSel=(c,l)=>`<select data-aip="${c.id}" aria-label="다른 항목"><option value="" hidden></option>${selOpts(l,'')}</select>`;
+const aiBtn=(a,c,t,p)=>`<button type="button" class="btn${p?' pri':''}" data-ai="${a}" data-id="${c.id}">${t}</button>`;
+function aiCase(c){const r=c.r,f=c.f;let h='';
+ if(r&&(c.asked||c.st==='err'))h+=`<div class="ak"><h3><span${r.w.includes('vendor')?' class="w"':''}>${esc(r.vendor||'거래처 확인 필요')}</span><b${r.w.includes('amt')?' class="w"':''}>${esc(r.amt||'금액 확인 필요')}</b></h3><dl>${aiRow('날짜',r.date,r.w.includes('date'))}${aiRow('지출수단',r.pay)}</dl></div>`;
+ h+=c.log.map((l,i)=>l.w==='me'?aiMe(l.t,c.src==='text'&&!i?c.at:0):aiB(l.t)).join('');
+ if(c.wait)return h+aiDots('생각하고 있어요');
+ if(c.st==='ask')h+=aiQ(c);
+ if(c.st==='err')h+=`<div class="aiq"><button type="button" class="on" data-ai="retry" data-id="${c.id}">${c.bad||!AI.pic.has(c.id)?'다시 찍기':'다시 시도'}</button><button type="button" data-ai="edit" data-id="${c.id}">직접 입력</button></div>`;
+ if(c.st==='ready')h+=`<div class="ak"><h3><span>${esc(f.vendor||'거래처 없음')}</span>${aiAmtH(f)}</h3><dl>${aiRow('날짜',f.date)}${aiRow(f.k==='inc'?'입금 계좌':'지출수단',aName(f.pay))}${aiRow('계정',f.cat?aName(f.cat):'',!f.cat)}${aiRow('관리센터',ccName(f.cc))}${aiRow('적요',f.memo)}</dl>${f.cat?`<div class="pv">${pvHtml(build(f.k,aiF(f)).map(l=>({...l,party:'',cc:''})),'전표')}</div>`:''}${c.one?'<p class="w">한 모델만 읽어서 금액과 날짜 확인 필요</p>':''}<div class="acts">${aiBtn('drop',c,'취소')}${aiBtn('edit',c,'수정')}${aiBtn('save',c,'저장',1)}</div></div>`;
+ if(c.st==='saved'){const e=S.je.get(c.je);h+=`<div class="ak"><h3><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>${e?'저장했어요':'저장 후 삭제한 전표'}</span></h3><p>${e?`전표 ${esc(e.no)} · `:''}${esc(f.vendor)} ${n0(f.amt)}원 · ${esc(aiSum(f))}</p>${e?`<div class="acts">${aiBtn('undo',c,'되돌리기')}${aiBtn('view',c,'전표 보기')}</div>`:''}</div>`}
+ return h}
+function aiBatch(cs){let h='';const ph=cs.filter(c=>c.src==='photo');
+ if(ph.length){const ps=ph.map(c=>AI.pic.get(c.id)).filter(Boolean);h+=`<div class="am"><time>${aiT(cs[0].at)}</time><span class="aip${ps.length>1?' m':''}" style="--c:${Math.min(ps.length||1,ps.length>4?3:2)}">${ps.map(u=>`<img src="${u}" alt="올린 사진">`).join('')||`<em>사진 ${ph.length}장 · 저장하지 않음</em>`}</span></div>`}
+ const rd=cs.filter(c=>c.st==='read').length;if(rd)return h+aiDots(cs.length>1?`사진을 읽고 있어요 ${cs.length-rd}/${cs.length}`:'사진을 읽고 있어요');
+ let rest=cs;
+ if(cs.length>1){const au=cs.filter(c=>!c.asked&&!c.one&&(c.st==='ready'||c.st==='saved'||c.list));
+  if(au.length>1){rest=cs.filter(c=>!au.includes(c));const rdy=au.filter(c=>c.st==='ready'),on=rdy.filter(c=>!AI.skip.has(c.id));
+   h+=aiB(`${cs.length}장을 읽었어요.${rdy.length?` ${rdy.length}건은 바로 저장할 수 있어요.`:''}`)+`<div class="ak">${au.map(c=>`<label class="ait">${c.st==='ready'?`<input type="checkbox" data-aic="${c.id}"${AI.skip.has(c.id)?'':' checked'}>`:''}<span><b>${esc(c.f.vendor||'거래처 없음')}</b><em>${esc(aiSum(c.f))}${c.st==='saved'?' · 저장함':c.st==='drop'?' · 만들지 않음':''}</em></span><strong class="${c.f.k==='inc'?'inc':''}">${c.f.k==='inc'?'+':''}${n0(c.f.amt)}</strong>${c.st==='ready'?`<button type="button" class="btn sm" data-ai="edit" data-id="${c.id}">수정</button>`:''}</label>`).join('')}<div class="acts">${rdy.length?`<button type="button" class="btn pri" data-ai="all" data-id="${cs[0].b}"${on.length?'':' disabled'}>${on.length}건 저장</button>`:au.some(c=>c.st==='saved'&&S.je.has(c.je))?`<button type="button" class="btn" data-ai="undoall" data-id="${cs[0].b}">되돌리기</button>`:''}</div></div>`}
+  else h+=aiB(`${cs.length}장을 읽었어요. 하나씩 확인할게요.`)}
+ // 한 번에 하나씩: 아직 답하지 않은 것이 있으면 그다음 증빙은 접어 둔다
+ for(let i=0;i<rest.length;i++){h+=aiCase(rest[i]);const left=rest.length-1-i;if(left&&(aiOpen(rest[i])||rest[i].wait)){h+=`<div class="ain">확인할 사진 ${left}장 남음</div>`;break}}
+ return h}
+function rAi(){const el=$('#aiLog');if(!el)return;const near=AI.stick||el.scrollHeight-el.scrollTop-el.clientHeight<60,y=el.scrollTop,ak=document.activeElement?.closest?.('#aiLog')?1:0;let day='',h=aiDemo()?'<div class="ain">미리보기 · 사진을 읽지 않고 예시로 답함</div>':'';
+ const bs=aiBatches();for(const cs of bs){const t=new Date(cs[0].at),d=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());if(d!==day){day=d;h+=`<div class="aid">${dLabel(d)}</div>`}h+=aiBatch(cs)}
+ if(!bs.length)h+=aiB('영수증, 카드 결제 알림, 이체 화면을 올리거나 “점심 12,000원 현금”처럼 적어 주세요.');
+ el.innerHTML=h;el.scrollTop=near?el.scrollHeight:y;AI.stick=false;if(ak)el.querySelector('.aiq button,.acts .pri')?.focus({preventScroll:true});rAiX()}
+// PC: 오른쪽 전표 초안. 여기서 바로 고칠 수 있다
+function rAiX(){const x=$('#aiX');if(!x||!x.offsetParent)return;const c=aiCur();if(!c){x.innerHTML='<h2>전표 초안</h2><p class="none">확인할 전표 없음</p>';x.dataset.id='';return}
+ const a=document.activeElement,fid=x.contains(a)?a.id:'';if(fid&&x.dataset.id===c.id&&!AI.xok)return;AI.xok=false;x.dataset.id=c.id;
+ const f=c.f,d=f.date||today(),nd=v=>v?'':' class="need"',bl=v=>v?'':'<option value="" selected>선택</option>',cl=accs(a=>'XR'.includes(a.cls)&&aiCatOk(a.code,f.k,d)||a.code===f.cat);
+ x.innerHTML=`<h2>전표 초안</h2><div class="f"><label>금액<input id="axamt" data-axk="amt" inputmode="numeric" autocomplete="off" value="${f.amt?n0(f.amt):''}"${nd(f.amt)}></label><label>${f.k==='inc'?'입금처':'거래처'}<input id="axvendor" data-axk="vendor" maxlength="40" autocomplete="off" value="${esc(f.vendor)}"${nd(f.vendor)}></label><label>날짜<input id="axdate" type="date" data-axk="date" value="${esc(f.date)}"${nd(f.date)}></label><label>${f.k==='inc'?'입금 계좌':'지출수단'}<select id="axpay" data-axk="pay"${nd(f.pay)}>${bl(f.pay)}${selOpts(payList(f.pay,d).filter(a=>f.k!=='inc'||a.cls==='A'),f.pay)}</select></label><label>계정<select id="axcat" data-axk="cat"${nd(f.cat)}>${bl(f.cat)}${selOpts(cl,f.cat)}</select></label><label>관리센터<select id="axcc" data-axk="cc"${nd(f.cc!==undefined)}>${optCc(f.cc||'',d)}</select></label><label>적요<input id="axmemo" data-axk="memo" maxlength="80" autocomplete="off" value="${esc(f.memo)}"></label>${f.amt&&f.pay&&f.cat?`<div class="pv">${pvHtml(build(f.k,aiF(f)).map(l=>({...l,party:'',cc:''})),'전표')}</div>`:''}</div><div class="acts">${aiBtn('drop',c,'취소')}<button type="button" class="btn pri" data-ai="save" data-id="${c.id}"${c.st==='ready'?'':' disabled'}>저장</button></div>`;
+ if(fid)document.getElementById(fid)?.focus({preventScroll:true})}
+
+$('#v-ai').addEventListener('click',async ev=>{const b=ev.target.closest('[data-ai]');if(!b)return;const c=AI.m.get(b.dataset.id),a=b.dataset.ai;
+ if(a==='all'||a==='undoall'){ev.preventDefault();if(b.disabled)return;b.disabled=true;const cs=[...AI.m.values()].filter(x=>x.b===b.dataset.id);
+  if(a==='all'){let n=0;for(const x of cs)if(x.st==='ready'&&!x.asked&&!x.one&&!AI.skip.has(x.id)){if(!await aiCommit(x,true))break;n++}AI.stick=true;rAi();if(n)toast(`${n}건 저장`)}
+  else{for(const x of cs)if(x.st==='saved'&&!x.asked)await aiUndo(x)}return}
+ if(!c)return;if(a==='ans'){const o=c.q?.opts[+b.dataset.i];if(o)aiAnswer(c,o.v,o.t)}
+ else if(a==='save'){b.disabled=true;if(!await aiCommit(c))b.disabled=false}
+ else if(a==='edit'){ev.preventDefault();aiForm(c)}
+ else if(a==='undo'){b.disabled=true;await aiUndo(c);b.disabled=false}
+ else if(a==='view'){const e=S.je.get(c.je);if(e)openJe(e)}
+ else if(a==='retry')c.bad?$('#aiFile').click():aiRetry(c)
+ else if(a==='drop'){c.q=null;c.st='drop';c.list=!c.asked;aiSay(c,'전표를 만들지 않았어요.');AI.stick=true;AI.xok=true;rAi();aiSave(c)}});
+$('#v-ai').addEventListener('change',async ev=>{const t=ev.target;
+ if(t.id==='aiFile'){const l=[...t.files];t.value='';aiAdd(l);return}
+ if(t.dataset.aic){t.checked?AI.skip.delete(t.dataset.aic):AI.skip.add(t.dataset.aic);rAi();return}
+ if(t.dataset.aip){const c=AI.m.get(t.dataset.aip),v=t.value;if(!c?.q||(!v&&c.q.k!=='cc'))return;aiAnswer(c,v,c.q.k==='date'?aiDay(v):c.q.k==='cc'?ccName(v):aName(v));return}
+ if(t.dataset.axk){const c=AI.m.get($('#aiX').dataset.id);if(!c||c.wait)return;const k=t.dataset.axk,v=k==='amt'?parseAmt(t.value):t.value.trim(),q=c.q;AI.xok=true;aiPatch(c,{[k]:v});
+  // 칸을 비우면 다시 묻고, 지금 질문과 관계없는 칸이면 질문을 되풀이하지 않는다
+  if(q&&(k!==q.k&&!(q.k==='near'&&k==='vendor')&&v!=='')){rAi();AI.xok=true;rAiX();aiSave(c);return}await aiGo(c);AI.xok=true;rAiX()}});
+$('#aiForm').addEventListener('submit',async ev=>{ev.preventDefault();const i=$('#aiIn'),t=i.value.trim().slice(0,500);if(!t||S.ro)return;i.value='';if(!await aiSend(t))i.value=t});
+{const w=$('#aiChat'),img=d=>[...(d?.files||[])].filter(f=>/^image\//.test(f.type));
+ document.addEventListener('paste',ev=>{if(S.view!=='ai'||!$('#ov').hidden)return;const l=img(ev.clipboardData);if(l.length){ev.preventDefault();aiAdd(l)}});
+ w.addEventListener('dragover',ev=>{if([...ev.dataTransfer.types].includes('Files')){ev.preventDefault();w.classList.add('drop')}});w.addEventListener('dragleave',ev=>{if(!w.contains(ev.relatedTarget))w.classList.remove('drop')});
+ w.addEventListener('drop',ev=>{ev.preventDefault();w.classList.remove('drop');aiAdd(img(ev.dataTransfer))});
+ // 휴대폰 키보드가 올라오면 입력 줄을 그 위로 올린다
+ const vv=window.visualViewport;if(vv){const f=()=>{const k=S.view==='ai'?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty('--kb',k+'px');$('#aiChat').classList.toggle('kb',k>80);const l=$('#aiLog');if(k>80&&document.activeElement?.id==='aiIn')l.scrollTop=l.scrollHeight};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}}
+
 /* ---------- 시트 ---------- */
 let busy=false;
 document.addEventListener('submit',ev=>{if(busy){ev.preventDefault();ev.stopImmediatePropagation()}},true);
@@ -1782,8 +2053,8 @@ const defDate=()=>S.m===today().slice(0,7)?today():S.m+'-01';
 function txForm(e,preset={}){
  const isNew=!e;const f0=e?.f||preset.f||{};const last=ls.get('last',{});if(last.pay&&!payList().some(a=>a.code===last.pay))delete last.pay;const vm=vendorMap();
  let k=e?.kind||preset.k||'exp';if(!SIMPLE.includes(k))return jeForm(e);
- const d={amt:f0.amt||preset.amt||'',date:e?.date||defDate(),vendor:f0.vendor||'',party:f0.party||preset.party||'',cat:f0.cat||'',pay:f0.pay||preset.pay||last.pay||payList()[0]?.code||'1100',to:f0.to||preset.to||'',people:(f0.people||[]).join(', '),each:Array.isArray(f0.each)&&f0.each.length===(f0.people||[]).length?f0.each:null,me:f0.me!==false,rcv:f0.rcv||preset.rcv||'1500',memo:f0.memo||preset.memo||'',cc:f0.cc};
- open(`<h3><span>${isNew?(k==='settle'?'정산 입금':'거래 추가'):'거래 수정'}${e?.no?` <span class="tag">${esc(e.no)}</span>`:''}</span><button type="button" class="btn sm" id="toJe">전표로 ${isNew?'입력':'편집'}</button></h3><form class="f" id="txf">
+ const d={amt:f0.amt||preset.amt||'',date:e?.date||preset.date||defDate(),vendor:f0.vendor||'',party:f0.party||preset.party||'',cat:f0.cat||'',pay:f0.pay||preset.pay||last.pay||payList()[0]?.code||'1100',to:f0.to||preset.to||'',people:(f0.people||[]).join(', '),each:Array.isArray(f0.each)&&f0.each.length===(f0.people||[]).length?f0.each:null,me:f0.me!==false,rcv:f0.rcv||preset.rcv||'1500',memo:f0.memo||preset.memo||'',cc:f0.cc};
+ open(`<h3><span>${isNew?(k==='settle'?'정산 입금':'거래 추가'):'거래 수정'}${e?.no?` <span class="tag">${esc(e.no)}</span>`:''}</span><button type="button" class="btn sm" id="toJe"${preset.done?' hidden':''}>전표로 ${isNew?'입력':'편집'}</button></h3><form class="f" id="txf">
  ${k==='settle'?'':`<div class="seg" id="ty">${['exp','inc','xfer','split'].map(x=>`<button type="button" data-k="${x}" aria-pressed="${k===x}">${KIND[x][0]}</button>`).join('')}</div>`}
  <label><span id="amtL">금액</span><input class="amt-in" id="amt" inputmode="numeric" autocomplete="off" placeholder="0" value="${d.amt?n0(d.amt):''}" autofocus><span class="hint" id="amtK"></span></label>
  <div class="two"><label>날짜<input type="date" id="dt" value="${esc(d.date)}" required></label>
@@ -1796,7 +2067,7 @@ function txForm(e,preset={}){
  ${tagField('tg',e?.tags||preset.tags)}
  <div class="pv" id="pv"></div>
  <div class="err" id="err"></div>
- <div class="acts">${!isNew?'<button type="button" class="btn danger" id="del">삭제</button><button type="button" class="btn ghost" id="rev">역분개</button><button type="button" class="btn ghost sp" id="dup">복제</button>':'<span class="sp"></span>'}<button type="button" class="btn ghost" id="cx">취소</button>${isNew&&k!=='settle'?'<button type="button" class="btn" id="more">저장 후 계속</button>':''}<button class="btn pri">저장</button></div></form>`);
+ <div class="acts">${!isNew?'<button type="button" class="btn danger" id="del">삭제</button><button type="button" class="btn ghost" id="rev">역분개</button><button type="button" class="btn ghost sp" id="dup">복제</button>':'<span class="sp"></span>'}<button type="button" class="btn ghost" id="cx">취소</button>${isNew&&k!=='settle'&&!preset.done?'<button type="button" class="btn" id="more">저장 후 계속</button>':''}<button class="btn pri">저장</button></div></form>`);
  const amt=$('#amt');amtBlur(amt);tagWire('tg');
  const av=new Map(d.each?(f0.people||[]).map((p,i)=>[p,n0(d.each[i])]):[]);
  const readEach=f=>{if(k==='split'&&$('#cust').checked)f.each=f.people.map(p=>parseAmt(av.get(p)||''));return f};
@@ -1839,8 +2110,8 @@ function txForm(e,preset={}){
   const te=tagErr($('#tg').value);if(te){err.textContent=te;return}const tags=parseTags($('#tg').value);
   const lines=build(k,f),v=validLines(lines)||offErr(date,lines);if(v){err.textContent=v;return}
   const id=isNew?uid():e.id,no=!isNew&&e.date===date&&e.no?e.no:nextNo(date,e?.id);
-  try{await saveJe(id,{date,no,kind:k,memo:f.memo||f.vendor||f.party,lines,f,ts:e?.ts||Date.now(),tags});if(k==='exp'||k==='split')ls.set('last',{pay:f.pay});
-   toast(`${KIND[k][0]} ${won(f.amt)} 저장 · ${no}`);
+  try{await saveJe(id,{date,no,kind:k,memo:f.memo||f.vendor||f.party,lines,f,ts:e?.ts||Date.now(),tags});if(k==='exp'||k==='split')ls.set('last',{pay:f.pay});preset.done?.(id,k,date,f);
+   if(!preset.done)toast(`${KIND[k][0]} ${won(f.amt)} 저장 · ${no}`);
    if(keep){amt.value='';$('#memo').value='';$('#vendor').value='';$('#people').value='';av.clear();$('#cust').checked=false;rAlloc();err.textContent='';pv();dirty=false;amt.focus()}else{close();if(date.slice(0,7)!==S.m){S.m=date.slice(0,7);render()}}}catch(x){fail(x)}}
  const gs=guard(save);$('#txf').onsubmit=ev=>{ev.preventDefault();gs(false)};if($('#more'))$('#more').onclick=()=>gs(true);
  if(!isNew){$('#del').onclick=()=>delJe(e);$('#rev').onclick=()=>revForm(e);$('#dup').onclick=()=>txForm(null,{k,f:{...f0,amt:f0.amt},tags:e.tags})}}
@@ -2315,7 +2586,7 @@ $('#addTop').onclick=()=>txForm();$('#fab').onclick=()=>txForm();$('#addJe').onc
 $('#q').oninput=ev=>{S.q=ev.target.value;rTx()};
 $('#fbtn').onclick=()=>{const o=!$('#fx').classList.contains('open');$('#fx').classList.toggle('open',o);$('#fbtn').setAttribute('aria-expanded',o)};$('#fa').onchange=ev=>{S.fa=ev.target.value;rTx()};$('#fc').onchange=ev=>{S.fc=ev.target.value;rTx()};
 $('#ft').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;S.ft=b.dataset.t;$$('#ft .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));rTx()};
-function route(){const v=location.hash.slice(1);if(DE)dStop();S.view=VIEWS[v]?v:'dashboard';document.body.dataset.view=S.view;
+function route(){const v=location.hash.slice(1);if(DE)dStop();const pv=S.view;S.view=VIEWS[v]?v:'dashboard';if(S.view==='ai'){if(pv!=='ai')AI.from=pv;$('#aiBack').href='#'+AI.from;AI.stick=true;aiLoad()}document.body.dataset.view=S.view;
  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+S.view);$$('[data-v]').forEach(a=>a.dataset.v===S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  $('#title').textContent=VIEWS[S.view];render();toTop()}
 /* 상단 줄: 데스크톱은 늘 고정. 휴대폰은 내리면 감추고, 조금이라도 올리면 다시 보인다(모양은 CSS .top.off) */
@@ -2380,6 +2651,7 @@ async function migrate(){if(!S.old)return;const btn=$('#mig .btn');if(btn)btn.di
  S.base.collection('cc').onSnapshot(s=>{S.ccDb=new Map(s.docs.map(d=>[d.id,d.data()]));rebuildCc();if(!s.metadata.fromCache)done('cc');render()},onErr);
  S.base.collection('coa').onSnapshot(s=>{S.coaDb=new Map(s.docs.map(d=>[d.id,d.data()]));rebuildCoa();if(!s.metadata.fromCache)done('coa');render()},onErr);
  S.base.collection('je').onSnapshot(s=>{S.je=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));touch();for(const e of S.je.values())pendNo.delete(e.no);if(!s.metadata.fromCache)done('je');render()},onErr);
+ S.base.collection('chat').onSnapshot(s=>{const l=[];for(const d of s.docs)d.id==='_alias'?AI.alias={...d.data().m}:l.push(d.data());aiTake(l)},()=>{});
  S.base.collection('close').onSnapshot(s=>{S.closeDb=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)done('close');render()},onErr);
  S.base.collection('meta').doc('settings').onSnapshot(s=>{S.set=s.exists?s.data():null;if(!s.metadata.fromCache){S.setReady=true;done('set')}render();showMig()},onErr);
  logVisit();

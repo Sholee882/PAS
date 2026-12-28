@@ -569,10 +569,10 @@ body[data-view=ai] main{padding-bottom:24px}body[data-view=ai] :is(#month,.fab){
  body[data-view=ai] .tabs{display:none}
  /* 휴대폰: 거래 추가·전표 입력 창과 같은 모양. 아래에서 올라온 흰 창, 회색 미리보기 상자, 12px 모서리, 맨 아래 버튼 줄. --sht 창 위로 남기는 높이 */
  body[data-view=ai]{--sht:max(6vh,calc(env(safe-area-inset-top) + 10px));background:color-mix(in srgb,var(--bg) 50%,#0a0908)}
- body[data-view=ai] .top{top:var(--sht);padding:20px 16px 16px;flex-wrap:nowrap;transform:none}body[data-view=ai] .top h1{font-size:var(--fs-xl)}
+ body[data-view=ai] .top{top:calc(var(--sht) + var(--vt,0px));padding:20px 16px 16px;flex-wrap:nowrap;transform:none}body[data-view=ai] .top h1{font-size:var(--fs-xl)}
  body[data-view=ai] .top::before{inset:0;background:var(--panel);border-radius:var(--r-lg) var(--r-lg) 0 0}
  body[data-view=ai] .aib{display:inline-flex;order:1}
- .aiw{display:block;position:fixed;top:calc(var(--sht) + var(--top,68px));left:0;right:0;bottom:var(--kb,0px);height:auto;min-height:0;background:var(--panel)}
+ .aiw{display:block;position:fixed;top:calc(var(--sht) + var(--top,68px) + var(--vt,0px));left:0;right:0;bottom:0;padding-bottom:var(--kb,0px);height:auto;min-height:0;background:var(--panel)}
  .aic{height:100%;border:0;border-radius:0}.ail{padding:4px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
  .ab{background:var(--soft);border-radius:var(--r-md);padding:10px 12px}.am>span{border-radius:var(--r-md);padding:10px 12px}.am .aip{padding:0}
  .ak{width:min(560px,100%);border:1px solid var(--line);border-radius:var(--r-md)}
@@ -2211,8 +2211,28 @@ $('#aiForm').addEventListener('submit',async ev=>{ev.preventDefault();const i=$(
  document.addEventListener('paste',ev=>{if(S.view!=='ai'||!$('#ov').hidden)return;const l=img(ev.clipboardData);if(l.length){ev.preventDefault();aiPick(l)}});
  w.addEventListener('dragover',ev=>{if([...ev.dataTransfer.types].includes('Files')){ev.preventDefault();w.classList.add('drop')}});w.addEventListener('dragleave',ev=>{if(!w.contains(ev.relatedTarget))w.classList.remove('drop')});
  w.addEventListener('drop',ev=>{ev.preventDefault();w.classList.remove('drop');aiPick(img(ev.dataTransfer))});
- // 휴대폰 키보드가 올라오면 입력 줄을 그 위로 올린다
- const vv=window.visualViewport;if(vv){const f=()=>{const k=S.view==='ai'?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty('--kb',k+'px');$('#aiChat').classList.toggle('kb',k>80);const l=$('#aiLog');if(k>80&&document.activeElement?.id==='aiIn')l.scrollTop=l.scrollHeight};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}}
+ // 휴대폰 키보드가 올라오면 입력 줄을 그 위로 올린다. 아이폰은 입력칸이 키보드에 가려질 자리에 있으면 화면 전체를 밀어 올려 제목이 잘리므로,
+ // 키보드가 뜨기 전에 어림한 높이(pre)만큼 먼저 올린다. 실제 높이를 알게 되면 그 값을 쓴다(다른 앱 안에 끼워진 화면은 끝까지 알 수 없다)
+ const vv=window.visualViewport,FLD='input:not([type=date],[type=file],[type=checkbox])',root=document.documentElement.style,v=$('#v-ai');let pre=0,h0=0,tm=0,tp=null;
+ if(vv){const est=()=>{const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);if(!DNR.matches||a>=500||!CSS.supports('-webkit-touch-callout','none'))return 0;
+   return Math.max(0,Math.min(innerWidth>innerHeight?210:b<=736?260:a>=414?346:336,innerHeight-220))},
+  f=()=>{const on=S.view==='ai'&&vv.scale<1.01,hid=on?innerHeight-vv.height:0;if(hid>80)pre=0;const k=on?Math.max(0,hid-vv.offsetTop,pre&&pre-Math.max(0,h0-innerHeight)):0;
+   root.setProperty('--kb',k+'px');root.setProperty('--vt',(on?Math.max(0,vv.offsetTop):0)+'px');$('#aiChat').classList.toggle('kb',k>80||hid>80);
+   const l=$('#aiLog'),a=document.activeElement;if(k<=80&&hid<=80)return;if(a?.id==='aiIn')l.scrollTop=l.scrollHeight;else if(l.contains(a)&&a.matches(FLD)){const d=a.getBoundingClientRect().bottom+12-l.getBoundingClientRect().bottom;if(d>0)l.scrollTop+=d}},
+  up=()=>{clearTimeout(tm);if(innerHeight-vv.height>80||pre)return;h0=innerHeight;pre=est();f();if(pre&&parent===window)tm=setTimeout(()=>{pre=0;f()},1000)}; // 외장 키보드면 다시 내린다
+  vv.addEventListener('resize',f);vv.addEventListener('scroll',f);
+  v.addEventListener('focusin',ev=>{if(ev.target.matches(FLD))up()});
+  v.addEventListener('focusout',()=>setTimeout(()=>{if(!pre||(v.contains(document.activeElement)&&document.activeElement.matches(FLD)))return;clearTimeout(tm);pre=0;f()},120));
+  // 가볍게 누른 때에는 자리를 먼저 옮긴 뒤 입력칸을 켠다
+  v.addEventListener('touchstart',ev=>{const t=ev.touches[0];tp=ev.touches.length===1&&ev.target.matches(FLD)?{x:t.clientX,y:t.clientY,at:ev.timeStamp}:null},{passive:true});
+  v.addEventListener('touchend',ev=>{const t=ev.changedTouches[0],i=ev.target;if(!tp||i===document.activeElement||ev.timeStamp-tp.at>400||Math.hypot(t.clientX-tp.x,t.clientY-tp.y)>10||!est())return;ev.preventDefault();up();i.focus({preventScroll:true})},{passive:false})}
+ // 대화만 움직인다. 더 움직일 대화가 없는 끌기(짧은 대화, 맨 위·맨 아래, 제목 줄, 입력 줄)가 화면 전체를 움직이지 않게 막는다
+ let lk=0,lx=0,ly=0;const can=(t,h,d)=>{if(h&&t.matches('input'))return true;for(;t&&t.id!=='scr'&&t!==document.body;t=t.parentElement){const c=getComputedStyle(t),m=h?t.scrollWidth-t.clientWidth:t.scrollHeight-t.clientHeight,y=h?t.scrollLeft:t.scrollTop;
+   if(m>1&&/auto|scroll/.test(h?c.overflowX:c.overflowY)&&(d>0?y>0:y<m-1))return true}return false};
+ document.addEventListener('touchstart',ev=>{lk=DNR.matches&&S.view==='ai'&&$('#ov').hidden&&$('#mpk').hidden&&ev.touches.length===1&&!(vv?.scale>1.01)?1:0;lx=ev.touches[0].clientX;ly=ev.touches[0].clientY},{passive:true});
+ document.addEventListener('touchmove',ev=>{if(!lk)return;if(ev.touches.length>1){lk=0;return}
+  if(lk===1){const x=ev.touches[0].clientX-lx,y=ev.touches[0].clientY-ly;if(!x&&!y)return;const h=Math.abs(x)>Math.abs(y);lk=can(ev.target,h,h?x:y)?0:2}
+  if(lk&&ev.cancelable)ev.preventDefault()},{passive:false})}
 
 /* ---------- 시트 ---------- */
 let busy=false;
@@ -2798,7 +2818,7 @@ function route(){const v=location.hash.slice(1);if(DE)dStop();const pv=S.view;S.
  const back=v=>{el.classList.add('back');ic.classList.add('back');put(v);setTimeout(()=>{el.classList.remove('back');ic.classList.remove('back')},240)};
  // 손가락 아래에 따로 스크롤되는 목록이 있고 맨 위가 아니면 그 목록을 움직이게 둔다
  const inner=t=>{for(;t&&t!==el;t=t.parentElement)if(t.scrollTop>0)return true;return false};
- el.addEventListener('touchstart',ev=>{if(st===3)return;st=!DE&&ev.touches.length===1&&scr().scrollTop<=0&&$('#ov').hidden&&$('#mpk').hidden&&!inner(ev.target)?1:0;x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
+ el.addEventListener('touchstart',ev=>{if(st===3)return;st=!DE&&S.view!=='ai'&&ev.touches.length===1&&scr().scrollTop<=0&&$('#ov').hidden&&$('#mpk').hidden&&!inner(ev.target)?1:0;x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
  el.addEventListener('touchmove',ev=>{if(st!==1&&st!==2)return;const t=ev.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
   if(st===1){if(!dy&&!dx)return;if(ev.touches.length>1||dy<=dx||!ev.cancelable){st=0;return}st=2;ic.style.left=(r=>r.left+r.width/2+'px')($('main').getBoundingClientRect())}
   if(ev.cancelable)ev.preventDefault();put(dy>0?Math.round(120*(1-Math.exp(-dy/180))):0)},{passive:false});

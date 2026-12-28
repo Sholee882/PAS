@@ -644,16 +644,16 @@ const TILE_ITEM = {
 const TILE_OPT = { by: ['acc', 'cc', 'ven', 'pay'], tone: ['hero'], cmp: ['none'], per: ['d'], shape: ['line'] };
 function normDash(v) {
   if (v === null) return null;
-  if (!Array.isArray(v)) throw bad('대시보드 배치가 올바르지 않아요.');
-  if (v.length > 40) throw bad('대시보드 타일은 40개까지 둘 수 있어요.');
+  if (!Array.isArray(v)) throw bad('홈 배치가 올바르지 않아요.');
+  if (v.length > 40) throw bad('홈 타일은 40개까지 둘 수 있어요.');
   return v.map((t) => {
     const re = t && typeof t === 'object' && Object.hasOwn(TILE_ITEM, t.type) ? TILE_ITEM[t.type] : null;
     const tag = re && (t.type === 'bud' || t.type === 'list') && typeof t.item === 'string' && t.item[0] === 't' && TAG.test(t.item.slice(1));
-    if (!re || typeof t.item !== 'string' || !(re.test(t.item) || tag) || !['s', 'h', 'b', 'w'].includes(t.size)) throw bad('대시보드 타일이 올바르지 않아요.');
+    if (!re || typeof t.item !== 'string' || !(re.test(t.item) || tag) || !['s', 'h', 'b', 'w'].includes(t.size)) throw bad('홈 타일이 올바르지 않아요.');
     const o = { type: t.type, item: t.item, size: t.size };
     for (const [k, ok] of Object.entries(TILE_OPT)) {
       if (t[k] === undefined) continue;
-      if (!ok.includes(t[k])) throw bad('대시보드 타일이 올바르지 않아요.');
+      if (!ok.includes(t[k])) throw bad('홈 타일이 올바르지 않아요.');
       o[k] = t[k];
     }
     return o;

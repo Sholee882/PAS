@@ -154,10 +154,10 @@ async function suggest(env, uid, B, d) {
 
 /* ---------------- 질문에 답하기 ---------------- */
 
-// 질문과 설명은 AI 게이트웨이(default)를 거쳐 부른다. 어떤 질문에 어떤 도구를 골랐는지 대시보드의 기록에서 보고, 기록은 거기서 끌 수 있다.
+// 질문과 설명은 AI 게이트웨이(default)를 거쳐 부른다. 기록에는 사용량·응답 시간·오류만 남기고, 보낸 내용과 답은 남기지 않는다(cf-aig-collect-log-payload).
 // 같은 x-session-affinity로 보내면 앞부분(도구 설명, 이름 목록)을 다시 계산하지 않아 빠르고 싸다.
 async function talk(env, body, key) {
-  const run = (o) => env.AI.run(READERS[0].id, { ...QUIET, ...body }, { ...o, extraHeaders: { 'x-session-affinity': key } });
+  const run = (o) => env.AI.run(READERS[0].id, { ...QUIET, ...body }, { ...o, extraHeaders: { 'x-session-affinity': key, 'cf-aig-collect-log-payload': 'false' } });
   try { return await run({ gateway: { id: 'default', skipCache: true } }); } catch (e) {
     if (!/configure AI Gateway|\b2001\b/i.test(String(e?.message ?? e))) throw e;
     return run({});   // 게이트웨이가 없으면 바로 부른다
